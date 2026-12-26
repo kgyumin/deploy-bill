@@ -75,7 +75,7 @@ const faqs = [
     q: `${host.name}의 월 요금은 얼마인가요?`,
     a:
       host.pricingStatus === 'unverified'
-        ? `가격 스냅샷 예시 / API 연동 예정 상태로, 공식 가격 페이지를 아직 확인하지 못했습니다. 공식 홈페이지(${host.website})에서 확인하세요.`
+        ? `가격 가격 미수집 상태로, 공식 가격 페이지를 아직 확인하지 못했습니다. 공식 홈페이지(${host.website})에서 확인하세요.`
         : `${host.pricingNote} 실제 계약 조건·프로모션·환율·부가세에 따라 달라집니다.`,
   },
 ];
@@ -128,7 +128,7 @@ function money(p: { currency: string; monthly: number; monthlyRegular?: number }
       <span class="k-value">
         {host.plans.length === 0 ? '미수집' : host.plans[0].monthly === 0 ? '0원' : host.plans[0].currency === 'KRW' ? formatKrw(host.plans[0].monthly) : host.plans[0].currency === 'USD' ? formatUsd(host.plans[0].monthly) : formatEur(host.plans[0].monthly)}
       </span>
-      <span class="k-sub">{host.plans.length === 0 ? '스냅샷 예시 / API 연동 예정' : host.plans[0].termNote ?? ''}</span>
+      <span class="k-sub">{host.plans.length === 0 ? '가격 미수집' : host.plans[0].termNote ?? ''}</span>
     </div>
     <div class="kpi">
       <span class="k-label">직접 할 보안 항목</span>
@@ -150,7 +150,7 @@ function money(p: { currency: string; monthly: number; monthlyRegular?: number }
 
     {host.pricingStatus === 'unverified' ? (
       <div class="notice warn">
-        <strong>가격 스냅샷 예시 / API 연동 예정</strong> — {host.pricingNote} GenRank 순위는 실제 {meta.edition}주 값입니다.
+        <strong>가격 가격 미수집</strong> — {host.pricingNote} GenRank 순위는 실제 {meta.edition}주 값입니다.
         공식 가격 페이지: <a href={host.website} target="_blank" rel="noopener nofollow">{host.website}</a>
       </div>
     ) : (

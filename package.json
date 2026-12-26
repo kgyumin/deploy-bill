@@ -6,7 +6,7 @@
   "description": "배포 전 청구서 — AI가 추천한 호스팅의 무료 한도·환율·부가세·직접 해야 할 보안 12가지까지 계산하는 정적 사이트 (GenRank.com #62 공모전 출품작, 로컬 MVP)",
   "scripts": {
     "dev": "NODE_OPTIONS=\"--require ./scripts/localhost-shim.cjs\" astro dev",
-    "build": "NODE_OPTIONS=\"--require ./scripts/localhost-shim.cjs\" astro build && node scripts/verify.mjs",
+    "build": "NODE_OPTIONS=\"--require ./scripts/localhost-shim.cjs\" astro build && node scripts/meta-table.mjs && node scripts/verify.mjs",
     "preview": "NODE_OPTIONS=\"--require ./scripts/localhost-shim.cjs\" astro preview --host 127.0.0.1 --port 4321",
     "test": "node --experimental-strip-types --test tests/*.test.ts",
     "verify": "node scripts/verify.mjs",

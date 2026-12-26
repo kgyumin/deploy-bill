@@ -4,6 +4,7 @@ import { snapshot, hosts, hostsMeta, fx, url, genrankCategoryUrl, genrankQuestio
 import { breadcrumbLd, datasetLd } from '../lib/seo';
 
 const meta = snapshot.meta;
+const unverifiedCount = hosts.filter((h) => h.pricingStatus === 'unverified' || h.plans.length === 0).length;
 const title = '출처와 기준일 — GenRank.com 스냅샷·공개 요금표·환율 | 배포 전 청구서';
 const description = `이 사이트의 모든 숫자 출처: GenRank.com ${meta.edition}주(${meta.measuredAt} 측정·방법론 ${meta.methodology}) 호스팅 카테고리와 질문 5개, 2026-12-24~25 확인한 호스팅 공개 요금표 ${hosts.filter((h) => h.pricingStatus === 'verified').length}곳(최저가만 확인 ${hosts.filter((h) => h.pricingStatus === 'partial').length}곳), 환율 1 USD=${fx.usdKrw}원(${fx.fetchedAtKst}). API 키는 저장소·화면에 없습니다.`;
 
@@ -26,7 +27,7 @@ const jsonLd = [
   <h1 class="page-title">이 숫자의 출처와 기준일</h1>
   <p class="page-lede">
     GenRank.com 순위는 {meta.edition}주({meta.measuredAt} 측정·방법론 {meta.methodology}) {meta.apiSynced ? `자료를 GenRank.com 공식 API v2로 ${meta.fetchedAt.slice(0, 10)} 수집한 스냅샷이고,` : '공개 페이지에서 2026-12-24 저장한 스냅샷이고,'}
-    호스팅 요금은 각 공식 가격 페이지에서 2026-12-24~25 직접 확인했습니다(20곳 중 19곳 전체 요금표·1곳 최저가만). 확인하지 못한 호스팅은 '스냅샷 예시 / API 연동 예정'으로 표시합니다.
+    호스팅 요금은 각 공식 가격 페이지에서 2026-12-24~25 직접 확인했습니다(20곳 중 19곳 전체 요금표·1곳 최저가만). 가격을 확인하지 못한 호스팅은 없습니다(unverified {unverifiedCount}곳).
   </p>
 
   <section class="section" aria-labelledby="genrank-src">
@@ -72,6 +73,7 @@ const jsonLd = [
     <p class="tiny">
       수집 방법: {meta.apiSynced ? <>GenRank.com 공식 API v2(<code class="mono">https://www.genrank.com/api/v2</code>)를 <code class="mono">scripts/fetch_genrank.mjs</code>로 호출해 저장한 스냅샷입니다(현재 API 동기화됨 · fetchedVia={meta.fetchedVia}). 질문 점수·신뢰구간은 API의 주별 모델별 원시값에 GenRank 공개 산식을 적용해 계산했습니다.</> : <>공개 페이지(HTML) 열람. 공식 API v2(<code class="mono">https://www.genrank.com/api/v2</code>) 응답 스냅샷은 API 키 발급 후 <code class="mono">scripts/fetch_genrank.mjs</code>로 주간 갱신 예정입니다(현재 apiSynced=false, fetchedVia=public-pages).</>}
       GenRank.com 이용약관에 따라 지수 전체를 재배포하지 않고 질문 5개·상위 브랜드·파생 계산 결과만 보여 줍니다.
+      질문 5개 응답 원문 {snapshot.answerAudit.totalAnswers}편의 파생 카운트(answerAudit, 규칙 {snapshot.answerAudit.ruleVersion})는 원문을 저장하지 않고 100자 이내 근거 인용만 남겼으며 <a href={url('/audit/')}>AI 답변 30편 해부</a>에서 볼 수 있습니다.
     </p>
   </section>
 
@@ -95,7 +97,7 @@ const jsonLd = [
             <tr>
               <td class="who"><a href={url(`/host/${h.id}/`)}>{h.name}</a></td>
               <td class="hide-sm small">
-                {h.pricingStatus === 'verified' ? '확인' : h.pricingStatus === 'partial' ? '최저가만' : '스냅샷 예시 / API 연동 예정'}
+                {h.pricingStatus === 'verified' ? '확인' : h.pricingStatus === 'partial' ? '최저가만' : '가격 미수집'}
               </td>
               <td class="small">
                 {h.sourceUrl ? (
@@ -113,7 +115,7 @@ const jsonLd = [
         </tbody>
       </table>
     </div>
-    <p class="tiny">{hostsMeta.note}</p>
+    <p class="tiny">{hostsMeta.note} 가격 미수집(unverified) {unverifiedCount}곳.</p>
   </section>
 
   <section class="section" aria-labelledby="fx-src">

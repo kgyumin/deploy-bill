@@ -67,6 +67,56 @@ export function getStaticPaths() {
     input: { kicker: `질문 5개 · ${ed}`, title: 'AI 6곳에 물은 호스팅 질문 5개와 답변 순위', figure: '질문 5 · 브랜드 77', figureNote: '원문 링크와 측정주 포함' },
   });
   entries.push({
+    slug: 'audit',
+    input: {
+      kicker: `AI 답변 30편 해부 · ${ed}`,
+      title: "AI 답변 30편 중 19편은 '무료' — GB 숫자 8편, 초과 기준 2편",
+      figure: '19 / 30',
+      figureNote: '무료를 말한 답변 — GB 숫자 8 · 운영보안 1',
+      stamp: '키워드 카운트',
+    },
+  });
+  entries.push({
+    slug: 'design',
+    input: {
+      kicker: `디자인과 만듦새 · 모바일 실측 · ${ed}`,
+      title: '전표 테마 — 종이·먹색·입금 초록 하나, 휴대폰 390px 실측',
+      figure: '390×844',
+      figureNote: '가로 넘침 0 · 최소 글꼴 11px+ · 콘솔 오류 0',
+      stamp: '스크린샷 공개',
+    },
+  });
+  entries.push({
+    slug: 'kit',
+    input: {
+      kicker: `다음 동작 키트 · ${ed}`,
+      title: '계산 다음에 할 일 — 헤더 설정·결재 보고서·공유 카드·조건 URL',
+      figure: '4종 + PNG',
+      figureNote: 'vercel.json·_headers·netlify.toml·nginx · .md · 1080×1350 · ?v=…',
+      stamp: '바로 적용',
+    },
+  });
+  entries.push({
+    slug: 'weekly',
+    input: {
+      kicker: `주간 변동 보드 · 2026-51 → 2026-52`,
+      title: '지난주보다 올라간 곳, 내려간 곳 — 호스팅 순위 변동',
+      figure: '닷홈 +10',
+      figureNote: '18→8위 · Oracle Cloud 20→15위 · Vercel 6→밖',
+      stamp: '매주 갱신',
+    },
+  });
+  entries.push({
+    slug: 'reversal',
+    input: {
+      kicker: `반전 지수 · AI 순위 vs 내 지갑 순위 · ${ed}`,
+      title: 'AI가 1위라 한 카페24는 19위, AI 27위 Vercel은 0원 8위',
+      figure: 'GitHub Pages +47',
+      figureNote: 'Vercel +19 · Gabia −17 · Cafe24 −8 (본 사이트 20곳 중)',
+      stamp: '반전 지수',
+    },
+  });
+  entries.push({
     slug: 'host-index',
     input: { kicker: `호스팅 20곳 · ${ed}`, title: 'AI가 꼽은 호스팅 20곳의 순위·요금·무료 한도·보안 노동', figure: '20곳', figureNote: '공개 요금표 확인일 2026-12-24~25' },
   });
@@ -112,10 +162,23 @@ export function getStaticPaths() {
   }
 
   for (const t of trafficPresets) {
-    entries.push({
-      slug: `traffic-${t.slug}`,
-      input: { kicker: `트래픽 구간 · ${ed}`, title: `${t.label} 트래픽이면 무료 호스팅은 어디까지 버티나`, figure: t.label, figureNote: t.description },
-    });
+    if (t.slug === 'viral-100k') {
+      entries.push({
+        slug: `traffic-${t.slug}`,
+        input: {
+          kicker: `바이럴 하루 5만 명 · 195.3GB · ${ed}`,
+          title: "하루 5만 명이 몰린 날, '무료' 3곳이 차단된다",
+          figure: '3곳 차단',
+          figureNote: 'Cloudflare Pages 0원 · 닷홈 무료 11,901원 · 이 사이트 한도 97.7%',
+          stamp: '무료 한도 97.7% 소진',
+        },
+      });
+    } else {
+      entries.push({
+        slug: `traffic-${t.slug}`,
+        input: { kicker: `트래픽 구간 · ${ed}`, title: `${t.label} 트래픽이면 무료 호스팅은 어디까지 버티나`, figure: t.label, figureNote: t.description },
+      });
+    }
   }
 
   entries.push({

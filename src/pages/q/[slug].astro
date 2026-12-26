@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import {
   snapshot,
+  answerAudit,
   hosts,
   hostBySlug,
   baseScenario,
@@ -71,6 +72,7 @@ const hostRows = q.top
   .filter((x): x is NonNullable<typeof x> => x !== null);
 
 const trendRows = q.trend ? Object.keys(q.trend.rows) : [];
+const aq = answerAudit.perQuestion[q.slug];
 ---
 
 <Base title={title} description={description} ogSlug={`q-${q.slug}`} jsonLd={jsonLd} showSourceNote>
@@ -89,6 +91,15 @@ const trendRows = q.trend ? Object.keys(q.trend.rows) : [];
     <a href={genrankCategoryUrl()} target="_blank" rel="noopener">호스팅 카테고리 지수</a> ·
     <span class="measured">{meta.measuredLabel}</span>
   </p>
+
+  {aq && (
+    <div class="notice small" aria-label="이 질문의 AI 답변 해부 배지">
+      <strong>AI 답변 해부</strong> — 이 질문 답변 <strong>{aq.answers}편</strong> 중
+      '무료' <strong>{aq.metrics.free ?? 0}</strong> · 한도·트래픽 {aq.metrics.trafficLimit ?? 0} · GB 숫자 <strong>{aq.metrics.gbNumber ?? 0}</strong> ·
+      '무료'+GB {aq.metrics.freeAndGb ?? 0} · GB+초과기준 <strong>{aq.metrics.gbWithOverage ?? 0}</strong> · 운영보안 {aq.metrics.opsSecurity ?? 0} · 갱신 {aq.metrics.renewal ?? 0}편
+      <span class="muted">(응답 원문 키워드 기준·문맥 미검증)</span> · <a href={url('/audit/')}>답변 {answerAudit.totalAnswers}편 해부 →</a>
+    </div>
+  )}
 
   <section class="section" aria-labelledby="rank-title">
     <div class="section-head">
@@ -203,7 +214,7 @@ const trendRows = q.trend ? Object.keys(q.trend.rows) : [];
                   <td class="num">{t.rank}위 · {t.score.toFixed(1)}</td>
                   <td class="num">{catEntry ? `${catEntry.rank}위 · ${catEntry.score}` : '—'}</td>
                   <td class="num">{best ? `${formatKrw(best.totalKrw)} (${best.plan.name})` : '가격 미수집'}</td>
-                  <td class="small">{h.pricingStatus === 'verified' ? '공개 요금 확인' : h.pricingStatus === 'partial' ? '최저가만 확인' : '스냅샷 예시 / API 연동 예정'}</td>
+                  <td class="small">{h.pricingStatus === 'verified' ? '공개 요금 확인' : h.pricingStatus === 'partial' ? '최저가만 확인' : '가격 미수집'}</td>
                 </tr>
               );
             })}

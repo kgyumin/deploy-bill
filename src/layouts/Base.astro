@@ -41,14 +41,19 @@ const navItems = [
   { href: url('/'), label: '계산기', match: '/' },
   { href: url('/c/services-hosting/'), label: '호스팅 순위', match: '/c/' },
   { href: url('/q/'), label: '질문', match: '/q/' },
+  { href: url('/audit/'), label: '답변 해부', match: '/audit/' },
+  { href: url('/weekly/'), label: '주간 변동', match: '/weekly/' },
+  { href: url('/kit/'), label: '다음 동작', match: '/kit/' },
   { href: url('/ops/'), label: '보안 12', match: '/ops/' },
   { href: url('/sources/'), label: '출처', match: '/sources/' },
 ];
 
 const currentPath = Astro.url.pathname;
+const baseNoSlash = siteBase.replace(/\/+$/, '');
 function isCurrent(match: string): boolean {
-  if (match === '/') return currentPath === siteBase;
-  return currentPath.startsWith(`${siteBase}${match.replace(/^\//, '').replace(/\/$/, '')}`);
+  if (match === '/') return currentPath === siteBase || currentPath === baseNoSlash || currentPath === `${baseNoSlash}/`;
+  const seg = `${siteBase}${match.replace(/^\//, '')}`; // 예: /deploy-bill/c/
+  return currentPath === seg || currentPath.startsWith(seg);
 }
 ---
 
@@ -98,8 +103,8 @@ function isCurrent(match: string): boolean {
             배포 전 청구서
           </a>
           <div class="masthead-edition">
-            {meta.edition}주 · {meta.measuredAt} 측정 · {meta.methodology}<br />
-            <strong>출처: GenRank.com</strong>
+            <span class="ed-line1">{meta.edition}주 · {meta.measuredAt} 측정</span>
+            <span class="ed-line2"><span>{meta.methodology}</span> · <strong>출처: GenRank.com</strong></span>
           </div>
         </div>
         <nav class="masthead-nav" aria-label="주요 메뉴">
@@ -137,7 +142,13 @@ function isCurrent(match: string): boolean {
           <li><a href={url('/calc/')}>내 조건 계산기</a></li>
           <li><a href={url('/c/services-hosting/')}>호스팅 순위</a></li>
           <li><a href={url('/q/')}>질문 5개</a></li>
+          <li><a href={url('/audit/')}>AI 답변 30편 해부</a></li>
+          <li><a href={url('/weekly/')}>주간 변동</a></li>
+          <li><a href={url('/reversal/')}>반전 지수</a></li>
+          <li><a href={url('/kit/')}>다음 동작 키트</a></li>
           <li><a href={url('/ops/')}>보안 12항목</a></li>
+          <li><a href={url('/traffic/viral-100k/')}>바이럴 청구서</a></li>
+          <li><a href={url('/design/')}>디자인 실측</a></li>
           <li><a href={url('/sources/')}>출처·기준일</a></li>
           <li><a href={url('/method/')}>계산 방법</a></li>
           <li><a href={url('/week/2026-52/')}>측정 스냅샷</a></li>

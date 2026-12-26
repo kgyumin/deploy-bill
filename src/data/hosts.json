@@ -1,6 +1,6 @@
 {
   "checkedAt": "2026-12-25",
-  "note": "공개 가격 페이지에서 2026-12-24~25 직접 확인한 값을 verified로, 최저가만 확인한 곳을 partial로 표시했습니다. 확인하지 못한 호스팅은 pricingStatus=unverified이며 화면에 '스냅샷 예시 / API 연동 예정'으로 표기합니다(2026-12-25 기준 unverified 0곳).",
+  "note": "공개 가격 페이지에서 2026-12-24~25 직접 확인한 값을 verified로, 최저가만 확인한 곳을 partial로 표시했습니다. 확인하지 못한 호스팅은 pricingStatus=unverified이며 화면에 '가격 미수집'으로 표기합니다(2026-12-25 기준 unverified 0곳).",
   "hosts": [
     {
       "id": "vercel",

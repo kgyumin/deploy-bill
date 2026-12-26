@@ -62,7 +62,7 @@ function planPriceLabel(h: (typeof hosts)[number]): string {
               <td class="num">{planPriceLabel(h)}</td>
               <td class="num ops">{SELF_OPS_BY_TYPE[h.type].length}개</td>
               <td class="hide-sm small">
-                {h.pricingStatus === 'verified' ? '공개 요금 확인' : h.pricingStatus === 'partial' ? '최저가만 확인' : '스냅샷 예시 / API 연동 예정'}
+                {h.pricingStatus === 'verified' ? '공개 요금 확인' : h.pricingStatus === 'partial' ? '최저가만 확인' : '가격 미수집'}
               </td>
             </tr>
           );

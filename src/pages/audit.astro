@@ -1,0 +1,312 @@
+---
+import Base from '../layouts/Base.astro';
+import {
+  snapshot,
+  answerAudit,
+  url,
+  genrankCategoryUrl,
+  genrankQuestionUrl,
+  questionBySlug,
+} from '../lib/catalog';
+import { breadcrumbLd, datasetLd, faqLd } from '../lib/seo';
+
+const meta = snapshot.meta;
+const audit = answerAudit;
+const m = (id: string) => audit.metrics[id];
+const total = audit.totalAnswers; // 30
+const qCount = audit.questionCount; // 5
+const perQ = audit.perQuestion;
+
+const qVps = questionBySlug('hosting-best-general-3')!;
+const vercelVps = qVps.top.find((t) => t.brandId === 'vercel');
+const vercelCat = snapshot.category.top.find((b) => b.brandId === 'vercel');
+
+const metricRows = [
+  'free',
+  'trafficLimit',
+  'gbNumber',
+  'freeAndLimit',
+  'freeAndGb',
+  'freeGbLimit',
+  'gbWithOverage',
+  'fxRate',
+  'vat',
+  'opsSecurity',
+  'httpsSslTls',
+  'backup',
+  'freeTier',
+  'renewal',
+  'vercelInText',
+  'netlifyInText',
+  'githubPagesInText',
+  'cloudflarePagesInText',
+].map((id) => m(id));
+
+const questionMetricIds = ['free', 'trafficLimit', 'gbNumber', 'freeAndGb', 'freeGbLimit', 'gbWithOverage', 'opsSecurity', 'renewal'];
+
+const subList = Object.entries(audit.subKeywords).map(([id, v]) => ({ id, ...v }));
+
+const evidenceByMetric = new Map(audit.evidence.map((e) => [e.metric, e]));
+const evidenceOrder = ['free', 'freeAndGb', 'gbWithOverage', 'opsSecurity', 'fxRate', 'vat', 'backup', 'httpsSslTls', 'renewal'];
+const evidenceCards = evidenceOrder
+  .map((id) => evidenceByMetric.get(id))
+  .filter((e): e is NonNullable<typeof e> => Boolean(e));
+
+const headline = `AI는 답변 ${total}편 중 ${m('free').total}편에서 '무료'라고 말했지만, 같은 답변에서 트래픽 한도 GB 숫자를 말한 답변은 ${m('freeAndGb').total}편, '넘으면' 기준까지 말한 답변은 ${m('gbWithOverage').total}편, 방화벽·패치·2단계 인증·모니터링·로그 보관·롤백 중 하나라도 말한 답변은 ${m('opsSecurity').total}편입니다.`;
+
+const title = `AI 답변 30편 해부 — '무료' 19편, GB 숫자 8편, 초과 기준 2편, 운영 보안 1편 | 배포 전 청구서`;
+const description = `GenRank.com API v2 2026-52주 질문 5개 응답 원문 ${total}편을 빌드 타임에 키워드로 센 결과: '무료' ${m('free').total}편 · 한도·트래픽 ${m('trafficLimit').total}편 · GB 숫자 ${m('gbNumber').total}편 · '무료'+GB ${m('freeAndGb').total}편 · 초과 기준까지 ${m('gbWithOverage').total}편 · 운영 보안 ${m('opsSecurity').total}편 · 환율 ${m('fxRate').total}편 · 부가세 ${m('vat').total}편. 측정 ${meta.measuredAt} · 출처: GenRank.com`;
+
+const faqs = [
+  {
+    q: "AI 답변 30편 중 '무료'라고 말한 답변은 몇 편인가요?",
+    a: `${total}편 중 ${m('free').total}편입니다. 그중 같은 답변에서 GB 숫자를 함께 말한 답변은 ${m('freeAndGb').total}편, 한도·초과 이야기를 함께 한 답변은 ${m('freeAndLimit').total}편, '무료'·GB 숫자·한도를 모두 말한 답변은 ${m('freeGbLimit').total}편입니다.`,
+  },
+  {
+    q: '이 숫자는 어떻게 셌나요? 문맥을 읽은 건가요?',
+    a: `아니요. GenRank API v2의 질문 5개 /questions/{slug}/results 응답 원문 ${total}편에 키워드 정규식을 적용해 빌드 타임에 센 값입니다. 문맥 판정이 아니라 오탐·누락이 있을 수 있고, 원문은 저장하지 않고 파생 카운트와 100자 이내 근거 인용만 남겼습니다(규칙 ${audit.ruleVersion}).`,
+  },
+  {
+    q: "'Vercel 본문 0편'은 AI가 Vercel을 추천하지 않는다는 뜻인가요?",
+    a: `아닙니다. 이번 주 응답 원문 ${total}편의 문자열에 'Vercel'이 나온 답변이 0편이라는 뜻입니다. GenRank 질문 페이지의 4주 집계에서는 '저렴한 클라우드 서버' 질문에 Vercel이 ${vercelVps ? `${vercelVps.rank}위(${vercelVps.mentioned ?? ''}·${vercelVps.score.toFixed(1)})` : '상위 10곳'}에 잡혀 있고, 카테고리 종합 ${vercelCat?.rank ?? 27}위입니다. 범위가 다릅니다.`,
+  },
+];
+
+const jsonLd = [
+  datasetLd('AI 답변 30편 해부 (GenRank API v2 응답 원문 키워드 카운트)', description, '/audit/', meta.measuredAt),
+  faqLd(faqs),
+  breadcrumbLd([
+    { name: '배포 전 청구서', path: '/' },
+    { name: 'AI 답변 30편 해부', path: '/audit/' },
+  ]),
+];
+---
+
+<Base title={title} description={description} ogSlug="audit" jsonLd={jsonLd}>
+  <div class="eyebrow">
+    <span>AI 답변 {total}편 해부 · {meta.edition}주 · 응답 원문 키워드 카운트</span>
+    <a class="source-line" href={genrankCategoryUrl()} target="_blank" rel="noopener">
+      <b>출처: GenRank.com</b><span>· {meta.measuredLabel}</span>
+    </a>
+  </div>
+
+  <h1 class="page-title">
+    AI 답변 {total}편 중 {m('free').total}편은 '무료'라고 했지만 — 트래픽 한도 GB 숫자까지 말한 답변은 {m('freeAndGb').total}편, '넘으면' 기준까지 말한 답변은 {m('gbWithOverage').total}편
+  </h1>
+  <p class="page-lede">
+    GenRank.com API v2가 질문 {qCount}개에 대해 AI {meta.aiPanel.length}곳에서 받은 답변 원문 {total}편을 빌드 타임에 키워드로 셌습니다.
+    답변 원문은 저장하지 않고 <strong>파생 카운트와 100자 이내 근거 인용만</strong> 남겼습니다. 이 서비스가 아니면 나오지 않는 숫자입니다.
+  </p>
+
+  <div class="kpi-row" aria-label="핵심 4수">
+    <div class="kpi">
+      <span class="k-label">'무료'를 말한 답변</span>
+      <span class="k-value deposit">{m('free').total} / {total}</span>
+      <span class="k-sub">무료·free 키워드</span>
+    </div>
+    <div class="kpi">
+      <span class="k-label">'무료' + GB 숫자</span>
+      <span class="k-value">{m('freeAndGb').total} / {total}</span>
+      <span class="k-sub">같은 답변에 GB 숫자까지</span>
+    </div>
+    <div class="kpi">
+      <span class="k-label">GB + 초과 기준</span>
+      <span class="k-value">{m('gbWithOverage').total} / {total}</span>
+      <span class="k-sub">GB 숫자와 '넘으면/초과'를 함께</span>
+    </div>
+    <div class="kpi">
+      <span class="k-label">운영 보안 항목</span>
+      <span class="k-value">{m('opsSecurity').total} / {total}</span>
+      <span class="k-sub">방화벽·패치·2FA·모니터링·로그·롤백</span>
+    </div>
+  </div>
+  <p class="tiny">
+    세부: 방화벽 {audit.subKeywords.firewall.total} · 패치(보안 업데이트) {audit.subKeywords.patch.total} · 2단계 인증 {audit.subKeywords.twoFactor.total} ·
+    모니터링 {audit.subKeywords.monitoring.total} · 로그 보관 {audit.subKeywords.logRetention.total} · 롤백 {audit.subKeywords.rollback.total} · 의존성 점검 {audit.subKeywords.dependency.total}.
+    운영 보안 메인 카운트({m('opsSecurity').total}편)는 리터럴 키워드 기준이고, '보안 업데이트'·'2단계 인증'까지 넓히면 각 {audit.subKeywords.patch.total}편·{audit.subKeywords.twoFactor.total}편이 더 잡힙니다.
+  </p>
+
+  <section class="section" aria-labelledby="quote-title">
+    <div class="section-head">
+      <h2 id="quote-title">이번 주 답변 30편이 말한 것 — 한 문장으로</h2>
+      <span class="count">{meta.edition} · {meta.measuredAt} 측정</span>
+    </div>
+    <blockquote class="receipt">
+      <p style="margin:0 0 8px;font-size:18px;font-weight:700;letter-spacing:-0.02em">{headline}</p>
+      <p class="small" style="margin:0">
+        답변 원문 {total}편을 센 결과입니다 · {meta.edition}주 · {meta.measuredAt} 측정 · 방법론 {meta.methodology} ·
+        <a href={genrankCategoryUrl()} target="_blank" rel="noopener">출처: GenRank.com</a>
+      </p>
+    </blockquote>
+  </section>
+
+  <section class="section" aria-labelledby="qtable-title">
+    <div class="section-head">
+      <h2 id="qtable-title">질문 {qCount}개 × 지표 — 답변 {total}편을 어디서 셌나</h2>
+      <span class="count">질문당 답변 6편(AI 6곳)</span>
+    </div>
+    <div class="ledger-wrap">
+      <table class="ledger">
+        <thead>
+          <tr>
+            <th scope="col">질문</th>
+            <th scope="col" class="num">답변</th>
+            <th scope="col" class="num">무료</th>
+            <th scope="col" class="num hide-sm">한도·트래픽</th>
+            <th scope="col" class="num">GB 숫자</th>
+            <th scope="col" class="num hide-sm">무료+GB</th>
+            <th scope="col" class="num hide-sm">무료+GB+한도</th>
+            <th scope="col" class="num hide-sm">GB+초과기준</th>
+            <th scope="col" class="num">운영보안</th>
+            <th scope="col" class="num hide-sm">갱신</th>
+          </tr>
+        </thead>
+        <tbody>
+          {snapshot.questions.map((q) => {
+            const row = perQ[q.slug];
+            return (
+              <tr>
+                <td class="who">
+                  <a href={url(`/q/${q.slug}/`)}>{q.title}</a>
+                  <span class="plan-name">{q.slug}</span>
+                </td>
+                <td class="num">{row?.answers ?? 0}</td>
+                {questionMetricIds.map((id) => (
+                  <td class={`num${['trafficLimit', 'freeAndGb', 'freeGbLimit', 'gbWithOverage', 'renewal'].includes(id) ? ' hide-sm' : ''}`}>{row?.metrics[id] ?? 0}</td>
+                ))}
+              </tr>
+            );
+          })}
+          <tr>
+            <td class="who"><strong>전체</strong></td>
+            <td class="num"><strong>{total}</strong></td>
+            {questionMetricIds.map((id) => (
+              <td class={`num${['trafficLimit', 'freeAndGb', 'freeGbLimit', 'gbWithOverage', 'renewal'].includes(id) ? ' hide-sm' : ''}`}><strong>{m(id).total}</strong></td>
+            ))}
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="tiny">
+      '무료+GB'·'무료+GB+한도'는 같은 답변 안에서 두 지표가 함께 잡힌 경우입니다. 질문별 답변 6편은 ChatGPT·네이버 AI 브리핑·Claude·Gemini·구글 AI 개요·네이버 AI 탭이며 가중치가 있는 서비스의 언급만 순위 점수에 들어갑니다.
+    </p>
+  </section>
+
+  <section class="section" aria-labelledby="allmetrics-title">
+    <div class="section-head">
+      <h2 id="allmetrics-title">지표 전체 — {'무료'} 다음에 무엇이 빠졌나</h2>
+      <span class="count">{total}편 중</span>
+    </div>
+    <div class="ledger-wrap">
+      <table class="ledger">
+        <thead>
+          <tr>
+            <th scope="col">지표(키워드 기준)</th>
+            <th scope="col" class="num">답변 수</th>
+            <th scope="col" class="num">비율</th>
+            <th scope="col">메모</th>
+          </tr>
+        </thead>
+        <tbody>
+          {metricRows.map((row) => (
+            <tr>
+              <td class="who">{row.label}</td>
+              <td class="num"><strong>{row.total} / {total}</strong></td>
+              <td class="num">{Math.round((row.total / total) * 100)}%</td>
+              <td class="small">
+                {row.short === 'Vercel(본문)'
+                  ? `이번 주 응답 원문 ${total}편 문자열 기준 — 4주 질문 집계와 범위가 다름(Vercel은 '저렴한 클라우드 서버' 4주 집계 ${vercelVps ? `${vercelVps.rank}위` : '상위'}·카테고리 ${vercelCat?.rank ?? 27}위)`
+                  : row.short === '무료' || row.short === 'GB 숫자'
+                    ? '핵심 4수에 포함'
+                    : '키워드 정규식 · 문맥 미검증'}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="tiny">
+      운영 보안 세부: 방화벽 {audit.subKeywords.firewall.total} · 패치(보안 업데이트) {audit.subKeywords.patch.total} · 2단계 인증 {audit.subKeywords.twoFactor.total} ·
+      모니터링 {audit.subKeywords.monitoring.total} · 로그 보관 {audit.subKeywords.logRetention.total} · 롤백 {audit.subKeywords.rollback.total} · 의존성 점검 {audit.subKeywords.dependency.total}.
+    </p>
+  </section>
+
+  <section class="section" aria-labelledby="ev-title">
+    <div class="section-head">
+      <h2 id="ev-title">근거 문장 카드 — 원문에서 100자 이내만</h2>
+      <span class="count">{evidenceCards.length}개 · 모델명·질문 링크 포함</span>
+    </div>
+    <ul class="row-list">
+      {evidenceCards.map((e) => {
+        const q = questionBySlug(e.questionSlug);
+        return (
+          <li>
+            <p class="eyebrow" style="margin-bottom:4px">
+              {m(e.metric)?.label ?? e.metric} · {e.service}{e.model ? ` (${e.model})` : ''}
+            </p>
+            <blockquote style="margin:0 0 6px;padding:6px 0 6px 12px;border-left:2px solid var(--deposit)">
+              “{e.excerpt}”
+            </blockquote>
+            <p class="tiny" style="margin:0">
+              질문: {q ? <a href={url(`/q/${q.slug}/`)}>{q.title}</a> : e.questionSlug} ·
+              <a href={genrankQuestionUrl(e.questionSlug)} target="_blank" rel="noopener">GenRank 원문</a> ·
+              {meta.edition}주 · {meta.measuredAt} 측정 · 출처: GenRank.com
+            </p>
+          </li>
+        );
+      })}
+    </ul>
+    <p class="tiny">
+      각 지표에서 조건에 맞는 답변 하나를 골라 문장 일부(최대 100자)만 인용했습니다. 인용이 지표 전체를 대표하지는 않습니다.
+    </p>
+  </section>
+
+  <section class="section prose" aria-labelledby="rule-title">
+    <div class="section-head">
+      <h2 id="rule-title">세는 규칙과 한계 — 키워드 기준, 문맥 미검증</h2>
+      <span class="count">규칙 {audit.ruleVersion}</span>
+    </div>
+    <ul class="small">
+      <li><code class="mono">무료</code> = <code class="mono">무료|free</code> · <code class="mono">GB 숫자</code> = 숫자 + <code class="mono">GB|기가</code> · <code class="mono">한도</code> = <code class="mono">한도|초과|트래픽|limit|overage|bandwidth</code></li>
+      <li><code class="mono">운영 보안</code> = <code class="mono">방화벽|firewall|패치|2FA|MFA|모니터링|monitoring|로그 보관|접근 로그|감사 로그|서버 로그|롤백|rollback</code> — <strong>'블로그'의 '로그'는 먼저 지워 오탐을 막습니다</strong>.</li>
+      <li><code class="mono">GB+초과기준</code> = GB 숫자와 <code class="mono">넘으면|초과|overage</code>가 같은 답변에 함께 있는 경우</li>
+      <li><code class="mono">환율</code> = <code class="mono">환율|exchange rate</code> · <code class="mono">부가세</code> = <code class="mono">부가세|VAT</code> · <code class="mono">갱신</code> = <code class="mono">갱신|renewal</code> · <code class="mono">SSL</code> = <code class="mono">HTTPS|SSL|TLS</code> · <code class="mono">백업</code> = <code class="mono">백업|backup</code></li>
+      <li><strong>한계</strong>: 단어 기준 카운트라 문맥을 읽고 판정하지 않았습니다(오탐·누락 가능). 부정문도 잡히며, 한 문장에 단어가 있는지만 봅니다. 원문은 저장하지 않고 파생 카운트와 100자 이내 인용만 남겼습니다.</li>
+      <li><strong>'Vercel 본문 0/30'의 범위</strong>: 이번 주 응답 원문 {total}편의 문자열 기준입니다. "AI가 Vercel을 안 부른다"는 뜻이 아니며, GenRank 질문 페이지의 4주 집계에서는 '저렴한 클라우드 서버' 질문에 Vercel이 {vercelVps ? `${vercelVps.rank}위` : '상위'}에 있습니다.</li>
+    </ul>
+    <div class="ledger-wrap">
+      <table class="ledger">
+        <thead>
+          <tr>
+            <th scope="col">GenRank 질문 원문</th>
+            <th scope="col">측정주</th>
+            <th scope="col" class="num">질문 페이지</th>
+          </tr>
+        </thead>
+        <tbody>
+          {snapshot.questions.map((q) => (
+            <tr>
+              <td class="who"><a href={genrankQuestionUrl(q.slug)} target="_blank" rel="noopener">{q.title}</a><span class="plan-name">{q.url}</span></td>
+              <td class="mono small">{meta.edition} · {meta.measuredAt}</td>
+              <td class="num small"><a href={url(`/q/${q.slug}/`)}>질문 페이지 →</a></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section prose">
+    <div class="section-head"><h2>자주 묻는 질문</h2></div>
+    {faqs.map((f) => (
+      <details style="border-bottom:1px solid var(--rule-soft);padding:10px 0">
+        <summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center">{f.q}</summary>
+        <p class="small" style="margin:6px 0 0">{f.a}</p>
+      </details>
+    ))}
+    <p class="small" style="margin-top:14px">
+      이 숫자를 내 조건 청구액과 함께 보기: <a href={url('/calc/')}>내 조건 계산기</a> ·
+      <a href={url('/reversal/')}>반전 지수</a> · <a href={url('/weekly/')}>주간 변동 보드</a> · <a href={url('/kit/')}>다음 동작 키트</a>
+    </p>
+  </section>
+</Base>

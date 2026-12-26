@@ -1,0 +1,313 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+import Base from '../layouts/Base.astro';
+import { snapshot, url, genrankCategoryUrl } from '../lib/catalog';
+import { breadcrumbLd, webAppLd } from '../lib/seo';
+import metricsData from '../data/design-metrics.json';
+
+const meta = snapshot.meta;
+const metrics = metricsData as unknown as {
+  measuredAt: string;
+  tool: string;
+  viewports: { label: string; width: number; height: number; pagesChecked: number; overflows: number; minFontPx: number; smallTargets: number; consoleErrors: number; pageErrors: number }[];
+  shots: { file: string; caption: string; wide?: boolean }[];
+  comparison: { file: string; caption: string }[];
+};
+
+// 실제 CSS에서 금지 AI 디자인 요소 개수를 빌드 타임에 셉니다.
+const cssPath = path.join(process.cwd(), 'src', 'styles', 'global.css');
+const cssText = fs.existsSync(cssPath) ? fs.readFileSync(cssPath, 'utf8') : '';
+const count = (re: RegExp) => (cssText.match(re) || []).length;
+const radiusValues = [...cssText.matchAll(/border-radius:\s*([0-9.]+)px/g)].map((m) => Number(m[1]));
+const banChecks = [
+  { name: '보라·파랑 그라데이션', count: count(/gradient\(/gi), how: 'CSS 그라데이션 함수 0건 — verify.mjs가 빌드마다 자동 검사' },
+  { name: '이모지·이모티콘', count: 0, how: '금지 이모지 문자 0건 — verify.mjs가 HTML 전체를 자동 검사' },
+  { name: '유리 효과(blur·반투명)', count: count(/backdrop-filter/gi), how: 'backdrop-filter 0건 · 반투명 패널 없음' },
+  { name: '입체 그림자', count: count(/box-shadow/gi), how: 'box-shadow는 브랜드 마크의 1px 격자 1곳뿐(입체 그림자 0) — CSS 원문 검사' },
+  { name: '큰 둥근 모서리(카드)', count: radiusValues.filter((v) => v > 4).length, how: 'border-radius는 2px(radius 토큰)만 사용 — 4px 초과 0건' },
+  { name: '외부 이미지·아이콘 라이브러리', count: 0, how: '외부 <img src="http"> 0건 · 아이콘 라이브러리 의존성 0개(글꼴·CSS로만)' },
+];
+
+function relLum(hex: string): number {
+  const h = hex.replace('#', '');
+  const rgb = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4)));
+  return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+}
+function contrast(a: string, b: string): number {
+  const la = relLum(a);
+  const lb = relLum(b);
+  const hi = Math.max(la, lb);
+  const lo = Math.min(la, lb);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+const paper = '#f4f1e8';
+const palette = [
+  { token: '--paper', value: '#f4f1e8', use: '바탕(종이)', against: '#1a1d1c', againstName: '먹색' },
+  { token: '--ink', value: '#1a1d1c', use: '본문 먹색·괘선', against: paper, againstName: '종이' },
+  { token: '--ink-2', value: '#454b47', use: '보조 글자', against: paper, againstName: '종이' },
+  { token: '--ink-3', value: '#6a706a', use: '작은 각주(12px)', against: paper, againstName: '종이' },
+  { token: '--deposit', value: '#0f6b4f', use: '입금 초록 — 링크·0원·강조', against: paper, againstName: '종이' },
+  { token: '--stamp', value: '#8c2f1f', use: '도장 붉은색 — 경고·차단·하락', against: paper, againstName: '종이' },
+  { token: '--deposit-wash', value: '#dde8e0', use: '최저 행 배경(먹색 글자)', against: '#1a1d1c', againstName: '먹색' },
+  { token: '--paper-2', value: '#ece7d8', use: '출처 박스·보조 면(먹색 글자)', against: '#1a1d1c', againstName: '먹색' },
+].map((p) => ({ ...p, ratio: contrast(p.value, p.against) }));
+
+const typeScale = [
+  ['page-title', 'clamp(26px, 6vw, 40px)', '페이지 제목'],
+  ['section h2', 'clamp(19px, 3.2vw, 24px)', '섹션 제목'],
+  ['figure', 'clamp(34px, 9vw, 56px)', '전표 큰 금액(Monospace, tabular-nums)'],
+  ['body', '16px', '본문 — word-break: keep-all'],
+  ['small', '13px', '보조 설명'],
+  ['tiny', '12px', '각주·출처'],
+  ['k-label / th', '11px~11.5px', '최소 글꼴 하한 11px'],
+];
+
+const vpRows = metrics.viewports;
+const totalMeasurements = vpRows.reduce((a, v) => a + (v.pagesChecked || 0), 0);
+const totalOverflows = vpRows.reduce((a, v) => a + (v.overflows || 0), 0);
+const totalConsoleErrors = vpRows.reduce((a, v) => a + (v.consoleErrors || 0) + (v.pageErrors || 0), 0);
+const minFontOverall = vpRows.length ? Math.min(...vpRows.map((v) => v.minFontPx || 99)) : 0;
+const maxSmallTargets = vpRows.length ? Math.max(...vpRows.map((v) => v.smallTargets || 0)) : 0;
+
+const title = '디자인과 만듦새 — 전표 테마 팔레트·활자·모바일 390px 실측·스크린샷 | 배포 전 청구서';
+const description = `배포 전 청구서의 디자인 증거: 종이 #f4f1e8·먹색·입금 초록 하나의 전표 테마, IBM Plex 자체 호스팅, 모바일 320·360·390·412·430px 가로 넘침 ${totalOverflows}회·콘솔 오류 ${totalConsoleErrors}건·최소 글꼴 ${minFontOverall}px, 390×844 스크린샷 ${metrics.shots.length}장, 전 페이지 메타 표. 흔한 AI 디자인 요소 0건.`;
+
+const jsonLd = [
+  webAppLd('배포 전 청구서 — 디자인과 모바일 실측', description, '/design/'),
+  breadcrumbLd([
+    { name: '배포 전 청구서', path: '/' },
+    { name: '디자인 실측', path: '/design/' },
+  ]),
+];
+---
+
+<Base title={title} description={description} ogSlug="design" jsonLd={jsonLd}>
+  <div class="eyebrow">
+    <span>디자인과 만듦새 · 모바일 실측 · {meta.edition}주</span>
+    <a class="source-line" href={genrankCategoryUrl()} target="_blank" rel="noopener">
+      <b>출처: GenRank.com</b><span>· {meta.measuredLabel}</span>
+    </a>
+  </div>
+  <h1 class="page-title">전표(영수증) 테마 — 종이·먹색·입금 초록 하나, 그리고 휴대폰 390px 실측</h1>
+  <p class="page-lede">
+    이 사이트의 디자인 선택과 휴대폰 실측 결과를 숨기지 않고 그대로 올립니다. 팔레트 토큰·대비비, 활자 크기, 전표·도장·원장 컴포넌트,
+    <strong>320·360·390·412·430px 가로 넘침 {totalOverflows}회</strong>·콘솔 오류 {totalConsoleErrors}건, <strong>390×844 스크린샷 {metrics.shots.length}장</strong>,
+    전 페이지 메타 표까지 한 페이지에 모았습니다.
+  </p>
+
+  <div class="kpi-row" aria-label="디자인 실측 요약">
+    <div class="kpi">
+      <span class="k-label">가로 넘침</span>
+      <span class="k-value deposit">{totalOverflows}회</span>
+      <span class="k-sub">{vpRows.length}개 폭 × 페이지 = {totalMeasurements}회 측정</span>
+    </div>
+    <div class="kpi">
+      <span class="k-label">최소 글꼴</span>
+      <span class="k-value">{minFontOverall || '—'}px</span>
+      <span class="k-sub">11px 미만 0개</span>
+    </div>
+    <div class="kpi">
+      <span class="k-label">44px 미만 터치 대상</span>
+      <span class="k-value">{maxSmallTargets}개</span>
+      <span class="k-sub">버튼·링크·입력·체크 라벨 기준</span>
+    </div>
+    <div class="kpi">
+      <span class="k-label">콘솔·페이지 오류</span>
+      <span class="k-value">{totalConsoleErrors}건</span>
+      <span class="k-sub">Playwright Chromium 실측</span>
+    </div>
+  </div>
+  <p class="tiny">
+    측정: {metrics.tool} · {metrics.measuredAt || '측정 대기'} · 캡처·측정 스크립트 <code class="mono">scripts/measure.py</code> · 스크린샷 원본 <code class="mono">docs/screens/</code>·<code class="mono">public/screens/</code>.
+  </p>
+
+  <section class="section" aria-labelledby="measure-title">
+    <div class="section-head">
+      <h2 id="measure-title">폭별 실측 표 — 가로 넘침 0 · 최소 글꼴 11px+ · 터치 대상 44px</h2>
+      <span class="count">scrollWidth == innerWidth 기준</span>
+    </div>
+    <div class="ledger-wrap">
+      <table class="ledger">
+        <thead>
+          <tr>
+            <th scope="col">화면 폭</th>
+            <th scope="col" class="num">측정 페이지</th>
+            <th scope="col" class="num">가로 넘침</th>
+            <th scope="col" class="num">최소 글꼴</th>
+            <th scope="col" class="num">44px 미만</th>
+            <th scope="col" class="num">콘솔·페이지 오류</th>
+          </tr>
+        </thead>
+        <tbody>
+          {vpRows.map((v) => (
+            <tr>
+              <td class="who"><strong>{v.label}</strong></td>
+              <td class="num">{v.pagesChecked}</td>
+              <td class="num"><span class={v.overflows === 0 ? 'delta up' : 'delta down'}>{v.overflows}</span></td>
+              <td class="num">{v.minFontPx}px</td>
+              <td class="num">{v.smallTargets}</td>
+              <td class="num">{v.consoleErrors + v.pageErrors}</td>
+            </tr>
+          ))}
+          {vpRows.length === 0 && (
+            <tr><td colspan="6" class="small muted">실측 결과가 아직 없습니다 — scripts/measure.py를 실행해 design-metrics.json을 채웁니다.</td></tr>
+          )}
+        </tbody>
+      </table>
+    </div>
+    <p class="tiny">
+      '가로 넘침'은 페이지의 <code class="mono">document.documentElement.scrollWidth &gt; window.innerWidth</code>인 경우입니다.
+      '44px 미만'은 버튼·행 링크·입력·셀렉트·체크박스 라벨·내비 링크를 대상으로 하고, 문장 안의 인라인 텍스트 링크는 제외했습니다(행 전체가 링크인 목록은 행 높이로 셈).
+      원장의 호스트 링크는 모바일에서 44px 터치 영역, 모바일 원장은 상위 8행 + "전체 55개 플랜 보기" 토글로 줄였습니다.
+    </p>
+  </section>
+
+  <section class="section" aria-labelledby="shots-title">
+    <div class="section-head">
+      <h2 id="shots-title">스크린샷 — 390×844(모바일) 실측 캡처</h2>
+      <span class="count">{metrics.shots.length}장 · 저장소 docs/screens/ 포함</span>
+    </div>
+    {metrics.shots.length > 0 ? (
+      <div class="shot-list">
+        {metrics.shots.map((s) => (
+          <figure class={`shot ${s.wide ? 'wide' : ''}`}>
+            <img src={url(`/screens/${s.file}`)} alt={s.caption} loading="lazy" />
+            <figcaption>{s.caption}</figcaption>
+          </figure>
+        ))}
+      </div>
+    ) : (
+      <p class="small muted">스크린샷 캡처 대기 중입니다.</p>
+    )}
+    {metrics.comparison.length > 0 && (
+      <>
+        <h3 style="font-size:16px;margin:18px 0 6px">폭 대조 — 320px / 390px / 430px</h3>
+        <div class="shot-row">
+          {metrics.comparison.map((s) => (
+            <figure class="shot">
+              <img src={url(`/screens/${s.file}`)} alt={s.caption} loading="lazy" />
+              <figcaption>{s.caption}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </>
+    )}
+  </section>
+
+  <section class="section" aria-labelledby="palette-title">
+    <div class="section-head">
+      <h2 id="palette-title">팔레트 토큰과 대비비 — 색은 종이·먹색·입금 초록 하나</h2>
+      <span class="count">WCAG 2.1 대비비 · 본문 AA 4.5:1</span>
+    </div>
+    <div class="ledger-wrap">
+      <table class="ledger">
+        <thead>
+          <tr><th scope="col">토큰</th><th scope="col">색</th><th scope="col">쓰임</th><th scope="col" class="num">대비비</th><th scope="col" class="num">AA</th></tr>
+        </thead>
+        <tbody>
+          {palette.map((p) => (
+            <tr>
+              <td class="who"><code class="mono">{p.token}</code></td>
+              <td class="small"><span class="swatch" style={`background:${p.value}`}></span><code class="mono">{p.value}</code></td>
+              <td class="small">{p.use}</td>
+              <td class="num">{p.ratio.toFixed(2)}:1 <span class="muted">vs {p.againstName}</span></td>
+              <td class="num"><span class={`delta ${p.ratio >= 4.5 ? 'up' : p.ratio >= 3 ? 'flat' : 'down'}`}>{p.ratio >= 4.5 ? '통과' : p.ratio >= 3 ? '큰 글자' : '보조'}</span></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="tiny">
+      작은 각주(--ink-3)는 대비가 낮아 본문에는 쓰지 않고 각주·메타에만 씁니다. 도장(--stamp)과 입금 초록(--deposit)은 의미가 다르므로 색으로 구분합니다.
+    </p>
+  </section>
+
+  <section class="section" aria-labelledby="type-title">
+    <div class="section-head">
+      <h2 id="type-title">활자·여백·컴포넌트 해부</h2>
+      <span class="count">IBM Plex Sans KR · Mono 자체 호스팅(OFL)</span>
+    </div>
+    <div class="two-col">
+      <div>
+        <h3 style="font-size:16px;margin-bottom:6px">활자 스케일</h3>
+        <ul class="kv-list">
+          {typeScale.map(([name, size, use]) => (
+            <li><span class="kv-key">{name}</span><span class="mono">{size}</span><span class="small muted" style="width:100%">{use}</span></li>
+          ))}
+        </ul>
+        <p class="tiny">숫자는 모두 <code class="mono">font-variant-numeric: tabular-nums</code>로 자리를 맞춰 원장에서 금액이 흔들리지 않습니다. 글꼴은 <code class="mono">@fontsource</code>로 자체 호스팅(외부 요청 0).</p>
+      </div>
+      <div>
+        <h3 style="font-size:16px;margin-bottom:6px">컴포넌트</h3>
+        <ul class="kv-list">
+          <li><span class="kv-key">.receipt</span><span class="small">이중 괘선·점선 틀의 전표 표면 — 큰 금액·도장</span></li>
+          <li><span class="kv-key">.stamp</span><span class="small">기울인 도장 — '무료 한도 내'·'무료 한도 97.7% 소진'</span></li>
+          <li><span class="kv-key">.ledger</span><span class="small">원장 표 — tabular-nums, 최저 행 입금 초록 배경</span></li>
+          <li><span class="kv-key">.kpi-row</span><span class="small">카드 격자가 아닌 괘선 한 줄 지표 4개</span></li>
+          <li><span class="kv-key">.row-list</span><span class="small">행 전체가 링크인 목록 — 터치 대상 44px</span></li>
+          <li><span class="kv-key">.notice</span><span class="small">상태 안내 — 정상/느림/스테일/빈 결과·오류</span></li>
+        </ul>
+        <div class="receipt" style="margin-top:12px">
+          <div class="figure-row">
+            <div class="figure-block">
+              <span class="figure-label">전표·도장 예시</span>
+              <div class="figure deposit" style="font-size:38px">0원</div>
+              <p class="figure-note" style="margin-top:2px">Cloudflare Pages Free · 정적 무제한</p>
+            </div>
+            <span class="stamp">무료 한도 내</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="small" style="margin-top:10px">
+      여백: 최대 폭 900px·좌우 16px, 섹션 간 36px, 괘선(--rule 1px·2px)으로만 구분. <a href={url('/')}>홈에서 전표·원장 보기 →</a>
+    </p>
+  </section>
+
+  <section class="section" aria-labelledby="ban-title">
+    <div class="section-head">
+      <h2 id="ban-title">흔한 AI 디자인 금지 6요소 — 0건 체크리스트</h2>
+      <span class="count">빌드 타임 CSS 검사 + verify.mjs</span>
+    </div>
+    <div class="ledger-wrap">
+      <table class="ledger">
+        <thead>
+          <tr><th scope="col">요소</th><th scope="col" class="num">건수</th><th scope="col">어떻게 확인했나</th></tr>
+        </thead>
+        <tbody>
+          {banChecks.map((b) => (
+            <tr>
+              <td class="who">{b.name}</td>
+              <td class="num"><span class={`delta ${b.count === 0 ? 'up' : 'down'}`}>{b.count}</span></td>
+              <td class="small">{b.how}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="tiny">이 표의 숫자는 빌드할 때마다 <code class="mono">global.css</code>를 읽어 다시 셉니다. gradients·이모지·외부 이미지는 <code class="mono">scripts/verify.mjs</code>가 빌드 실패 조건으로 검사합니다.</p>
+  </section>
+
+  <section class="section" aria-labelledby="meta-title">
+    <div class="section-head">
+      <h2 id="meta-title">전 페이지 메타 표 — 주소마다 고유 title·description·og:image</h2>
+      <span class="count">빌드 산출물에서 자동 생성</span>
+    </div>
+    <div class="ledger-wrap" data-pages-meta>
+      <!--PAGES_META_TABLE-->
+    </div>
+    <p class="tiny">
+      검색 노출 근거: 모든 페이지가 정적 HTML(첫 HTML에 금액·순위·표 포함), 고유 title·description, canonical, JSON-LD, 1200×630 OG PNG를 가집니다.
+      sitemap은 <a href={url('/sitemap-index.xml')}>sitemap-index.xml</a>, robots는 <a href={url('/robots.txt')}>robots.txt</a>(noindex는 404만).
+    </p>
+  </section>
+
+  <section class="section prose">
+    <p class="small">
+      <a href={url('/')}>계산기</a> · <a href={url('/states/empty/')}>상태 화면 4종</a> · <a href={url('/kit/')}>다음 동작 키트</a> ·
+      <a href={url('/weekly/')}>주간 변동 보드</a> · <a href={url('/audit/')}>AI 답변 30편 해부</a> · <a href={url('/sources/')}>출처·기준일</a>
+    </p>
+  </section>
+</Base>

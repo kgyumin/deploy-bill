@@ -2,7 +2,8 @@
 import type { Scenario } from '../lib/settle';
 import { computeAll, formatKrw, formatNumber, bandwidthGB } from '../lib/settle';
 import { rowsHtml } from '../lib/render';
-import { hosts, baseScenario, stacks, trafficPresets, ops, siteBase } from '../lib/catalog';
+import { hosts, baseScenario, stacks, trafficPresets, ops, siteBase, snapshot, url, answerAudit, trafficVisits as trafficVisitsFor } from '../lib/catalog';
+import { absoluteUrl } from '../lib/seo';
 
 interface Props {
   scenario?: Scenario;
@@ -10,9 +11,18 @@ interface Props {
   showReceipt?: boolean;
   showPresets?: boolean;
   headingId?: string;
+  showStates?: boolean;
 }
 
-const { scenario: scenarioProp, persist = false, showReceipt = false, showPresets = false, headingId = 'calc-title' } = Astro.props;
+const {
+  scenario: scenarioProp,
+  persist = false,
+  showReceipt = false,
+  showPresets = false,
+  headingId = 'calc-title',
+  showStates = true,
+} = Astro.props;
+const meta = snapshot.meta;
 const s: Scenario = { ...baseScenario, ...scenarioProp };
 
 const results = computeAll(hosts, s);
@@ -27,7 +37,6 @@ const worst = eligible.length > 1 ? eligible[eligible.length - 1] : null;
 const spread = worst && best ? worst.totalKrw - best.totalKrw : 0;
 
 const cardFee = s.cardFeePct;
-const trafficVisits = (gb: number) => Math.round((gb * 1024) / s.mbPerVisit);
 ---
 
 <section class="section" data-calc data-persist={persist ? '1' : '0'} aria-labelledby={headingId}>
@@ -156,7 +165,7 @@ const trafficVisits = (gb: number) => Math.round((gb * 1024) / s.mbPerVisit);
             </button>
           ))}
           {trafficPresets.map((t) => (
-            <button type="button" class="btn btn-ghost" data-preset={JSON.stringify({ visitsPerMonth: trafficVisits(t.bandwidthGB) })}>
+            <button type="button" class="btn btn-ghost" data-preset={JSON.stringify({ visitsPerMonth: trafficVisitsFor(t, s.mbPerVisit) })}>
               {t.label}
             </button>
           ))}
@@ -169,6 +178,23 @@ const trafficVisits = (gb: number) => Math.round((gb * 1024) / s.mbPerVisit);
       <button type="button" class="btn btn-ghost" id="reset-scenario">기본 시나리오로 되돌리기</button>
       <a class="btn btn-ghost" href={`${siteBase}ops/`}>보안 12항목 체크리스트</a>
     </div>
+
+    <div class="calc-actions" aria-label="결과에서 이어지는 다음 동작">
+      <button type="button" class="btn btn-ghost" id="copy-share-url">이 조건 링크 복사</button>
+      <button type="button" class="btn btn-ghost" id="download-report">결재 보고서 .md 저장</button>
+      <button type="button" class="btn btn-ghost" id="copy-report">보고서 복사</button>
+      <button type="button" class="btn btn-ghost" id="download-card">공유 카드 PNG 저장</button>
+      <a class="btn btn-ghost" href={url('/kit/')}>다음 동작 키트 (헤더 설정·보고서)</a>
+    </div>
+    <p class="tiny" id="kit-feedback" aria-live="polite" style="margin:8px 0 0">
+      조건 링크·보고서·공유 카드는 이 브라우저에서 만들어지고 밖으로 전송되지 않습니다(개인정보 0).
+    </p>
+    <p class="small" style="margin:8px 0 0">
+      <span class="muted">리마인드 파일:</span>
+      <a href={url('/downloads/genrank-weekly-reminder.ics')} download>매주 월 07:00 주간 측정 알림 .ics</a> ·
+      <a href={url('/downloads/monthly-limit-check.ics')} download>매월 1일 무료 한도 점검 .ics</a> ·
+      <a href={url('/weekly/')}>주간 변동 보드</a>
+    </p>
     <div id="questions-box" hidden class="notice small" style="margin-top:10px">
       <ol class="small" style="margin:0;padding-left:1.2em">
         <li>이 플랜의 월 트래픽 한도(GB)와 한도 초과 시 과금 단가·차단 방식은 어떻게 되나요?</li>
@@ -182,6 +208,40 @@ const trafficVisits = (gb: number) => Math.round((gb * 1024) / s.mbPerVisit);
       {persist ? '조건은 이 브라우저(localStorage)에만 저장됩니다.' : '이 페이지의 조건은 저장되지 않습니다. 내 조건을 저장하려면 '}
       {!persist && <a href={`${siteBase}calc/`}>내 조건 계산기</a>}
     </p>
+    {persist && <p class="visit-delta notice ok" id="visit-delta" aria-live="polite" hidden></p>}
+
+    {
+      showStates && (
+        <div class="state-demo" data-state-demo>
+          <div class="state-demo-head">
+            <span class="state-demo-title">상태 화면 체험 — 화면에서 알려 주는 방식</span>
+            <div class="state-btns" role="group" aria-label="상태 화면 전환">
+              <button type="button" class="state-btn" data-state-btn="normal" aria-pressed="true">정상</button>
+              <button type="button" class="state-btn" data-state-btn="slow" aria-pressed="false">API 지연·실패</button>
+              <button type="button" class="state-btn" data-state-btn="stale" aria-pressed="false">스냅샷 오래됨</button>
+              <button type="button" class="state-btn" data-state-btn="empty" aria-pressed="false">빈 결과</button>
+            </div>
+          </div>
+          <div class="state-panel" aria-live="polite">
+            <div class="notice ok" data-state-panel="normal">
+              <strong>정상</strong> — 저장된 {meta.edition} 스냅샷({meta.measuredAt} 측정 · {meta.methodology})으로 계산 중입니다. 브라우저에서 GenRank API를 부르지 않습니다(외부 호출 0회).
+            </div>
+            <div class="notice" data-state-panel="slow" hidden>
+              <strong>연결이 느립니다</strong> — 응답이 4초를 넘었습니다. 저장된 {meta.edition} 스냅샷으로 먼저 보여 드립니다.
+              <a href={url('/states/slow/')}>상태 화면 4종 자세히 보기</a>
+            </div>
+            <div class="notice warn" data-state-panel="stale" hidden>
+              <strong>스테일 배지</strong> — 다음 주 측정을 아직 받지 못했어요. 지금 보이는 것은 {meta.measuredAt}({meta.edition}주) 자료입니다.
+              <a href={url('/states/stale/')}>스테일 상태 화면 보기</a>
+            </div>
+            <div class="notice warn" data-state-panel="empty" hidden>
+              <strong>빈 결과</strong> — 입력한 조건에 맞는 적합한 플랜이 없습니다. 조건을 낮춰 다시 계산하세요.
+              <a href={url('/states/empty/')}>빈 결과 상태 화면 보기</a>
+            </div>
+          </div>
+        </div>
+      )
+    }
   </div>
 
   <div class="kpi-row" aria-live="polite">
@@ -210,7 +270,7 @@ const trafficVisits = (gb: number) => Math.round((gb * 1024) / s.mbPerVisit);
     {worst && best ? `최고 ${formatKrw(worst.totalKrw)} (${worst.plan.hostName})와 ${formatKrw(spread)} 차이` : ''}
   </p>
 
-  <div class="ledger-wrap">
+  <div class="ledger-wrap is-collapsed" data-ledger-wrap>
     <table class="ledger" id="bill-table">
       <caption>
         조건별 월 청구액 — 공개 요금표 기준 · 부가세 포함(토글 가능) · 환율 1 USD={formatNumber(s.usdKrw)}원 · 1 EUR={formatNumber(s.eurKrw)}원 · 카드 수수료 {s.cardFeePct}% · 출처: GenRank.com(순위)
@@ -229,6 +289,9 @@ const trafficVisits = (gb: number) => Math.round((gb * 1024) / s.mbPerVisit);
       <tbody id="bill-rows" set:html={rowsHtml(results, siteBase)} />
     </table>
   </div>
+  <button type="button" class="btn btn-ghost ledger-toggle" id="ledger-toggle" aria-expanded="false" aria-controls="bill-table">
+    전체 {results.length}개 플랜 보기
+  </button>
   <p class="tiny" style="margin-top:8px">
     '보안' 열은 이 호스팅 유형에서 <strong>내가 직접 해야 하는</strong> 보안·운영 12항목 수입니다. 정적 PaaS 9개 · 국내 공유호스팅 10개 · VPS/클라우드 12개.
     플랜 옆 경고는 한도 초과·DB 미포함·초과 단가 미공개 등입니다. 순위 점수·측정주는 <a href="https://www.genrank.com/ko-kr/c/services-hosting" target="_blank" rel="noopener">GenRank.com 호스팅 지수</a> ·
@@ -247,7 +310,19 @@ const trafficVisits = (gb: number) => Math.round((gb * 1024) / s.mbPerVisit);
   </div>
 </section>
 
-<script type="application/json" id="bill-data" set:html={JSON.stringify({ hosts, scenario: s })} />
+<script
+  type="application/json"
+  id="bill-data"
+  set:html={JSON.stringify({
+    hosts,
+    scenario: s,
+    meta: { edition: meta.edition, measuredAt: meta.measuredAt, methodology: meta.methodology },
+    opsItems: ops.items.map((it) => ({ id: it.id, title: it.title, riskLevel: it.riskLevel, weight: it.weight })),
+    siteUrl: absoluteUrl('/'),
+    categoryTop: snapshot.category.top.map((b) => ({ brandId: b.brandId, name: b.name, rank: b.rank })),
+    audit: { totalAnswers: answerAudit.totalAnswers, free: answerAudit.metrics.free.total, freeAndGb: answerAudit.metrics.freeAndGb.total },
+  })}
+/>
 <script>
   import '../scripts/calc';
 </script>

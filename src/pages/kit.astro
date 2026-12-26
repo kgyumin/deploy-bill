@@ -1,0 +1,223 @@
+---
+import Base from '../layouts/Base.astro';
+import { snapshot, url, genrankCategoryUrl, ops } from '../lib/catalog';
+import { kitSnippets, githubPagesKit } from '../lib/kit-snippets';
+import { breadcrumbLd, webAppLd } from '../lib/seo';
+
+const meta = snapshot.meta;
+const headerOps = ops.items.find((it) => /헤더/.test(it.title) || /헤더/.test(it.short));
+
+const tabs = [
+  ...kitSnippets.map((s) => ({ slug: s.slug, label: s.tabLabel, kind: 'snippet' as const, data: s })),
+  { slug: 'github-pages', label: githubPagesKit.tabLabel, kind: 'github' as const, data: githubPagesKit },
+];
+
+const title = '다음 동작 키트 — 보안 헤더 설정 스니펫·결재 보고서 .md·공유 카드 PNG·조건 URL | 배포 전 청구서';
+const description = `계산과 보안 점검 결과에서 바로 이어서 할 일: vercel.json·_headers·netlify.toml·nginx 보안 헤더 복사·다운로드(GitHub Pages 헤더 제약 명시), 현재 조건이 담긴 .md 결재 보고서, 1080×1350 공유 카드 PNG, 조건 공유 URL(?v=…). 출처: GenRank.com`;
+
+const exampleDefault = '/calc/?v=50000&mb=2&st=1&tm=1&db=0&cf=1.5&vat=1&b=first&setup=1';
+const exampleViral = '/calc/?v=100000&mb=2&st=1&tm=1&db=0&cf=1.5&vat=1&b=first&setup=1';
+
+const jsonLd = [
+  webAppLd('배포 전 청구서 — 다음 동작 키트', description, '/kit/'),
+  breadcrumbLd([
+    { name: '배포 전 청구서', path: '/' },
+    { name: '다음 동작 키트', path: '/kit/' },
+  ]),
+];
+---
+
+<Base title={title} description={description} ogSlug="kit" jsonLd={jsonLd}>
+  <div class="eyebrow">
+    <span>다음 동작 키트 · 계산 다음에 바로 이어서</span>
+    <a class="source-line" href={genrankCategoryUrl()} target="_blank" rel="noopener">
+      <b>출처: GenRank.com</b><span>· {meta.measuredLabel}</span>
+    </a>
+  </div>
+  <h1 class="page-title">계산은 끝났고, 이제 무엇을 하나 — 설정 파일·결재 보고서·공유 카드·조건 링크</h1>
+  <p class="page-lede">
+    월 청구액과 <strong>직접 해야 할 보안 12항목</strong>을 봤다면 다음은 실행입니다. 배포 유형에 맞는 <strong>보안 헤더 설정 파일</strong>을 복사·다운로드하고,
+    지금 조건을 담은 <strong>.md 결재 보고서</strong>와 <strong>공유 카드 PNG(1080×1350)</strong>, <strong>조건 공유 URL</strong>을 만듭니다.
+    모두 정적 파일·브라우저 안에서 만들어지고 서버·개인정보는 없습니다.
+  </p>
+
+  <div class="kpi-row" aria-label="다음 동작 키트 요약">
+    <div class="kpi">
+      <span class="k-label">설정 스니펫</span>
+      <span class="k-value">{kitSnippets.length}종 + GitHub Pages 대안</span>
+      <span class="k-sub">vercel.json · _headers · netlify.toml · nginx</span>
+    </div>
+    <div class="kpi">
+      <span class="k-label">결재 보고서</span>
+      <span class="k-value">.md</span>
+      <span class="k-sub">현재 조건 · 상위 5플랜 · 남은 보안 리스크</span>
+    </div>
+    <div class="kpi">
+      <span class="k-label">공유 카드</span>
+      <span class="k-value">1080×1350</span>
+      <span class="k-sub">Canvas 생성 · 개인정보 0</span>
+    </div>
+    <div class="kpi">
+      <span class="k-label">조건 URL</span>
+      <span class="k-value">?v=…</span>
+      <span class="k-sub">/calc/가 쿼리를 우선 복원</span>
+    </div>
+  </div>
+
+  <section class="section" aria-labelledby="headers-title">
+    <div class="section-head">
+      <h2 id="headers-title">1. 보안 헤더 설정 파일 — 복사하거나 파일로 내려받기</h2>
+      <span class="count">{kitSnippets.length}개 파일 · {meta.edition}주</span>
+    </div>
+    <p class="small">
+      보안 12항목 중{headerOps ? ` '${headerOps.title}'(${headerOps.id}번)` : ' 보안 헤더'}에 해당하는 기본값입니다: HSTS · X-Content-Type-Options · Referrer-Policy · X-Frame-Options · Permissions-Policy · 기본 CSP.
+      호스팅 유형에 맞는 탭을 고르세요. 값은 공개 설정값이며 비밀값·개인정보는 없습니다.
+    </p>
+
+    <div class="kit-tabs" role="tablist" aria-label="배포 유형별 헤더 설정 파일">
+      {tabs.map((t, i) => (
+        <button type="button" class="kit-tab" role="tab" id={`kit-tab-${t.slug}`} aria-controls={`kit-panel-${t.slug}`} aria-selected={i === 0 ? 'true' : 'false'} data-kit-tab={t.slug}>
+          {t.label}
+        </button>
+      ))}
+    </div>
+
+    {tabs.map((t, i) => (
+      <div class="kit-panel" role="tabpanel" aria-labelledby={`kit-tab-${t.slug}`} id={`kit-panel-${t.slug}`} data-kit-panel={t.slug} hidden={i !== 0}>
+        {t.kind === 'snippet' ? (
+          <>
+            <h3>
+              {t.data.fileName}
+              <span class="tag ok">{t.data.tabLabel}</span>
+            </h3>
+            <p class="kit-file-meta">적용 대상: {t.data.appliesTo}</p>
+            <p class="small">{t.data.summary}</p>
+            <pre class="code-block" data-snippet={t.data.slug}><code>{t.data.snippet}</code></pre>
+            <div class="kit-actions">
+              <button type="button" class="btn" data-copy-snippet={t.data.slug}>복사</button>
+              <a class="btn btn-ghost" href={url(`/kit/files/${t.data.fileName}`)} download>파일로 내려받기 ({t.data.fileName})</a>
+            </div>
+            <p class="tiny" style="margin-top:8px">{t.data.note}</p>
+          </>
+        ) : (
+          <>
+            <h3>GitHub Pages는 응답 헤더를 바꿀 수 없습니다 <span class="tag warn">제약</span></h3>
+            <p class="kit-file-meta">적용 대상: {t.data.appliesTo}</p>
+            <p class="small">{t.data.summary}</p>
+            <p class="small">{t.data.note}</p>
+            <ol class="small" style="padding-left:1.3em">
+              {t.data.options.map((o) => (
+                <li style="margin-bottom:6px">{o}</li>
+              ))}
+            </ol>
+            <div class="kit-actions">
+              <a class="btn" href={url('/reversal/')}>20곳 월 청구액 순위 보기</a>
+              <a class="btn btn-ghost" href={url('/traffic/viral-100k/')}>GitHub Pages 100GB 한도 — 바이럴 청구서</a>
+              <a class="btn btn-ghost" href={url('/ops/')}>보안 12항목 체크리스트</a>
+            </div>
+          </>
+        )}
+      </div>
+    ))}
+    <p class="tiny" style="margin-top:10px" id="kit-copy-feedback" aria-live="polite">
+      복사 버튼은 브라우저 클립보드가 막히면 파일 다운로드를 쓰세요. Vercel·Netlify·Cloudflare Pages·Nginx 공식 문서의 헤더 설정 문법을 따랐습니다(2026-12-26 확인).
+    </p>
+  </section>
+
+  <section class="section" aria-labelledby="report-title">
+    <div class="section-head">
+      <h2 id="report-title">2. 결재·공유 보고서 (.md) — 현재 조건 그대로 팀에 공유</h2>
+      <span class="count">기본 시나리오 정적 보고서 + 계산기에서 현재 조건 생성</span>
+    </div>
+    <p class="small">
+      보고서에는 조건(방문·페이지 무게·대역폭·스토리지·DB·팀원·환율·카드 수수료·부가세·가격 기준), 결론(가장 싼 적합 플랜·월 청구액·연간 환산·직접 할 보안 항목 수),
+      상위 5개 적합 플랜 표, 무료 한도 초과(차단형) 플랜 목록, <strong>보안 12항목 중 남은 리스크(체크리스트 반영)</strong>, 출처·가정·면책이 들어갑니다.
+    </p>
+    <ul class="row-list">
+      <li>
+        <a class="row-link" href={url('/reports/deploy-bill-default.md')} download>
+          <span>
+            <span class="row-title">기본 시나리오 정적 보고서 — deploy-bill-default.md</span>
+            <span class="r-sub" style="display:block;font-size:12.5px;color:var(--ink-3);font-weight:400">빌드 타임 산출 · 월 방문 5만 회 · 2MB · 97.7GB 기준</span>
+          </span>
+          <span class="row-meta">.md 내려받기</span>
+        </a>
+      </li>
+      <li>
+        <a class="row-link" href={url('/calc/')}>
+          <span>
+            <span class="row-title">내 조건으로 보고서 만들기 — 계산기에서 "결재 보고서 .md 저장" / "보고서 복사"</span>
+            <span class="r-sub" style="display:block;font-size:12.5px;color:var(--ink-3);font-weight:400">현재 입력값·체크리스트 상태를 이 브라우저에서 Markdown으로 생성</span>
+          </span>
+          <span class="row-meta">계산기 →</span>
+        </a>
+      </li>
+    </ul>
+    <p class="tiny">보고서의 숫자는 공개 요금표 기준 참고 자료이며 세무·회계 자문이나 GenRank.com의 공식 발언이 아닙니다.</p>
+  </section>
+
+  <section class="section" aria-labelledby="card-title">
+    <div class="section-head">
+      <h2 id="card-title">3. 공유 카드 PNG (1080×1350) — 전표 카드를 그림으로</h2>
+      <span class="count">브라우저 Canvas · 외부 전송 0</span>
+    </div>
+    <p class="small">
+      계산기에서 <strong>"공유 카드 PNG 저장"</strong>을 누르면 지금 조건의 최저 플랜·월 청구액·조건 요약·상위 3개 적합 플랜·도장(무료 한도 내 / 무료 한도 N% 소진 / 유료 전환)·측정주·<code class="mono">출처: GenRank.com</code>·주소를 담은
+      1080×1350 세로형 전표 카드를 그림으로 만듭니다. 글꼴은 사이트에 이미 로드된 IBM Plex Sans KR·Mono를 쓰고, 입력값은 문서 안에서만 그려지며 어디로도 전송되지 않습니다.
+    </p>
+    <div class="kit-actions">
+      <a class="btn" href={url('/calc/')}>계산기에서 공유 카드 만들기</a>
+      <a class="btn btn-ghost" href={url('/design/')}>디자인·모바일 실측 보기</a>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="url-title">
+    <div class="section-head">
+      <h2 id="url-title">4. 조건 공유 URL — 링크 하나로 같은 조건을 다시 연다</h2>
+      <span class="count">?v=…&amp;mb=…&amp;st=…</span>
+    </div>
+    <p class="small">
+      계산기에서 <strong>"이 조건 링크 복사"</strong>를 누르면 현재 입력값이 쿼리로 들어간 <code class="mono">/calc/?v=…</code> 주소를 복사합니다.
+      이 주소를 열면 저장값보다 <strong>쿼리를 먼저 읽어</strong> 같은 조건으로 다시 계산하고, 지난 방문 스냅샷에도 남습니다.
+      같은 링크는 같은 조건을 주지만, 지갑 사정·시간대·환율·측정 주가 바뀌면 결과는 달라집니다.
+    </p>
+    <div class="ledger-wrap">
+      <table class="ledger">
+        <thead>
+          <tr><th scope="col">파라미터</th><th scope="col">뜻</th><th scope="col">예</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="mono">v</td><td class="small">월 방문자 수</td><td class="mono small">50000</td></tr>
+          <tr><td class="mono">mb</td><td class="small">페이지당 전송량(MB)</td><td class="mono small">2</td></tr>
+          <tr><td class="mono">st</td><td class="small">스토리지(GB)</td><td class="mono small">1</td></tr>
+          <tr><td class="mono">tm</td><td class="small">팀원 수</td><td class="mono small">1</td></tr>
+          <tr><td class="mono">db</td><td class="small">DB 필요(1/0)</td><td class="mono small">0</td></tr>
+          <tr><td class="mono">cf</td><td class="small">카드 해외이용 수수료(%)</td><td class="mono small">1.5</td></tr>
+          <tr><td class="mono">vat</td><td class="small">부가세 10% 포함(1/0)</td><td class="mono small">1</td></tr>
+          <tr><td class="mono">b</td><td class="small">가격 기준(first/renewal)</td><td class="mono small">first</td></tr>
+          <tr><td class="mono">setup</td><td class="mono small">첫 달 설치비 포함(1/0)</td><td class="mono small">1</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small">
+      예시: <a href={url(exampleDefault)}>기본 조건 링크</a> · <a href={url(exampleViral)}>바이럴 하루 5만 명 링크</a>
+    </p>
+  </section>
+
+  <section class="section prose">
+    <div class="section-head"><h2>이어서</h2></div>
+    <ul class="row-list">
+      <li><a class="row-link" href={url('/ops/')}><span class="row-title">보안 12항목 체크리스트 — 남은 리스크를 보고 보고서에 반영</span><span class="row-meta">/ops/ →</span></a></li>
+      <li><a class="row-link" href={url('/weekly/')}><span class="row-title">주간 변동 보드와 캘린더 .ics 2종 — 매주 새 측정 확인</span><span class="row-meta">/weekly/ →</span></a></li>
+      <li><a class="row-link" href={url('/audit/')}><span class="row-title">AI 답변 {snapshot.answerAudit.totalAnswers}편 해부 — '무료' {snapshot.answerAudit.metrics.free.total}편의 진실</span><span class="row-meta">/audit/ →</span></a></li>
+    </ul>
+    <p class="tiny">
+      출처: GenRank.com {meta.edition}주({meta.measuredAt} 측정·방법론 {meta.methodology}) · 요금은 공개 요금표(확인일 2026-12-24~25) 기준.
+      이 페이지는 GenRank.com의 보증이나 공식 발언이 아닙니다.
+    </p>
+  </section>
+</Base>
+
+<script>
+  import '../scripts/kit';
+</script>

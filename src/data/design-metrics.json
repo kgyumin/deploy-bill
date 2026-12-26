@@ -1,0 +1,139 @@
+{
+  "measuredAt": "2026-12-26",
+  "tool": "Playwright Chromium · 로컬 dist/ 프리뷰 (BASE_PATH=/deploy-bill)",
+  "viewports": [
+    {
+      "label": "320×800",
+      "width": 320,
+      "height": 800,
+      "pagesChecked": 59,
+      "overflows": 0,
+      "minFontPx": 11,
+      "smallTargets": 0,
+      "consoleErrors": 0,
+      "pageErrors": 0
+    },
+    {
+      "label": "360×800",
+      "width": 360,
+      "height": 800,
+      "pagesChecked": 59,
+      "overflows": 0,
+      "minFontPx": 11,
+      "smallTargets": 0,
+      "consoleErrors": 0,
+      "pageErrors": 0
+    },
+    {
+      "label": "390×844",
+      "width": 390,
+      "height": 844,
+      "pagesChecked": 59,
+      "overflows": 0,
+      "minFontPx": 11,
+      "smallTargets": 0,
+      "consoleErrors": 0,
+      "pageErrors": 0
+    },
+    {
+      "label": "412×915",
+      "width": 412,
+      "height": 915,
+      "pagesChecked": 59,
+      "overflows": 0,
+      "minFontPx": 11,
+      "smallTargets": 0,
+      "consoleErrors": 0,
+      "pageErrors": 0
+    },
+    {
+      "label": "430×932",
+      "width": 430,
+      "height": 932,
+      "pagesChecked": 59,
+      "overflows": 0,
+      "minFontPx": 11,
+      "smallTargets": 0,
+      "consoleErrors": 0,
+      "pageErrors": 0
+    },
+    {
+      "label": "1440×900",
+      "width": 1440,
+      "height": 900,
+      "pagesChecked": 59,
+      "overflows": 0,
+      "minFontPx": 11,
+      "smallTargets": 0,
+      "consoleErrors": 0,
+      "pageErrors": 0
+    }
+  ],
+  "shots": [
+    {
+      "file": "mobile-390-home.png",
+      "caption": "모바일 390×844 · 홈 상단 — 전표·발견 00~04",
+      "wide": false
+    },
+    {
+      "file": "mobile-390-home-full.png",
+      "caption": "모바일 390×844 · 홈 전체(첫 화면부터 FAQ까지)",
+      "wide": true
+    },
+    {
+      "file": "mobile-390-calc.png",
+      "caption": "모바일 390×844 · 계산기 — 전표·슬라이더·KPI·상태 체험",
+      "wide": false
+    },
+    {
+      "file": "mobile-390-ledger.png",
+      "caption": "모바일 390×844 · 원장 상위 8행 + '전체 55개 플랜 보기' 토글",
+      "wide": false
+    },
+    {
+      "file": "mobile-390-ops.png",
+      "caption": "모바일 390×844 · 보안 12항목 체크리스트",
+      "wide": false
+    },
+    {
+      "file": "mobile-390-audit.png",
+      "caption": "모바일 390×844 · AI 답변 30편 해부",
+      "wide": false
+    },
+    {
+      "file": "mobile-390-weekly.png",
+      "caption": "모바일 390×844 · 주간 변동 보드",
+      "wide": false
+    },
+    {
+      "file": "mobile-390-reversal.png",
+      "caption": "모바일 390×844 · 반전 지수",
+      "wide": false
+    },
+    {
+      "file": "mobile-390-kit.png",
+      "caption": "모바일 390×844 · 다음 동작 키트",
+      "wide": false
+    },
+    {
+      "file": "mobile-390-viral.png",
+      "caption": "모바일 390×844 · 바이럴 폭탄 청구서",
+      "wide": false
+    },
+    {
+      "file": "mobile-390-design.png",
+      "caption": "모바일 390×844 · 디자인·실측",
+      "wide": false
+    }
+  ],
+  "comparison": [
+    {
+      "file": "mobile-320-home.png",
+      "caption": "320px · 홈 상단"
+    },
+    {
+      "file": "mobile-430-home.png",
+      "caption": "430px · 홈 상단"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Deploy Bill//GenRank Reminder//KO
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VTIMEZONE
+TZID:Asia/Seoul
+BEGIN:STANDARD
+DTSTART:19700101T000000
+TZOFFSETFROM:+0900
+TZOFFSETTO:+0900
+TZNAME:KST
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:genrank-weekly-deploy-bill@deploy-bill
+DTSTAMP:20261226T120000Z
+DTSTART;TZID=Asia/Seoul:20261228T070000
+DTEND;TZID=Asia/Seoul:20261228T073000
+RRULE:FREQ=WEEKLY;BYDAY=MO
+SUMMARY:GenRank 새 측정 확인 — 배포 전 청구서
+DESCRIPTION:매주 월요일 06:30 KST에 GenRank 주간 스냅샷이 갱
+ 신됩니다. 주간 변동 보드에서 새 순위를 확인하세요. h
+ ttps://kgyumin.github.io/deploy-bill/weekly/
+URL:https://kgyumin.github.io/deploy-bill/weekly/
+BEGIN:VALARM
+TRIGGER:-PT30M
+ACTION:DISPLAY
+DESCRIPTION:매주 월요일 06:30 KST에 GenRank 주간 스냅샷이 갱
+ 신됩니다. 주간 변동 보드에서 새 순위를 확인하세요. h
+ ttps://kgyumin.github.io/deploy-bill/weekly/
+END:VALARM
+END:VEVENT
+END:VCALENDAR

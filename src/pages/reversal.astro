@@ -1,0 +1,248 @@
+---
+import Base from '../layouts/Base.astro';
+import {
+  snapshot,
+  hosts,
+  baseScenario,
+  trafficPresets,
+  scenarioForTraffic,
+  url,
+  genrankCategoryUrl,
+} from '../lib/catalog';
+import { computeAll, formatKrw, formatNumber, bandwidthGB } from '../lib/settle';
+import { computeReversal, aiRankLabel, reversalLabel, type ReversalRow } from '../lib/reversal';
+import { breadcrumbLd, datasetLd, faqLd } from '../lib/seo';
+
+const meta = snapshot.meta;
+const baseBoard = computeReversal(hosts, baseScenario, snapshot);
+
+const viralPreset = trafficPresets.find((t) => t.slug === 'viral-100k')!;
+const viralScenario = scenarioForTraffic(viralPreset, baseScenario);
+const viralBoard = computeReversal(hosts, viralScenario, snapshot);
+const viralBw = bandwidthGB(viralScenario.visitsPerMonth, viralScenario.mbPerVisit);
+const viralResults = computeAll(hosts, viralScenario);
+const viralBlocked = viralResults.filter((r) => r.flags.includes('limit-exceeded'));
+
+const low = baseBoard.undervalued.filter((r) => r.reversal > 0).slice(0, 6);
+const high = baseBoard.overvalued.filter((r) => r.reversal < 0).slice(0, 6);
+const vLow = viralBoard.undervalued.filter((r) => r.reversal > 0).slice(0, 4);
+const vHigh = viralBoard.overvalued.filter((r) => r.reversal < 0).slice(0, 4);
+
+function notesFor(r: ReversalRow): string[] {
+  const out: string[] = [];
+  if (r.pricingStatus === 'partial') out.push('최저가만 확인(상세 사양 미수집)');
+  if (r.totalKrw === 0) out.push(`0원 동률 ${r.tieCount}곳, 그중 ${r.tieIndex}번째`);
+  if (r.aiRank == null) out.push('GenRank 카테고리 51위 = 50위 밖');
+  return out;
+}
+
+const title = `반전 지수 — AI 추천 순위 vs 내 지갑 청구액 순위 (GitHub Pages +47, Vercel +19, Gabia −17) | 배포 전 청구서`;
+const description = `GenRank.com ${meta.edition}주 호스팅 카테고리 AI 순위와 본 사이트 20곳 중 월 청구액 순위의 차이(반전 지수 = AI 순위 − 청구액 순위). 기본 조건(월 5만 회·2MB)에서 GitHub Pages +47(50위 밖·청구 4위 0원), Railway +37, Vercel +19(27위·8위 0원) ↔ Gabia −17(2위·19위 17,545원), GCP −13, Cafe24 −8. 측정 ${meta.measuredAt} · 출처: GenRank.com`;
+
+const faqs = [
+  {
+    q: '반전 지수는 어떻게 계산하나요?',
+    a: `반전 지수 = GenRank 카테고리 AI 순위 − 본 사이트 20곳 중 청구액 순위입니다. 청구액 순위는 각 호스팅의 가장 싼 적합 플랜 기준이며, 같은 금액이면 호스팅 이름 순입니다. GenRank 카테고리 50위 밖은 51로 셉니다. 양수(+)는 AI는 덜 불렀는데 내 조건엔 싼 곳, 음수(−)는 AI는 앞세웠는데 내 조건엔 비싼 곳입니다.`,
+  },
+  {
+    q: 'GitHub Pages의 반전 지수가 +47인 이유는?',
+    a: `GitHub Pages는 GenRank 호스팅 카테고리 상위 50곳 밖(51)인데, 기본 조건(월 방문 5만 회·2MB = 97.7GB)에서 청구액 0원·청구액 순위 4위입니다. 51 − 4 = +47입니다. 다만 GitHub Pages는 100GB 소프트 한도이고 상업 거래·SaaS 용도가 금지되며 커스텀 응답 헤더를 설정할 수 없습니다.`,
+  },
+  {
+    q: 'Vercel 8위 0원은 무엇과 동률인가요?',
+    a: `기본 조건에서 월 청구액 0원인 호스팅은 ${baseBoard.zeroTieCount}곳이며, 같은 금액은 호스팅 이름 순으로 줄을 세워 Vercel이 그중 ${baseBoard.rows.find((r) => r.hostId === 'vercel')?.tieIndex ?? 8}번째(8위)입니다. Vercel Hobby는 100GB·CDN 요청 100만 한도이고, AI 순위는 카테고리 27위입니다.`,
+  },
+  {
+    q: 'Cafe24가 −8인데 최저가 495원인가요?',
+    a: `Cafe24의 뉴아우토반 450원/월~(VAT 포함 495원)은 '최저가만 확인' 상태로 상세 사양(스토리지·트래픽)을 아직 수집하지 못했기 때문입니다. 기본 조건에서 적합 플랜으로 남은 가장 싼 플랜으로 청구액 순위 9위, AI 순위 1위 → 1 − 9 = −8입니다. 상세 사양이 확인되면 결과가 바뀔 수 있습니다.`,
+  },
+];
+
+const jsonLd = [
+  datasetLd('반전 지수 — GenRank AI 순위 vs 월 청구액 순위', description, '/reversal/', meta.measuredAt),
+  faqLd(faqs),
+  breadcrumbLd([
+    { name: '배포 전 청구서', path: '/' },
+    { name: '반전 지수', path: '/reversal/' },
+  ]),
+];
+
+---
+
+<Base title={title} description={description} ogSlug="reversal" jsonLd={jsonLd}>
+  <div class="eyebrow">
+    <span>반전 지수 · AI 추천 순위 vs 내 지갑 순위 · {meta.edition}주</span>
+    <a class="source-line" href={genrankCategoryUrl()} target="_blank" rel="noopener">
+      <b>출처: GenRank.com</b><span>· {meta.measuredLabel}</span>
+    </a>
+  </div>
+  <h1 class="page-title">AI가 1위라 한 곳은 내 조건에서 19위, AI가 27위인 Vercel은 0원 8위 — 반전 지수</h1>
+  <p class="page-lede">
+    GenRank.com 호스팅 카테고리 <strong>AI 순위</strong>와, 이 사이트가 공개 요금표를 확인한 20곳 중 <strong>월 청구액 순위</strong>를 나란히 놓고 뺐습니다.
+    반전 지수 = AI 순위 − 청구액 순위. 양수(+)는 AI는 덜 불렀는데 내 조건엔 싼 곳, 음수(−)는 AI는 앞세웠는데 내 조건엔 비싼 곳입니다.
+    기본 조건: 월 방문 {formatNumber(baseScenario.visitsPerMonth)}회 · {baseScenario.mbPerVisit}MB = {bandwidthGB(baseScenario.visitsPerMonth, baseScenario.mbPerVisit).toFixed(1)}GB · 부가세 {baseScenario.vatPct}% 포함.
+  </p>
+
+  <div class="kpi-row" aria-label="기본 조건 반전 지수 요약">
+    <div class="kpi">
+      <span class="k-label">가장 저평가</span>
+      <span class="k-value deposit">{baseBoard.undervalued[0].name} {reversalLabel(baseBoard.undervalued[0].reversal)}</span>
+      <span class="k-sub">AI {aiRankLabel(baseBoard.undervalued[0].aiRank)} · 청구 {baseBoard.undervalued[0].billRank}위 · 월 {formatKrw(baseBoard.undervalued[0].totalKrw)}</span>
+    </div>
+    <div class="kpi">
+      <span class="k-label">가장 과대평가</span>
+      <span class="k-value" style="color:var(--stamp)">{baseBoard.overvalued[0].name} {reversalLabel(baseBoard.overvalued[0].reversal)}</span>
+      <span class="k-sub">AI {aiRankLabel(baseBoard.overvalued[0].aiRank)} · 청구 {baseBoard.overvalued[0].billRank}위 · 월 {formatKrw(baseBoard.overvalued[0].totalKrw)}</span>
+    </div>
+    <div class="kpi">
+      <span class="k-label">Vercel</span>
+      <span class="k-value">{reversalLabel(baseBoard.rows.find((r) => r.hostId === 'vercel')!.reversal)}</span>
+      <span class="k-sub">AI {aiRankLabel(baseBoard.rows.find((r) => r.hostId === 'vercel')!.aiRank)} · 청구 {baseBoard.rows.find((r) => r.hostId === 'vercel')!.billRank}위 · 월 0원</span>
+    </div>
+    <div class="kpi">
+      <span class="k-label">0원 동률</span>
+      <span class="k-value">{baseBoard.zeroTieCount}곳</span>
+      <span class="k-sub">기본 조건 · 같은 금액은 이름 순</span>
+    </div>
+  </div>
+
+  <section class="section" aria-labelledby="low-title">
+    <div class="section-head">
+      <h2 id="low-title">저평가 — AI 순위는 뒤인데 내 지갑엔 싸다 <span class="tag ok">+</span></h2>
+      <span class="count">기본 조건 · 본 사이트 20곳 중</span>
+    </div>
+    <div class="ledger-wrap">
+      <table class="ledger">
+        <thead>
+          <tr>
+            <th scope="col">호스팅</th>
+            <th scope="col" class="num">AI 순위</th>
+            <th scope="col" class="num">청구액 순위</th>
+            <th scope="col" class="num">반전</th>
+            <th scope="col" class="num">월 청구액</th>
+            <th scope="col" class="num">1년</th>
+          </tr>
+        </thead>
+        <tbody>
+          {low.map((r) => (
+            <tr>
+              <td class="who">
+                <a href={url(`/host/${r.hostId}/`)}>{r.name}</a>
+                <span class="plan-name">{r.planName}</span>
+                {notesFor(r).map((n) => <span class="tag">{n}</span>)}
+              </td>
+              <td class="num">{aiRankLabel(r.aiRank)}</td>
+              <td class="num">{r.billRank}위</td>
+              <td class="num"><span class="delta up">{reversalLabel(r.reversal)}</span></td>
+              <td class="num total">{formatKrw(r.totalKrw)}</td>
+              <td class="num">{formatKrw(r.annualKrw)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="high-title">
+    <div class="section-head">
+      <h2 id="high-title">과대평가 — AI는 앞세웠는데 내 조건엔 비싸다 <span class="tag warn">−</span></h2>
+      <span class="count">기본 조건 · 본 사이트 20곳 중</span>
+    </div>
+    <div class="ledger-wrap">
+      <table class="ledger">
+        <thead>
+          <tr>
+            <th scope="col">호스팅</th>
+            <th scope="col" class="num">AI 순위</th>
+            <th scope="col" class="num">청구액 순위</th>
+            <th scope="col" class="num">반전</th>
+            <th scope="col" class="num">월 청구액</th>
+            <th scope="col" class="num">1년</th>
+          </tr>
+        </thead>
+        <tbody>
+          {high.map((r) => (
+            <tr>
+              <td class="who">
+                <a href={url(`/host/${r.hostId}/`)}>{r.name}</a>
+                <span class="plan-name">{r.planName}</span>
+                {notesFor(r).map((n) => <span class="tag warn">{n}</span>)}
+              </td>
+              <td class="num">{aiRankLabel(r.aiRank)}</td>
+              <td class="num">{r.billRank}위</td>
+              <td class="num"><span class="delta down">{reversalLabel(r.reversal)}</span></td>
+              <td class="num total">{formatKrw(r.totalKrw)}</td>
+              <td class="num">{formatKrw(r.annualKrw)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="tiny">
+      청구액 순위는 이 사이트가 요금을 확인한 호스팅 20곳 중 각 호스팅의 '가장 싼 적합 플랜' 기준입니다. 같은 금액이면 호스팅 이름 순(0원 동률 {baseBoard.zeroTieCount}곳).
+      AI 순위는 GenRank.com {meta.edition}주({meta.measuredAt} 측정·방법론 {meta.methodology}) 호스팅 카테고리이고, 50위 밖은 51로 셌습니다.
+      Cafe24는 '최저가만 확인' 플랜이라 상세 사양이 확인되면 순위가 바뀔 수 있습니다. AI 추천 순위는 품질·판매 순위가 아닙니다.
+    </p>
+  </section>
+
+  <section class="section" aria-labelledby="viral-title">
+    <div class="section-head">
+      <h2 id="viral-title">바이럴 시나리오에서 반전은 더 커진다 — 월 방문 {formatNumber(viralScenario.visitsPerMonth)}회 · {viralBw.toFixed(1)}GB</h2>
+      <span class="count"><a href={url('/traffic/viral-100k/')}>바이럴 청구서 →</a></span>
+    </div>
+    <p class="small">
+      하루 5만 명이 몰려 월 방문이 10만 회가 되면 무료 차단형 {viralBlocked.length}곳({viralBlocked.map((r) => `${r.plan.hostName} ${r.plan.name}`).join(', ')})이 탈락합니다.
+      이 조건에서도 AI 순위와 청구액 순위의 간극은 이렇게 벌어집니다.
+    </p>
+    <div class="two-col">
+      <div class="ledger-wrap">
+        <table class="ledger">
+          <caption>저평가 (바이럴 · 10만 방문·195.3GB)</caption>
+          <thead><tr><th scope="col">호스팅</th><th scope="col" class="num">AI</th><th scope="col" class="num">청구</th><th scope="col" class="num">반전</th><th scope="col" class="num">월</th></tr></thead>
+          <tbody>
+            {vLow.map((r) => (
+              <tr>
+                <td class="who"><a href={url(`/host/${r.hostId}/`)}>{r.name}</a><span class="plan-name">{r.planName}</span></td>
+                <td class="num">{aiRankLabel(r.aiRank)}</td>
+                <td class="num">{r.billRank}위</td>
+                <td class="num"><span class="delta up">{reversalLabel(r.reversal)}</span></td>
+                <td class="num total">{formatKrw(r.totalKrw)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div class="ledger-wrap">
+        <table class="ledger">
+          <caption>과대평가 (바이럴 · 10만 방문·195.3GB)</caption>
+          <thead><tr><th scope="col">호스팅</th><th scope="col" class="num">AI</th><th scope="col" class="num">청구</th><th scope="col" class="num">반전</th><th scope="col" class="num">월</th></tr></thead>
+          <tbody>
+            {vHigh.map((r) => (
+              <tr>
+                <td class="who"><a href={url(`/host/${r.hostId}/`)}>{r.name}</a><span class="plan-name">{r.planName}</span></td>
+                <td class="num">{aiRankLabel(r.aiRank)}</td>
+                <td class="num">{r.billRank}위</td>
+                <td class="num"><span class="delta down">{reversalLabel(r.reversal)}</span></td>
+                <td class="num total">{formatKrw(r.totalKrw)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section prose" aria-labelledby="faq-title">
+    <div class="section-head"><h2 id="faq-title">자주 묻는 질문</h2></div>
+    {faqs.map((f) => (
+      <details style="border-bottom:1px solid var(--rule-soft);padding:10px 0">
+        <summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center">{f.q}</summary>
+        <p class="small" style="margin:6px 0 0">{f.a}</p>
+      </details>
+    ))}
+    <p class="small" style="margin-top:14px">
+      <a href={url('/calc/')}>내 조건으로 반전 지수 다시 보기</a> · <a href={url('/audit/')}>AI 답변 30편 해부</a> ·
+      <a href={url('/weekly/')}>주간 변동 보드</a> · <a href={url('/ops/')}>보안 12항목 체크리스트</a>
+    </p>
+  </section>
+</Base>

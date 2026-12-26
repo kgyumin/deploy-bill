@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import Calculator from '../components/Calculator.astro';
 import {
   snapshot,
+  answerAudit,
   hosts,
   baseScenario,
   fx,
@@ -11,6 +12,8 @@ import {
   genrankEntityUrl,
   questionBySlug,
   brandByBrandId,
+  trafficPresets,
+  scenarioForTraffic,
 } from '../lib/catalog';
 import {
   computeAll,
@@ -40,6 +43,17 @@ const dothomeFreeCeiling = trafficCeilingVisits(dothomeFree.plan, s.mbPerVisit)!
 const ghCeiling = trafficCeilingVisits(gh.plan, s.mbPerVisit)!;
 const vercelCeiling = trafficCeilingVisits(vercelHobby.plan, s.mbPerVisit)!;
 const dothome15NoSetup = computePlan(dothome15.plan, { ...s, includeSetupFirstMonth: false });
+
+// 바이럴 하루 5만 명(월 10만 방문·195.3GB) — 발견 04
+const viralPreset = trafficPresets.find((t) => t.slug === 'viral-100k')!;
+const viralScenario = scenarioForTraffic(viralPreset, baseScenario);
+const viralResults = computeAll(hosts, viralScenario);
+const viralBlocked = viralResults.filter((r) => r.flags.includes('limit-exceeded'));
+const viralCf = viralResults.find((r) => r.plan.id === 'cf-pages-free');
+const viralDothome = viralResults.find((r) => r.plan.id === 'dothome-free');
+const ghBurnPct = (bw / 100) * 100;
+const audit = answerAudit;
+const am = (id: string) => audit.metrics[id];
 
 const qCheap = questionBySlug('hosting-best-general-2')!;
 const qVps = questionBySlug('hosting-best-general-3')!;
@@ -106,6 +120,22 @@ const jsonLd = [
     </div>
     <ul class="row-list">
       <li>
+        <p class="eyebrow">00 · AI 답변 {audit.totalAnswers}편 해부 — '무료'는 {am('free').total}편, GB 숫자는 {am('freeAndGb').total}편</p>
+        <p style="margin:0 0 4px">
+          AI는 답변 <strong>{audit.totalAnswers}편 중 {am('free').total}편</strong>에서 '무료'라고 말했지만, 같은 답변에서 트래픽 한도 <strong>GB 숫자를 말한 답변은 {am('freeAndGb').total}편</strong>,
+          <strong>'넘으면' 기준까지 말한 답변은 {am('gbWithOverage').total}편</strong>입니다. 방화벽·패치·2단계 인증·모니터링·로그 보관·롤백 중 하나라도 말한 답변은 <strong>{am('opsSecurity').total}편</strong>(모니터링·로그 보관·롤백 0편).
+        </p>
+        <p class="small" style="margin:0 0 4px">
+          무료 {am('free').total}/{audit.totalAnswers} · GB {am('freeAndGb').total}/{audit.totalAnswers} · 초과기준 {am('gbWithOverage').total}/{audit.totalAnswers} · 운영보안 {am('opsSecurity').total}/{audit.totalAnswers} —
+          GenRank API v2 {meta.edition}주 응답 원문 {audit.totalAnswers}편을 빌드 타임에 키워드로 센 결과입니다.
+          <a href={url('/audit/')}>AI 답변 {audit.totalAnswers}편 해부 →</a>
+        </p>
+        <p class="tiny" style="margin:0">
+          답변 원문 {audit.totalAnswers}편을 센 결과입니다 · {meta.edition}주 · {meta.measuredAt} 측정 · 방법론 {meta.methodology} ·
+          <a href={genrankCategoryUrl()} target="_blank" rel="noopener">출처: GenRank.com</a> (키워드 기준 카운트·문맥 미검증)
+        </p>
+      </li>
+      <li>
         <p class="eyebrow">01 · 무료 한도 끝나는 지점</p>
         <p style="margin:0 0 4px">
           페이지가 2MB면 <strong>닷홈 무료(15GB)는 월 {formatNumber(dothomeFreeCeiling)}회</strong>에서 끝납니다. 5만 회를 버티려면 초과
@@ -141,6 +171,25 @@ const jsonLd = [
         <p class="tiny" style="margin:0">
           대조: 이 공모전 개발 트랙 상위권 작품 다수가 <code class="mono">*.vercel.app</code> 주소로 배포됐습니다(공모전 개발 트랙 상위권 작품 주소 확인, 2026-12-24).
           질문 원문: <a href={qCheap.url} target="_blank" rel="noopener">GenRank.com — {qCheap.title}</a>
+        </p>
+        <p class="small" style="margin:6px 0 0">
+          <strong><a href={url('/reversal/')}>반전 지수</a></strong>로 AI 순위와 내 조건 청구액 순위를 빼 보면: GitHub Pages <strong>+47</strong>(AI 50위 밖 · 청구 4위 0원), Vercel <strong>+19</strong>(27위 · 8위 0원) ↔ Gabia <strong>−17</strong>(2위 · 19위 17,545원), Cafe24 <strong>−8</strong>(1위 · 9위 495원·최저가만 확인).
+        </p>
+      </li>
+      <li>
+        <p class="eyebrow">04 · 바이럴 터진 날 — '무료' {viralBlocked.length}곳이 차단된다</p>
+        <p style="margin:0 0 4px">
+          하루 5만 명이 몰려 월 방문이 {formatNumber(viralScenario.visitsPerMonth)}회({bandwidthGB(viralScenario.visitsPerMonth, viralScenario.mbPerVisit).toFixed(1)}GB)가 되면
+          <strong>{viralBlocked.map((r) => `${r.plan.hostName} ${r.plan.name}`).join(' · ')}</strong> {viralBlocked.length}곳이 무료 한도 초과로 차단됩니다.
+          Cloudflare Pages Free는 <strong>{viralCf ? formatKrw(viralCf.totalKrw) : '0원'}</strong>(정적 무제한), 닷홈 무료는 {viralDothome ? formatKrw(viralDothome.totalKrw) : '—'}(초과 {viralDothome ? viralDothome.overageGB.toFixed(1) : '—'}GB)가 됩니다.
+        </p>
+        <p class="small" style="margin:0 0 4px">
+          <strong>이 사이트도 GitHub Pages Free(100GB 소프트 한도) 위에 있습니다.</strong> 첫 화면 기본 조건 50,000회 × 2MB = {bw.toFixed(1)}GB는 한도의 <strong>{ghBurnPct.toFixed(1)}%</strong> —
+          하루 5만 명이 몰리는 날 <strong>이 사이트가 먼저 차단되는 쪽</strong>입니다.
+          <a href={url('/traffic/viral-100k/')}>바이럴 폭탄 청구서 →</a>
+        </p>
+        <p class="tiny" style="margin:0">
+          바이럴 프리셋: {viralPreset.description} · 청구액은 공개 요금표 기준 · 출처: GenRank.com
         </p>
       </li>
     </ul>
@@ -229,7 +278,7 @@ const jsonLd = [
                     ? `공개 요금 확인 · ${h.plans.length}개 플랜`
                     : h.pricingStatus === 'partial'
                       ? '최저가만 확인 · 상세 미수집'
-                      : '스냅샷 예시 / API 연동 예정'}
+                      : '가격 미수집'}
                 </span>
               </span>
               <span class="row-meta">{b ? `${b.rank}위 · ${b.score.toFixed(1)}` : '카테고리 50위 밖'}</span>
@@ -240,8 +289,8 @@ const jsonLd = [
     </ul>
     <p class="tiny">
       {unverifiedHosts.length > 0
-        ? `가격 페이지를 확인하지 못한 곳은 '스냅샷 예시 / API 연동 예정'으로 표시합니다(현재 ${unverifiedHosts.length}곳).`
-        : `20곳 모두 공식 가격 페이지를 확인했습니다(최저가만 확인 ${partialHosts.length}곳).`}
+        ? `가격 페이지를 확인하지 못한 곳은 '가격 미수집'으로 표시합니다(현재 ${unverifiedHosts.length}곳).`
+        : `20곳 모두 공식 가격 페이지를 확인했습니다(최저가만 확인 ${partialHosts.length}곳 · 가격 미수집 0곳).`}
       확인된 {verified.length}곳은 출처 URL과 확인일을 각 페이지에 표기합니다.
       최저가만 확인: {partialHosts.map((h) => h.name).join(', ') || '없음'} · 가격 미수집: {unverifiedHosts.map((h) => h.name).join(', ') || '없음'}.
     </p>
@@ -250,7 +299,7 @@ const jsonLd = [
   <section class="section" aria-labelledby="next-title">
     <div class="section-head">
       <h2 id="next-title">결과를 봤으면 이어서 할 일</h2>
-      <span class="count">3단계</span>
+      <span class="count">5단계</span>
     </div>
     <ol class="row-list">
       <li>
@@ -260,14 +309,26 @@ const jsonLd = [
         </a>
       </li>
       <li>
+        <a class="row-link" href={url('/kit/')}>
+          <span class="row-title">2. 다음 동작 키트 — 보안 헤더 설정 복사·다운로드, .md 결재 보고서, 공유 카드 PNG, 조건 URL</span>
+          <span class="row-meta">vercel.json · _headers · nginx</span>
+        </a>
+      </li>
+      <li>
         <a class="row-link" href={url('/calc/')}>
-          <span class="row-title">2. 내 조건 저장 — 방문·트래픽·팀원·환율을 넣고 이 브라우저에 저장</span>
+          <span class="row-title">3. 내 조건 저장 — 방문·트래픽·팀원·환율을 넣고 이 브라우저에 저장</span>
           <span class="row-meta">localStorage</span>
         </a>
       </li>
       <li>
+        <a class="row-link" href={url('/weekly/')}>
+          <span class="row-title">4. 주간 변동 보드 + 지난 방문 비교 + 캘린더 .ics — 다시 찾아올 이유</span>
+          <span class="row-meta">닷홈 18→8위 · Oracle 20→15위</span>
+        </a>
+      </li>
+      <li>
         <a class="row-link" href={url('/q/hosting-best-general-2/')}>
-          <span class="row-title">3. AI 답변 원문과 비교 — '저렴한 웹호스팅 추천해 줘' 6개 AI 답변</span>
+          <span class="row-title">5. AI 답변 원문과 비교 — '저렴한 웹호스팅 추천해 줘' 6개 AI 답변</span>
           <span class="row-meta">2026-12-20 받은 답변</span>
         </a>
       </li>

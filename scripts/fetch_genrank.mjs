@@ -45,6 +45,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
+import { computeAnswerAudit } from './audit-rules.mjs';
 
 const API_BASE = 'https://www.genrank.com/api/v2';
 const LANGUAGE = 'ko';
@@ -683,6 +684,21 @@ async function main() {
     return q;
   });
 
+  // AI 답변 30편 해부 — 응답 원문(response_text)은 버리고 키워드 카운트 + ≤100자 근거 인용만 저장
+  const answerAudit = computeAnswerAudit(
+    questionPayloads.map(({ slug, results }) => ({
+      slug,
+      title: pick(results.question ?? {}, ['text', 'title'], slug),
+      results,
+    })),
+    {
+      labelOf: (modelId, name) => {
+        const key = surfaceKey(modelId);
+        return { service: SURFACE_SERVICE[key] ?? name, model: APP_SURFACES.has(key) ? name : '' };
+      },
+    },
+  );
+
   // 빌드 필수값 안전 점검 (없으면 사이트 빌드가 깨지므로 스냅샷을 덮어쓰지 않음)
   const haveBrand = (id) => top.some((b) => b.brandId === id);
   for (const id of ['cafe24', 'hostinger', 'vercel', 'cloudflare']) {
@@ -693,6 +709,7 @@ async function main() {
     if (q.top.length < 3) throw new Error(`질문 ${q.slug}의 상위 브랜드가 3곳 미만입니다.`);
   }
   if (!aiPanel.length) throw new Error('AI 패널(/models)이 비어 있습니다.');
+  if (!answerAudit.totalAnswers) throw new Error('AI 답변 원문(response_text)이 비어 있어 답변 해부를 만들 수 없습니다.');
 
   const okCalls = requestLog.filter((r) => r.status === 200).length;
   const snapshot = scrub({
@@ -704,7 +721,7 @@ async function main() {
       fetchedAt,
       fetchedVia: 'api-v2',
       apiSynced: true,
-      note: `GenRank API v2(${API_BASE}) 응답 ${okCalls}회(HTTP 200)로 만든 ${edition}주 스냅샷입니다. /runs·/methodology·/models·/categories·/questions·/rankings·/history·/matrix·/citations·/questions/{slug}/results·/questions/{slug}/history. 질문 점수·신뢰구간·주별 순위는 API의 주별·모델별 원시값과 GenRank 공개 산식으로 계산했습니다. API 키는 저장하지 않았습니다.`,
+      note: `GenRank API v2(${API_BASE}) 응답 ${okCalls}회(HTTP 200)로 만든 ${edition}주 스냅샷입니다. /runs·/methodology·/models·/categories·/questions·/rankings·/history·/matrix·/citations·/questions/{slug}/results·/questions/{slug}/history. 질문 점수·신뢰구간·주별 순위는 API의 주별·모델별 원시값과 GenRank 공개 산식으로 계산했습니다. answerAudit은 /questions/{slug}/results의 답변 원문 ${answerAudit.totalAnswers}편에서 파생 카운트와 100자 이내 근거 인용만 남긴 것이며 원문은 저장하지 않습니다. API 키는 저장하지 않았습니다.`,
       categoryKey: CATEGORY_KEY,
       categoryName: pick(category, ['name_ko', 'name', 'name_en'], '호스팅, 클라우드 및 도메인'),
       categoryUrl: `https://www.genrank.com/ko-kr/c/${CATEGORY_KEY}`,
@@ -730,6 +747,7 @@ async function main() {
       },
     },
     questions,
+    answerAudit,
   });
 
   const outFile = path.join(DATA_DIR, `snapshot-${edition}.json`);

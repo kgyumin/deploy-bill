@@ -125,7 +125,12 @@ const jsonLd = [
       <div class="calc-actions">
         <button type="button" class="btn btn-ghost" id="ops-reset">체크 모두 지우기</button>
         <a class="btn" href={url('/calc/')}>계산기로 돌아가 월 청구액 보기</a>
+        <a class="btn btn-ghost" href={url('/kit/')}>2번 보안 헤더 설정 파일 복사·다운로드 (vercel.json·_headers·netlify.toml·nginx)</a>
       </div>
+      <p class="tiny" style="margin-top:8px">
+        2번 HSTS·보안 헤더는 배포 유형별 설정 파일로 바로 적용할 수 있습니다 — <a href={url('/kit/')}>다음 동작 키트</a>. GitHub Pages는 커스텀 응답 헤더를 설정할 수 없어 대안을 함께 안내합니다.
+        체크 상태를 반영한 <code class="mono">.md</code> 결재 보고서는 계산기의 “결재 보고서 .md 저장”으로 만듭니다.
+      </p>
     </section>
 
     <section class="section" aria-labelledby="remaining-title">

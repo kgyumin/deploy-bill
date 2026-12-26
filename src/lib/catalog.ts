@@ -62,6 +62,32 @@ export interface OpsItem {
   basis: string;
 }
 
+export interface AuditMetric {
+  label: string;
+  short: string;
+  total: number;
+  per: Record<string, number>;
+}
+
+export interface AuditEvidence {
+  metric: string;
+  questionSlug: string;
+  service: string;
+  model: string;
+  excerpt: string;
+}
+
+export interface AnswerAudit {
+  ruleVersion: string;
+  totalAnswers: number;
+  questionCount: number;
+  metrics: Record<string, AuditMetric>;
+  subKeywords: Record<string, { label: string; total: number }>;
+  perQuestion: Record<string, { title: string; answers: number; metrics: Record<string, number>; services: string[] }>;
+  evidence: AuditEvidence[];
+  notes: string[];
+}
+
 export interface Snapshot {
   meta: {
     source: string;
@@ -94,6 +120,7 @@ export interface Snapshot {
     citations: { note: string; top: { rank: number; source: string; count: number }[] };
   };
   questions: Question[];
+  answerAudit: AnswerAudit;
 }
 
 /* ------------------------------------------------------------------ */
@@ -101,6 +128,7 @@ export interface Snapshot {
 /* ------------------------------------------------------------------ */
 
 export const snapshot = snapshotData as unknown as Snapshot;
+export const answerAudit = snapshot.answerAudit;
 export const current = currentData;
 export const hosts = (hostsData as unknown as { hosts: Host[]; checkedAt: string; note: string }).hosts;
 export const hostsMeta = { checkedAt: hostsData.checkedAt, note: hostsData.note };
@@ -195,6 +223,9 @@ export interface TrafficPreset {
   label: string;
   bandwidthGB: number;
   description: string;
+  /** 대역폭 대신 방문 수로 직접 지정하는 프리셋(바이럴 등) */
+  visitsPerMonth?: number;
+  presetNote?: string;
 }
 
 export const baseScenario: Scenario = {
@@ -253,15 +284,27 @@ export const trafficPresets: TrafficPreset[] = [
   { slug: '10gb', label: '월 10GB', bandwidthGB: 10, description: '월 방문 약 5,120회(페이지 2MB 기준)' },
   { slug: '100gb', label: '월 100GB', bandwidthGB: 100, description: '월 방문 약 5만 1,200회(페이지 2MB 기준)' },
   { slug: '1tb', label: '월 1TB', bandwidthGB: 1024, description: '월 방문 약 52만 4,000회(페이지 2MB 기준)' },
+  {
+    slug: 'viral-100k',
+    label: '바이럴 하루 5만 명',
+    bandwidthGB: 195.3,
+    visitsPerMonth: 100000,
+    description: '월 방문 약 10만 회(기본 5만 + 하루 5만, 페이지 2MB = 195.3GB)',
+    presetNote: '기본 조건 5만 회에 하루 5만 명이 몰린 날을 더한 월 10만 방문(195.3GB)',
+  },
 ];
 
 export function scenarioForStack(stack: StackPreset, base: Scenario = baseScenario): Scenario {
   return { ...base, ...stack.overrides };
 }
 
+export function trafficVisits(preset: TrafficPreset, mbPerVisit: number): number {
+  if (preset.visitsPerMonth != null) return preset.visitsPerMonth;
+  return Math.round((preset.bandwidthGB * 1024) / mbPerVisit);
+}
+
 export function scenarioForTraffic(preset: TrafficPreset, base: Scenario = baseScenario): Scenario {
-  const visits = Math.round((preset.bandwidthGB * 1024) / base.mbPerVisit);
-  return { ...base, visitsPerMonth: visits };
+  return { ...base, visitsPerMonth: trafficVisits(preset, base.mbPerVisit) };
 }
 
 /* ------------------------------------------------------------------ */

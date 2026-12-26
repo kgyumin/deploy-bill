@@ -3,7 +3,7 @@ import Base from '../../layouts/Base.astro';
 import Calculator from '../../components/Calculator.astro';
 import { trafficPresets, snapshot, hosts, baseScenario, scenarioForTraffic, url, genrankCategoryUrl } from '../../lib/catalog';
 import type { TrafficPreset } from '../../lib/catalog';
-import { computeAll, flattenPlans, trafficCeilingVisits, formatKrw, formatNumber } from '../../lib/settle';
+import { computeAll, flattenPlans, trafficCeilingVisits, formatKrw, formatNumber, bandwidthGB } from '../../lib/settle';
 import { breadcrumbLd, webAppLd } from '../../lib/seo';
 
 export function getStaticPaths() {
@@ -27,8 +27,21 @@ const ceilingPlans = flattenPlans(hosts)
   .filter((p) => p.included.bandwidthGB != null)
   .sort((a, b) => (a.included.bandwidthGB ?? 0) - (b.included.bandwidthGB ?? 0));
 
-const title = `월 트래픽 ${preset.label} — 무료 호스팅 한도·청구액 비교 (${meta.edition}) | 배포 전 청구서`;
-const description = `월 트래픽 ${preset.label}(${preset.description})일 때 가장 싼 적합 플랜은 ${best.plan.hostName} ${best.plan.name} ${formatKrw(best.totalKrw)}. 무료 한도 초과 ${exceeded.length}곳, 초과 과금 플랜 ${metered.length}곳. 출처: GenRank.com`;
+const isViral = preset.slug === 'viral-100k';
+const cfFree = results.find((r) => r.plan.id === 'cf-pages-free');
+const dothomeFree = results.find((r) => r.plan.id === 'dothome-free');
+const dothome5g = results.find((r) => r.plan.id === 'dothome-5g');
+const ghFree = results.find((r) => r.plan.id === 'gh-pages-free');
+const ghLimitPct = ghFree && ghFree.plan.included.bandwidthGB ? (bandwidthGB(s.visitsPerMonth, s.mbPerVisit) / ghFree.plan.included.bandwidthGB) * 100 : 0;
+const baseBw = bandwidthGB(baseScenario.visitsPerMonth, baseScenario.mbPerVisit);
+const baseGhPct = (baseBw / 100) * 100;
+
+const title = isViral
+  ? `바이럴 하루 5만 명 — 월 10만 방문·195.3GB면 무료 ${exceeded.length}곳이 차단된다 (${meta.edition}) | 배포 전 청구서`
+  : `월 트래픽 ${preset.label} — 무료 호스팅 한도·청구액 비교 (${meta.edition}) | 배포 전 청구서`;
+const description = isViral
+  ? `하루 5만 명이 몰려 월 방문 10만 회·195.3GB가 되면 Azure Static Web Apps Free·GitHub Pages·Vercel Hobby ${exceeded.length}곳이 한도 초과로 차단. Cloudflare Pages ${cfFree ? formatKrw(cfFree.totalKrw) : '0원'}(정적 무제한), 닷홈 무료 ${dothomeFree ? formatKrw(dothomeFree.totalKrw) : ''}(초과 ${dothomeFree ? dothomeFree.overageGB.toFixed(1) : ''}GB). 이 사이트도 GitHub Pages Free 위에 있어 기본 조건이 한도의 ${baseGhPct.toFixed(1)}% — 출처: GenRank.com`
+  : `월 트래픽 ${preset.label}(${preset.description})일 때 가장 싼 적합 플랜은 ${best.plan.hostName} ${best.plan.name} ${formatKrw(best.totalKrw)}. 무료 한도 초과 ${exceeded.length}곳, 초과 과금 플랜 ${metered.length}곳. 출처: GenRank.com`;
 
 const jsonLd = [
   webAppLd(`월 트래픽 ${preset.label} 호스팅 비교`, description, `/traffic/${preset.slug}/`),
@@ -46,10 +59,59 @@ const jsonLd = [
       <b>출처: GenRank.com</b><span>· {meta.measuredLabel}</span>
     </a>
   </div>
-  <h1 class="page-title">월 트래픽 {preset.label}이면 무료 호스팅은 어디까지 버티나</h1>
+  <h1 class="page-title">
+    {isViral ? `하루 5만 명이 몰린 날, '무료' ${exceeded.length}곳이 차단된다` : `월 트래픽 ${preset.label}이면 무료 호스팅은 어디까지 버티나`}
+  </h1>
   <p class="page-lede">
-    페이지 무게 {s.mbPerVisit}MB 기준 월 방문 {formatNumber(s.visitsPerMonth)}회. 무료 한도 {preset.bandwidthGB}GB를 넘기는 플랜과, 넘었을 때 실제로 얼마가 나오는지 계산합니다.
+    {isViral
+      ? `월 방문 ${formatNumber(s.visitsPerMonth)}회 · 페이지 ${s.mbPerVisit}MB = ${bandwidthGB(s.visitsPerMonth, s.mbPerVisit).toFixed(1)}GB. 기본 조건 5만 회에 하루 5만 명이 몰린 날을 더한 시나리오입니다. 무료 한도 차단 ${exceeded.length}곳, Cloudflare Pages ${cfFree ? formatKrw(cfFree.totalKrw) : '0원'}(정적 무제한), 닷홈 무료 ${dothomeFree ? formatKrw(dothomeFree.totalKrw) : ''}(초과 ${dothomeFree ? dothomeFree.overageGB.toFixed(1) : ''}GB 과금).`
+      : `페이지 무게 ${s.mbPerVisit}MB 기준 월 방문 ${formatNumber(s.visitsPerMonth)}회. 무료 한도 ${preset.bandwidthGB}GB를 넘기는 플랜과, 넘었을 때 실제로 얼마가 나오는지 계산합니다.`}
   </p>
+
+  {isViral && (
+    <section class="receipt" style="margin-bottom:16px" aria-labelledby="self-hook-title">
+      <div class="receipt-head">
+        <p class="receipt-title" id="self-hook-title">이 사이트가 먼저 차단되는 쪽입니다 · SELF-REFERENCE</p>
+        <div class="receipt-no">GitHub Pages Free<br />100GB 소프트 한도</div>
+      </div>
+      <div class="figure-row">
+        <div class="figure-block">
+          <span class="figure-label">기본 조건(월 5만 회 × 2MB)이 이 사이트 호스팅 한도에서 차지하는 비율</span>
+          <div class="figure deposit">{baseGhPct.toFixed(1)}%</div>
+          <p class="figure-note">
+            이 사이트도 <strong>GitHub Pages Free(100GB 소프트 한도)</strong> 위에 있습니다. 기본 조건 {formatNumber(baseScenario.visitsPerMonth)}회 × {baseScenario.mbPerVisit}MB = {baseBw.toFixed(1)}GB는 한도의 <strong>{baseGhPct.toFixed(1)}%</strong> —
+            하루 5만 명이 몰리는 날 <strong>이 사이트가 먼저 차단되는 쪽</strong>입니다. 바이럴 조건({bandwidthGB(s.visitsPerMonth, s.mbPerVisit).toFixed(1)}GB)에서는 GitHub Pages가 한도를 {ghLimitPct > 0 ? `${ghLimitPct.toFixed(0)}% 초과` : '초과'}합니다.
+          </p>
+        </div>
+        <span class="stamp warn">무료 한도 {baseGhPct.toFixed(1)}% 소진</span>
+      </div>
+    </section>
+  )}
+
+  {isViral && (
+    <div class="kpi-row" aria-label="바이럴 청구서 핵심 4수">
+      <div class="kpi">
+        <span class="k-label">무료 한도 초과(차단)</span>
+        <span class="k-value" style="color:var(--stamp)">{exceeded.length}곳</span>
+        <span class="k-sub">{exceeded.map((r) => `${r.plan.hostName} ${r.plan.name}`).join(' · ')}</span>
+      </div>
+      <div class="kpi">
+        <span class="k-label">Cloudflare Pages Free</span>
+        <span class="k-value deposit">{cfFree ? formatKrw(cfFree.totalKrw) : '0원'}</span>
+        <span class="k-sub">정적 자산 요청 무제한 · 대역폭 과금 없음</span>
+      </div>
+      <div class="kpi">
+        <span class="k-label">닷홈 무료 (15GB)</span>
+        <span class="k-value">{dothomeFree ? formatKrw(dothomeFree.totalKrw) : '—'}</span>
+        <span class="k-sub">초과 {dothomeFree ? dothomeFree.overageGB.toFixed(1) : '—'}GB × 60원 + VAT · 5G 플랜은 {dothome5g ? formatKrw(dothome5g.totalKrw) : '—'}</span>
+      </div>
+      <div class="kpi">
+        <span class="k-label">가장 싼 적합 플랜</span>
+        <span class="k-value">{best.plan.hostName}</span>
+        <span class="k-sub">{best.plan.name} · {formatKrw(best.totalKrw)} · 적합 {eligible.length} / 전체 {results.length}</span>
+      </div>
+    </div>
+  )}
 
   <Calculator scenario={s} showReceipt persist={false} showPresets={false} headingId="traffic-calc-title" />
 
@@ -101,7 +163,13 @@ const jsonLd = [
       다른 트래픽: {trafficPresets.filter((t) => t.slug !== preset.slug).map((t, i) => (
         <Fragment>{i > 0 && ' · '}<a href={url(`/traffic/${t.slug}/`)}>{t.label}</a></Fragment>
       ))}
-      · <a href={url('/calc/')}>내 조건 직접 입력</a>
+      · <a href={url('/calc/')}>내 조건 직접 입력</a> · <a href={url('/reversal/')}>반전 지수</a> · <a href={url('/kit/')}>다음 동작 키트</a>
     </p>
+    {isViral && (
+      <p class="tiny">
+        바이럴 조건은 기본 조건(월 5만 회)에 하루 5만 명이 몰린 날을 더한 월 10만 회·195.3GB 가정입니다. 실제 방문은 하루에 몰릴 수도 있어 월 평균으로 환산했습니다.
+        차단은 과금이 아니라 사이트 제공 제한·사용 안내(소프트 한도)를 뜻합니다. 호스팅 요금은 공개 요금표(확인일 2026-12-24~25) 기준 · 출처: GenRank.com {meta.edition}주.
+      </p>
+    )
   </section>
 </Base>

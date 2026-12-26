@@ -1,0 +1,266 @@
+---
+import Base from '../layouts/Base.astro';
+import {
+  snapshot,
+  hosts,
+  baseScenario,
+  url,
+  genrankCategoryUrl,
+  genrankQuestionUrl,
+  genrankEntityUrl,
+  hostByName,
+} from '../lib/catalog';
+import { computeAll, formatKrw, formatNumber, trafficCeilingVisits } from '../lib/settle';
+import { computeWeeklyMoves, moveLabel, weeklyHeadline } from '../lib/weekly';
+import { breadcrumbLd, datasetLd } from '../lib/seo';
+
+const meta = snapshot.meta;
+const moves = computeWeeklyMoves(snapshot);
+const nick = (r: { key: string; name: string }) => (r.key === 'dothome' ? '닷홈' : r.name);
+const headline = weeklyHeadline(moves)
+  .split(', ')
+  .map((part) => (part.startsWith('Dothome ') ? `닷홈${part.slice('Dothome'.length)}` : part))
+  .join(', ');
+
+const resDefault = computeAll(hosts, baseScenario);
+const bestDefault = resDefault.find((r) => r.eligible);
+const limitExceededDefault = resDefault.filter((r) => r.flags.includes('limit-exceeded')).length;
+
+// 청구 맥락 — 기본 조건(5만 회·2MB)에서 이 호스팅이 얼마인지
+function hostContext(brandId: string): { text: string; hostId: string | null } {
+  const host = hosts.find((h) => h.id === brandId || h.brandId === brandId);
+  if (!host) return { text: '본 사이트 호스팅 20곳 밖 — 공개 요금표 미수집', hostId: null };
+  const results = computeAll([host], baseScenario);
+  const best = results.find((r) => r.eligible);
+  if (host.id === 'dothome') {
+    const free = results.find((r) => r.plan.id === 'dothome-free');
+    if (free) {
+      const ceiling = trafficCeilingVisits(free.plan, baseScenario.mbPerVisit);
+      return {
+        text: `무료 15GB는 ${formatNumber(ceiling ?? 0)}회에서 끝 → 5만 회면 ${formatKrw(free.totalKrw)} · 최저 ${best ? formatKrw(best.totalKrw) : '—'}`,
+        hostId: host.id,
+      };
+    }
+  }
+  if (host.id === 'oracle') {
+    return { text: `Always Free ${best ? formatKrw(best.totalKrw) : '0원'}이지만 보안 12항목 전부 직접`, hostId: host.id };
+  }
+  if (host.id === 'vercel') {
+    return { text: `기본 조건 Hobby ${best ? formatKrw(best.totalKrw) : '0원'}(100GB) · '저렴한 클라우드 서버' 질문 상위 10곳 밖`, hostId: host.id };
+  }
+  return { text: `기본 조건 최저 ${best ? `${best.plan.name} ${formatKrw(best.totalKrw)}` : '적합 플랜 없음'}`, hostId: host.id };
+}
+
+function genrankEntityLink(key: string): string | null {
+  const entry = snapshot.category.top.find((b) => b.brandId === key || b.name === key);
+  return entry ? genrankEntityUrl(entry.entitySlug) : null;
+}
+
+function hostIdFor(key: string, name: string): string | null {
+  const h = hosts.find((x) => x.id === key || x.brandId === key || x.name === name);
+  return h ? h.id : null;
+}
+
+const qMoves = moves.questions;
+
+const title = `주간 변동 보드 — ${moves.prevWeek} → ${moves.curWeek} 호스팅 순위 급등·급락 | 배포 전 청구서`;
+const description = `GenRank.com ${moves.curWeek}주(${meta.measuredAt} 측정) 호스팅 순위가 지난주 ${moves.prevWeek} 대비 어떻게 바뀌었나: ${headline} · Vercel '저렴한 클라우드 서버' 6위→밖. 카테고리 15곳·질문 5개 변동을 청구액 맥락과 함께. 매주 월요일 갱신 · 출처: GenRank.com`;
+
+const jsonLd = [
+  datasetLd(`GenRank.com 주간 변동 보드 ${moves.prevWeek}→${moves.curWeek}`, description, '/weekly/', meta.measuredAt),
+  breadcrumbLd([
+    { name: '배포 전 청구서', path: '/' },
+    { name: '주간 변동 보드', path: '/weekly/' },
+  ]),
+];
+
+const embed = {
+  edition: meta.edition,
+  measuredAt: meta.measuredAt,
+  bestLabel: bestDefault ? `${bestDefault.plan.hostName} ${bestDefault.plan.name}` : '없음',
+  bestTotalKrw: bestDefault ? bestDefault.totalKrw : null,
+  limitExceeded: limitExceededDefault,
+  categoryTop: snapshot.category.top.filter((b) => ['dothome', 'oracle', 'cafe24', 'vercel', 'cloudflare', 'gabia'].includes(b.brandId)).map((b) => ({ brandId: b.brandId, name: b.name, rank: b.rank })),
+};
+---
+
+<Base title={title} description={description} ogSlug="weekly" jsonLd={jsonLd}>
+  <div class="eyebrow">
+    <span>주간 변동 보드 · {moves.prevWeek} → {moves.curWeek} · 스냅샷 9주 추이에서 계산</span>
+    <a class="source-line" href={genrankCategoryUrl()} target="_blank" rel="noopener">
+      <b>출처: GenRank.com</b><span>· {meta.measuredLabel}</span>
+    </a>
+  </div>
+  <h1 class="page-title">지난주보다 올라간 곳, 내려간 곳 — {moves.curWeek}주 호스팅 순위 변동</h1>
+  <p class="page-lede">
+    GenRank.com 호스팅 카테고리 9주 추이(스냅샷 안 데이터 · 추가 API 호출 0)에서 지난주 <strong>{moves.prevWeek}</strong>와 이번 주 <strong>{moves.curWeek}</strong>({meta.measuredAt} 측정)를 비교했습니다.
+    순위 숫자가 작을수록 앞이며, 변동 옆에 <strong>기본 조건(월 방문 {formatNumber(baseScenario.visitsPerMonth)}회 · {baseScenario.mbPerVisit}MB)</strong> 청구액 맥락을 붙였습니다.
+  </p>
+
+  <div class="receipt" style="margin-bottom:16px">
+    <div class="receipt-head">
+      <p class="receipt-title">이번 주 한 줄 · WEEKLY MOVES</p>
+      <div class="receipt-no">{moves.prevWeek} → {moves.curWeek}<br />{meta.measuredAt} 측정 · 방법론 {meta.methodology}</div>
+    </div>
+    <p style="margin:0 0 8px;font-size:18px;font-weight:700;letter-spacing:-0.02em">{headline}</p>
+    <p class="small" style="margin:0">
+      다음 측정: <strong>2026-12-27(일) 00:00 KST</strong> 시작 → <strong>월요일 06:30 KST</strong> 스냅샷 갱신(<code class="mono">.github/workflows/weekly-snapshot.yml</code> 또는 수동 fetch).
+      새 주 스냅샷이 들어오면 이 보드의 전주→이번 주 표가 <strong>{moves.curWeek} → 다음 주</strong>로 자동으로 바뀝니다.
+    </p>
+  </div>
+
+  <div class="notice ok" id="my-visit" aria-live="polite">
+    <strong>지난 방문 스냅샷</strong> — 이 브라우저에서 조건을 저장한 기록(localStorage)을 읽어 지난 방문 대비 변화를 여기에 표시합니다. 저장 기록이 없으면 계산기에서 조건을 한 번 저장해 보세요.
+  </div>
+
+  <section class="section" aria-labelledby="cat-moves-title">
+    <div class="section-head">
+      <h2 id="cat-moves-title">카테고리 종합 변동 (15개 추적)</h2>
+      <span class="count">{moves.curWeek} vs {moves.prevWeek} · 순위 낮을수록 앞</span>
+    </div>
+    <div class="two-col">
+      <div>
+        <h3 style="font-size:16px;margin-bottom:6px">올라간 곳 <span class="tag ok">상승</span></h3>
+        <table class="ledger">
+          <thead><tr><th scope="col">호스팅</th><th scope="col" class="num">변동</th><th scope="col">청구 맥락</th></tr></thead>
+          <tbody>
+            {moves.category.risers.map((r) => {
+              const ctx = hostContext(r.key);
+              const ent = genrankEntityLink(r.key);
+              return (
+                <tr>
+                  <td class="who">
+                    {ctx.hostId ? <a href={url(`/host/${ctx.hostId}/`)}>{r.name}</a> : <strong>{r.name}</strong>}
+                    {ent && <span class="plan-name"><a href={ent} target="_blank" rel="noopener">GenRank 원문</a></span>}
+                  </td>
+                  <td class="num"><span class="delta up">{moveLabel(r)}</span></td>
+                  <td class="small">{ctx.text}</td>
+                </tr>
+              );
+            })}
+            {moves.category.risers.length === 0 && <tr><td colspan="3" class="small muted">상승한 곳이 없습니다.</td></tr>}
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <h3 style="font-size:16px;margin-bottom:6px">내려간 곳 <span class="tag warn">하락</span></h3>
+        <table class="ledger">
+          <thead><tr><th scope="col">호스팅</th><th scope="col" class="num">변동</th><th scope="col">청구 맥락</th></tr></thead>
+          <tbody>
+            {moves.category.fallers.map((r) => {
+              const ctx = hostContext(r.key);
+              const ent = genrankEntityLink(r.key);
+              return (
+                <tr>
+                  <td class="who">
+                    {ctx.hostId ? <a href={url(`/host/${ctx.hostId}/`)}>{r.name}</a> : <strong>{r.name}</strong>}
+                    {ent && <span class="plan-name"><a href={ent} target="_blank" rel="noopener">GenRank 원문</a></span>}
+                  </td>
+                  <td class="num"><span class="delta down">{moveLabel(r)}</span></td>
+                  <td class="small">{ctx.text}</td>
+                </tr>
+              );
+            })}
+            {moves.category.fallers.length === 0 && <tr><td colspan="3" class="small muted">하락한 곳이 없습니다.</td></tr>}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <p class="tiny">
+      GenRank.com {meta.edition}주({meta.measuredAt} 측정·방법론 {meta.methodology}) 카테고리 9주 추이의 마지막 두 주를 비교한 값입니다.
+      같은 금액 청구액은 호스팅 이름 순으로 정렬한 참고 값이며, 청구 맥락은 <a href={url('/calc/')}>내 조건 계산기</a>의 기본 조건 기준입니다.
+    </p>
+  </section>
+
+  <section class="section" aria-labelledby="q-moves-title">
+    <div class="section-head">
+      <h2 id="q-moves-title">질문 5개 — 질문별 순위 변동 (상위 10곳)</h2>
+      <span class="count">질문마다 9주 추이</span>
+    </div>
+    {qMoves.map((q) => (
+      <div style="margin-bottom:22px">
+        <h3 style="font-size:16px;margin-bottom:2px">
+          <a href={url(`/q/${q.slug}/`)}>{q.title}</a>
+          <a class="tiny" style="font-weight:400;margin-left:6px" href={genrankQuestionUrl(q.slug)} target="_blank" rel="noopener">GenRank 원문 →</a>
+        </h3>
+        <div class="ledger-wrap">
+          <table class="ledger">
+            <thead>
+              <tr><th scope="col">브랜드</th><th scope="col" class="num">변동</th><th scope="col" class="hide-sm">메모</th></tr>
+            </thead>
+            <tbody>
+              {q.all.map((r) => {
+                const ent = genrankEntityLink(r.name);
+                const hid = hostIdFor(r.key, r.name);
+                return (
+                  <tr>
+                    <td class="who">
+                      {hid ? <a href={url(`/host/${hid}/`)}>{r.name}</a> : <strong>{r.name}</strong>}
+                      {ent && <span class="plan-name"><a href={ent} target="_blank" rel="noopener">GenRank 원문</a></span>}
+                    </td>
+                    <td class="num"><span class={`delta ${r.direction === 'up' || r.direction === 'new' ? 'up' : 'down'}`}>{moveLabel(r)}</span></td>
+                    <td class="hide-sm small">{r.direction === 'out' ? '이번 주 상위 10곳 밖' : r.direction === 'new' ? '이번 주 새 진입' : '질문 순위 변동'}</td>
+                  </tr>
+                );
+              })}
+              {q.all.length === 0 && <tr><td colspan="3" class="small muted">변동 없음</td></tr>}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    ))}
+    <p class="tiny">
+      질문별 순위는 GenRank API v2 질문 주별 기록에 GenRank 공개 산식(모델 가중치·로그 감쇠)을 적용해 상위 10곳 사이에서 계산한 값입니다. 그 주에 언급이 없으면 밖으로 표시합니다.
+    </p>
+  </section>
+
+  <section class="section" aria-labelledby="ics-title">
+    <div class="section-head">
+      <h2 id="ics-title">다시 찾아올 알림 — 캘린더(.ics) 2종</h2>
+      <span class="count">정적 파일 · 개인정보 0</span>
+    </div>
+    <ul class="row-list">
+      <li>
+        <a class="row-link" href={url('/downloads/genrank-weekly-reminder.ics')} download>
+          <span>
+            <span class="row-title">매주 월요일 07:00 — GenRank 새 측정 확인</span>
+            <span class="r-sub" style="display:block;font-size:12.5px;color:var(--ink-3);font-weight:400">RRULE:FREQ=WEEKLY;BYDAY=MO · Asia/Seoul · genrank-weekly-reminder.ics</span>
+          </span>
+          <span class="row-meta">.ics 내려받기</span>
+        </a>
+      </li>
+      <li>
+        <a class="row-link" href={url('/downloads/monthly-limit-check.ics')} download>
+          <span>
+            <span class="row-title">매월 1일 09:00 — 무료 한도 점검 (이번 달 한도·청구액 확인)</span>
+            <span class="r-sub" style="display:block;font-size:12.5px;color:var(--ink-3);font-weight:400">RRULE:FREQ=MONTHLY;BYMONTHDAY=1 · Asia/Seoul · monthly-limit-check.ics</span>
+          </span>
+          <span class="row-meta">.ics 내려받기</span>
+        </a>
+      </li>
+    </ul>
+    <p class="tiny">
+      .ics 파일은 시작일·반복 규칙·시간대(Asia/Seoul)만 담은 정적 파일입니다. 받은 뒤 캘린더 앱에서 가져오기 하세요. 서버·계정 연동은 없습니다.
+    </p>
+  </section>
+
+  <section class="section prose">
+    <div class="section-head"><h2>이어서 볼 것</h2></div>
+    <ul class="row-list">
+      <li><a class="row-link" href={url('/audit/')}><span class="row-title">AI 답변 {snapshot.answerAudit.totalAnswers}편 해부 — '무료' {snapshot.answerAudit.metrics.free.total}편, GB 숫자 {snapshot.answerAudit.metrics.freeAndGb.total}편</span><span class="row-meta">/audit/ →</span></a></li>
+      <li><a class="row-link" href={url('/reversal/')}><span class="row-title">반전 지수 — AI 순위와 내 지갑 순위가 가장 크게 어긋난 호스팅</span><span class="row-meta">/reversal/ →</span></a></li>
+      <li><a class="row-link" href={url('/week/2026-52/')}><span class="row-title">2026-52주 고정 스냅샷 — 카테고리 순위·질문 5개 상위 3곳</span><span class="row-meta">고정 스냅샷 →</span></a></li>
+      <li><a class="row-link" href={url('/calc/')}><span class="row-title">내 조건 계산기 — 방문·트래픽·DB·팀원을 바꿔 월 청구액 다시 계산</span><span class="row-meta">계산기 →</span></a></li>
+    </ul>
+    <p class="tiny">
+      GenRank.com {meta.edition}주({meta.measuredAt} 측정·방법론 {meta.methodology}) · <a href={genrankCategoryUrl()} target="_blank" rel="noopener">호스팅 카테고리 원문</a> ·
+      이 페이지는 GenRank.com의 보증이나 공식 발언이 아닙니다. AI 추천 순위는 언급 빈도이며 품질·판매 순위가 아닙니다.
+    </p>
+  </section>
+
+  <script type="application/json" id="weekly-data" set:html={JSON.stringify(embed)} />
+</Base>
+
+<script>
+  import '../scripts/weekly';
+</script>

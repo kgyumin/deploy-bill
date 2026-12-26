@@ -45,7 +45,7 @@ const baseMatch = /<html[^>]*data-base="([^"]*)"/.exec(fs.readFileSync(path.join
 const base = baseMatch?.[1] ?? '/';
 
 console.log(`\n[1] 페이지 수 — HTML ${htmlFiles.length}개 · 전체 파일 ${files.length}개`);
-check(htmlFiles.length >= 45, `정적 HTML 페이지 ${htmlFiles.length}개 (>=45 목표)`);
+check(htmlFiles.length >= 60, `정적 HTML 페이지 ${htmlFiles.length}개 (>=60 목표)`);
 
 // sitemap
 const sitemapIdx = path.join(DIST, 'sitemap-index.xml');
@@ -56,7 +56,7 @@ for (const f of sitemapFiles) {
   sitemapUrls += (xml.match(/<loc>/g) || []).length;
 }
 check(fs.existsSync(sitemapIdx), 'sitemap-index.xml 존재');
-check(sitemapUrls >= 45, `sitemap URL ${sitemapUrls}개 (>=45)`);
+check(sitemapUrls >= 60, `sitemap URL ${sitemapUrls}개 (>=60)`);
 check(files.some((f) => rel(f) === 'robots.txt'), 'robots.txt 생성');
 const robots = path.join(DIST, 'robots.txt');
 if (fs.existsSync(robots)) {
@@ -92,6 +92,13 @@ const contentChecks = [
   ['states/slow/index.html', ['연결이 느립니다']],
   ['states/error/index.html', ['429', 'Retry-After']],
   ['states/stale/index.html', ['스테일']],
+  ['audit/index.html', ['30편', '19', '8', '2', '출처: GenRank.com', '2026-52', '문맥 미검증', '키워드']],
+  ['design/index.html', ['390', '스크린샷', '디자인과 만듦새', '출처: GenRank.com', 'meta-table.mjs']],
+  ['kit/index.html', ['vercel.json', '_headers', 'netlify.toml', 'nginx-security-headers.conf', 'GitHub Pages', '.md', '1080×1350', '?v=']],
+  ['weekly/index.html', ['2026-51', '2026-52', 'Dothome', 'Oracle Cloud', '.ics', '출처: GenRank.com']],
+  ['reversal/index.html', ['반전 지수', 'GitHub Pages', '+47', 'Vercel', '+19', 'Gabia', '−17', 'Cafe24', '−8', '출처: GenRank.com']],
+  ['traffic/viral-100k/index.html', ['하루 5만 명', '195.3GB', '차단', 'Cloudflare Pages', '11,901원', '97.7%']],
+  ['q/hosting-best-general-2/index.html', ['AI 답변 해부', '이 질문 답변']],
 ];
 for (const [file, needles] of contentChecks) {
   const full = path.join(DIST, file);
@@ -196,6 +203,50 @@ const htmlGradient = allText.filter((x) => x.f.endsWith('.html') && /gradient\(/
 check(htmlGradient.length === 0, `HTML 인라인 gradient 0건 ${htmlGradient.join(', ')}`);
 const externalImg = allText.filter((x) => x.f.endsWith('.html') && /<img[^>]+src="http/.test(x.t)).map((x) => x.f);
 check(externalImg.length === 0, `외부 이미지 <img> 0건 ${externalImg.join(', ')}`);
+
+// 새 기능 산출물·가드레일
+console.log('\n[6] 새 기능 산출물·가드레일');
+const leftoverPhrase = allText.filter((x) => x.f.endsWith('.html') && x.t.includes('스냅샷 예시 / API 연동 예정')).map((x) => x.f);
+check(leftoverPhrase.length === 0, `'스냅샷 예시 / API 연동 예정' 잔존 문구 0건 ${leftoverPhrase.slice(0, 5).join(', ')}`);
+
+const mustExist = [
+  'reports/deploy-bill-default.md',
+  'kit/files/vercel.json',
+  'kit/files/_headers',
+  'kit/files/netlify.toml',
+  'kit/files/nginx-security-headers.conf',
+  'downloads/genrank-weekly-reminder.ics',
+  'downloads/monthly-limit-check.ics',
+  'pages-meta.json',
+];
+for (const relPath of mustExist) {
+  check(fs.existsSync(path.join(DIST, relPath)), `산출물 ${relPath}`);
+}
+const screens = files.filter((f) => rel(f).startsWith('screens/') && f.endsWith('.png'));
+check(screens.length >= 8, `스크린샷 파일 ${screens.length}장 (>=8)`);
+
+// answerAudit — 원문(response_text) 대량 노출 없이 파생 카운트 + ≤100자 인용만
+const snapPath = path.join(process.cwd(), 'src', 'data', 'snapshot-2026-52.json');
+if (fs.existsSync(snapPath)) {
+  const snap = JSON.parse(fs.readFileSync(snapPath, 'utf8'));
+  const audit = snap.answerAudit;
+  check(Boolean(audit), '스냅샷 answerAudit 존재');
+  if (audit) {
+    check(audit.totalAnswers === 30, `answerAudit.totalAnswers = ${audit.totalAnswers} (30편)`);
+    check(audit.metrics.free.total === 19 && audit.metrics.freeAndGb.total === 8 && audit.metrics.gbWithOverage.total === 2 && audit.metrics.opsSecurity.total === 1, 'answerAudit 핵심 4수 (19·8·2·1)');
+    check(audit.evidence.every((e) => typeof e.excerpt === 'string' && e.excerpt.length <= 100), `answerAudit 근거 인용 ≤100자 (${audit.evidence.length}개, 최대 ${Math.max(...audit.evidence.map((e) => e.excerpt.length))}자)`);
+    check(!/"response_text"\s*:/.test(JSON.stringify(audit)), 'answerAudit에 response_text 원문 키 없음');
+  }
+}
+const metaJson = path.join(DIST, 'pages-meta.json');
+if (fs.existsSync(metaJson)) {
+  const pm = JSON.parse(fs.readFileSync(metaJson, 'utf8'));
+  check(pm.count >= 59, `pages-meta.json ${pm.count}쪽 (404 제외 정적 HTML)`);
+  const designHtml = fs.readFileSync(path.join(DIST, 'design', 'index.html'), 'utf8');
+  check(!designHtml.includes('<!--PAGES_META_TABLE-->'), 'design 전 페이지 메타 표 자리표시자 치환됨');
+}
+const mdReport = fs.readFileSync(path.join(DIST, 'reports', 'deploy-bill-default.md'), 'utf8');
+check(mdReport.includes('# 배포 전 청구서') && mdReport.includes('출처') && mdReport.includes('상위 5개 적합 플랜'), '기본 보고서 .md 내용 확인');
 
 console.log(`\n결과: ${failures.length === 0 ? 'PASS' : `FAIL (${failures.length}건)`}${warnings.length ? ` · 경고 ${warnings.length}` : ''}`);
 if (failures.length) {

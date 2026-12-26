@@ -137,18 +137,36 @@ const finitePlans = flattenPlans(hosts)
   <section class="section prose">
     <div class="section-head">
       <h2>다음에 할 일</h2>
-      <span class="count">2단계</span>
+      <span class="count">5단계</span>
     </div>
     <ul class="row-list">
       <li>
         <a class="row-link" href={url('/ops/')}>
-          <span class="row-title">보안 12항목 체크리스트 — 고른 호스팅에 맞춰 남은 리스크 보기</span>
+          <span class="row-title">1. 보안 12항목 체크리스트 — 고른 호스팅에 맞춰 남은 리스크 보기</span>
           <span class="row-meta">VPS 12개 · 공유호스팅 10개 · 정적 PaaS 9개</span>
         </a>
       </li>
       <li>
+        <a class="row-link" href={url('/kit/')}>
+          <span class="row-title">2. 다음 동작 키트 — 보안 헤더 설정 복사·다운로드, .md 결재 보고서, 공유 카드 PNG, 조건 URL</span>
+          <span class="row-meta">vercel.json · _headers · netlify.toml · nginx</span>
+        </a>
+      </li>
+      <li>
+        <a class="row-link" href={url('/weekly/')}>
+          <span class="row-title">3. 주간 변동 보드 + 지난 방문 비교 + 캘린더 .ics — 새 측정이 나오면 다시 오기</span>
+          <span class="row-meta">매주 월 07:00 · 매월 1일 .ics</span>
+        </a>
+      </li>
+      <li>
+        <a class="row-link" href={url('/audit/')}>
+          <span class="row-title">4. AI 답변 30편 해부 — '무료' 19편, GB 숫자 8편의 진실</span>
+          <span class="row-meta">/audit/ →</span>
+        </a>
+      </li>
+      <li>
         <a class="row-link" href={url('/sources/')}>
-          <span class="row-title">출처·기준일 확인 — 이 계산에 들어간 공개 요금표 URL</span>
+          <span class="row-title">5. 출처·기준일 확인 — 이 계산에 들어간 공개 요금표 URL</span>
           <span class="row-meta">확인일 2026-12-24~25 · 환율 {fx.fetchedAtKst}</span>
         </a>
       </li>

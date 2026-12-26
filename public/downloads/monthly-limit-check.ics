@@ -1,0 +1,32 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Deploy Bill//GenRank Reminder//KO
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VTIMEZONE
+TZID:Asia/Seoul
+BEGIN:STANDARD
+DTSTART:19700101T000000
+TZOFFSETFROM:+0900
+TZOFFSETTO:+0900
+TZNAME:KST
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:monthly-limit-check-deploy-bill@deploy-bill
+DTSTAMP:20261226T120000Z
+DTSTART;TZID=Asia/Seoul:20270101T090000
+DTEND;TZID=Asia/Seoul:20270101T093000
+RRULE:FREQ=MONTHLY;BYMONTHDAY=1
+SUMMARY:무료 한도 점검 — 이번 달 한도·청구액 확인
+DESCRIPTION:이번 달 무료 트래픽 한도와 초과 요금을 계산
+ 기에서 확인하세요. https://kgyumin.github.io/deploy-bill/calc/
+URL:https://kgyumin.github.io/deploy-bill/calc/
+BEGIN:VALARM
+TRIGGER:-PT30M
+ACTION:DISPLAY
+DESCRIPTION:이번 달 무료 트래픽 한도와 초과 요금을 계산
+ 기에서 확인하세요. https://kgyumin.github.io/deploy-bill/calc/
+END:VALARM
+END:VEVENT
+END:VCALENDAR
