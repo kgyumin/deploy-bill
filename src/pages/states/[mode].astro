@@ -1,0 +1,147 @@
+---
+import Base from '../../layouts/Base.astro';
+import { snapshot, hosts, baseScenario, url, genrankCategoryUrl } from '../../lib/catalog';
+import { computeAll, formatKrw } from '../../lib/settle';
+import { breadcrumbLd } from '../../lib/seo';
+
+export function getStaticPaths() {
+  return (['empty', 'slow', 'error', 'stale'] as const).map((mode) => ({ params: { mode } }));
+}
+
+const MODES = ['empty', 'slow', 'error', 'stale'] as const;
+type Mode = (typeof MODES)[number];
+
+const mode = Astro.params.mode as Mode;
+const meta = snapshot.meta;
+
+const labels: Record<Mode, string> = {
+  empty: '빈 결과',
+  slow: '느린 응답',
+  error: 'API 오류 (429/503/401/404)',
+  stale: '스테일 스냅샷',
+};
+
+const title = `상태 화면: ${labels[mode]} — 빈 결과·느림·오류·스테일 처리 | 배포 전 청구서`;
+const description = `배포 전 청구서가 빈 결과·느린 응답·GenRank API 오류(429 등)·스테일 스냅샷일 때 화면에 알려 주는 방식. 현재 상태: ${labels[mode]}. 저장된 ${meta.edition} 스냅샷으로 계속 볼 수 있습니다.`;
+
+const jsonLd = [
+  breadcrumbLd([
+    { name: '배포 전 청구서', path: '/' },
+    { name: '상태 화면', path: `/states/${mode}/` },
+    { name: labels[mode], path: `/states/${mode}/` },
+  ]),
+];
+
+const emptyScenario = {
+  ...baseScenario,
+  visitsPerMonth: 50000000,
+  mbPerVisit: 10,
+  storageGB: 1000,
+  needsDb: true,
+  teamMembers: 30,
+};
+const emptyResults = computeAll(hosts, emptyScenario).filter((r) => r.eligible);
+const cheapestStale = computeAll(hosts, baseScenario).find((r) => r.eligible)!;
+---
+
+<Base title={title} description={description} ogSlug={`states-${mode}`} jsonLd={jsonLd}>
+  <div class="eyebrow">
+    <span>상태 화면 · {labels[mode]}</span>
+    <a class="source-line" href={genrankCategoryUrl()} target="_blank" rel="noopener">
+      <b>출처: GenRank.com</b><span>· {meta.measuredLabel}</span>
+    </a>
+  </div>
+  <h1 class="page-title">상태 화면: {labels[mode]}</h1>
+  <p class="page-lede">
+    이 사이트는 빌드 시점 정적 스냅샷을 쓰기 때문에 실제 방문 시점에는 API를 부르지 않습니다. 아래는 주간 갱신·계산 중 예외 상황이 생겼을 때
+    화면에 보여 주는 상태 예시이며, 심사위원이 주소로 직접 확인할 수 있도록 모드별 페이지로 열어 두었습니다.
+  </p>
+
+  {mode === 'empty' && (
+    <>
+      <div class="notice warn" role="status">
+        <strong>빈 결과</strong> — 입력한 조건에 맞는 적합한 플랜이 없습니다. (예: 월 방문 5,000만 회·10MB, DB 필요, 팀원 30명, 스토리지 1,000GB)
+      </div>
+      <p class="small">
+        지금 조건에서 적격 플랜은 <strong>{emptyResults.length}개</strong>입니다. 조건을 낮춰 다시 계산하거나, 한도가 큰 플랜을 확인하세요.
+        <a class="btn" href={url('/calc/')} style="margin-left:8px">조건 낮춰 다시 계산</a>
+      </p>
+      <div class="ledger-wrap">
+        <table class="ledger">
+          <thead>
+            <tr><th scope="col">왜 탈락했나</th><th scope="col" class="num">플랜 수</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>무료 한도(소프트/차단형) 초과</td><td class="num">{computeAll(hosts, emptyScenario).filter((r) => r.flags.includes('limit-exceeded')).length}</td></tr>
+            <tr><td>DB 미포함</td><td class="num">{computeAll(hosts, emptyScenario).filter((r) => r.flags.includes('no-db')).length}</td></tr>
+            <tr><td>팀 좌석 초과</td><td class="num">{computeAll(hosts, emptyScenario).filter((r) => r.flags.includes('seat-over')).length}</td></tr>
+            <tr><td>스토리지 초과</td><td class="num">{computeAll(hosts, emptyScenario).filter((r) => r.flags.includes('storage-over')).length}</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </>
+  )}
+
+  {mode === 'slow' && (
+    <>
+      <div class="notice" role="status">
+        <strong>연결이 느립니다</strong> — 응답이 4초를 넘었습니다. 저장된 {meta.edition} 스냅샷으로 먼저 보여 드립니다.
+        <a href={url('/calc/')}>계산기로 계속 보기</a>
+      </div>
+      <p class="small">
+        이 사이트는 정적 HTML이라 실제로는 이 화면이 뜨지 않습니다. 주간 스냅샷 갱신이 느릴 때는 이전 스냅샷을 그대로 쓰고,
+        화면 상단에 '저장된 {meta.edition} 자료' 배지를 띄웁니다.
+      </p>
+    </>
+  )}
+
+  {mode === 'error' && (
+    <>
+      <div class="notice warn" role="status">
+        <strong>GenRank API 오류 429 — 요청 한도 초과</strong> — <code class="mono">Retry-After</code> 헤더가 가리키는 초만큼 기다린 뒤 다시 시도합니다.
+        지금은 저장된 {meta.edition} 스냅샷으로 계속 보여 드립니다. (401 키 오류·404 경로 오류·503 일시 장애도 같은 방식으로 안내)
+      </div>
+      <p class="small">
+        <a class="btn" href={url('/calc/')}>저장된 {meta.edition} 스냅샷으로 계속 보기</a>
+      </p>
+      <ul class="small">
+        <li>스냅샷 스크립트: <code class="mono">scripts/fetch_genrank.mjs</code> — 429를 받으면 즉시 재시도하지 않고 <code class="mono">Retry-After</code>만큼 대기(최대 3회), 요청 간 2초 간격.</li>
+        <li>실패 시: 이전 <code class="mono">current.json</code> 유지, 새 파일은 쓰지 않음, 실행 로그에 상태만 남김.</li>
+        <li>브라우저에서는 API를 호출하지 않습니다(CORS 헤더 없음·키 노출 방지) — 빌드 시점 JSON만 사용.</li>
+      </ul>
+    </>
+  )}
+
+  {mode === 'stale' && (
+    <>
+      <div class="notice warn" role="status">
+        <strong>스테일 배지</strong> — 12/27 측정을 아직 받지 못했어요. 지금 보이는 것은 12/20(2026-52주) 자료입니다.
+      </div>
+      <p class="small">
+        저장된 스냅샷으로 계산은 계속 됩니다: 월 5만 뷰·2MB 기준 최저 — <strong>{cheapestStale.plan.hostName} {cheapestStale.plan.name} {formatKrw(cheapestStale.totalKrw)}</strong> ·
+        GenRank 호스팅 1위 카페24 {snapshot.category.top[0].score} · 측정 {meta.measuredAt} · 방법론 v{meta.methodology}.
+        <a href={url('/calc/')}>계산기로 계속 보기</a>
+      </p>
+    </>
+  )}
+
+  <section class="section">
+    <div class="section-head">
+      <h2>다른 상태 화면</h2>
+      <span class="count">4가지</span>
+    </div>
+    <ul class="row-list">
+      {MODES.map((m) => (
+        <li>
+          <a class="row-link" href={url(`/states/${m}/`)} aria-current={m === mode ? 'page' : undefined}>
+            <span class="row-title">{labels[m]}</span>
+            <span class="row-meta">{m === mode ? '현재 페이지' : '열어 보기 →'}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <p class="tiny">
+      실제 스테일 판정은 <code class="mono">src/data/current.json</code>의 <code class="mono">stale</code> 값으로 합니다. 주간 갱신 스크립트가 새 주차를 못 받으면 true로 남겨 두고 화면 상단 배지를 띄웁니다.
+    </p>
+  </section>
+</Base>

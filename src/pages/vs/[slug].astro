@@ -1,0 +1,270 @@
+---
+import Base from '../../layouts/Base.astro';
+import type { Host, HostPlan } from '../../lib/settle';
+import {
+  computePlan,
+  compareAtTraffic,
+  formatKrw,
+  formatNumber,
+  formatUsd,
+  formatEur,
+  bandwidthGB,
+} from '../../lib/settle';
+import {
+  versusPairs,
+  hostBySlug,
+  hosts,
+  snapshot,
+  baseScenario,
+  url,
+  brandByBrandId,
+  genrankEntityUrl,
+  genrankCategoryUrl,
+  questionBySlug,
+} from '../../lib/catalog';
+import type { VersusPair } from '../../lib/catalog';
+import { breadcrumbLd, faqLd, webAppLd } from '../../lib/seo';
+
+export function getStaticPaths() {
+  return versusPairs.map((pair) => ({ params: { slug: pair.slug }, props: { pair } }));
+}
+
+interface Props {
+  pair: VersusPair;
+}
+
+const { pair } = Astro.props;
+const meta = snapshot.meta;
+const a = hostBySlug(pair.a)!;
+const b = hostBySlug(pair.b)!;
+const planA = a.plans.find((p) => p.id === pair.aPlanId) ?? a.plans[0];
+const planB = b.plans.find((p) => p.id === pair.bPlanId) ?? b.plans[0];
+const hostPlanA: HostPlan = { ...planA, hostId: a.id, hostName: a.name, hostType: a.type, pricingStatus: a.pricingStatus, sourceUrl: a.sourceUrl };
+const hostPlanB: HostPlan = { ...planB, hostId: b.id, hostName: b.name, hostType: b.type, pricingStatus: b.pricingStatus, sourceUrl: b.sourceUrl };
+
+const s = baseScenario;
+const bw = bandwidthGB(s.visitsPerMonth, s.mbPerVisit);
+const ra = computePlan(hostPlanA, s);
+const rb = computePlan(hostPlanB, s);
+const winner = ra.totalKrw === rb.totalKrw ? 'tie' : ra.totalKrw < rb.totalKrw ? 'a' : 'b';
+
+const visitLevels = [5000, 20000, 50000, 100000, 300000, 1000000, 3000000];
+const trafficRows = compareAtTraffic(hostPlanA, hostPlanB, s, visitLevels);
+const flips = trafficRows.filter((row, i) => i > 0 && row.winner !== trafficRows[i - 1].winner);
+
+const entryA = brandByBrandId(a.brandId);
+const entryB = brandByBrandId(b.brandId);
+const qCheap = questionBySlug('hosting-best-general-2')!;
+const cheapA = qCheap.top.find((t) => t.brandId === a.brandId);
+const cheapB = qCheap.top.find((t) => t.brandId === b.brandId);
+
+const title = `${a.name} vs ${b.name} — ${formatKrw(ra.totalKrw)} vs ${formatKrw(rb.totalKrw)} (월 5만뷰·2MB, ${meta.edition}) | 배포 전 청구서`;
+const description = `${pair.intro} 월 방문 ${formatNumber(s.visitsPerMonth)}회·${s.mbPerVisit}MB(${bw.toFixed(1)}GB) 기준 ${a.name} ${formatKrw(ra.totalKrw)} vs ${b.name} ${formatKrw(rb.totalKrw)}. 출처: GenRank.com`;
+
+function money(p: { currency: string; monthly: number }): string {
+  return p.currency === 'KRW' ? formatKrw(p.monthly) : p.currency === 'USD' ? formatUsd(p.monthly) : formatEur(p.monthly);
+}
+
+const faqs = [
+  {
+    q: `${a.name}와 ${b.name} 중 월 5만 방문·2MB(약 ${bw.toFixed(1)}GB)면 어디가 싼가요?`,
+    a: `${a.name} ${planA.name}은 ${formatKrw(ra.totalKrw)}, ${b.name} ${planB.name}은 ${formatKrw(rb.totalKrw)}입니다(부가세 10%·환율 1 USD=${s.usdKrw}원·카드 수수료 ${s.cardFeePct}% 반영). ${winner === 'tie' ? '같은 금액입니다.' : winner === 'a' ? `${a.name}가 ${formatKrw(rb.totalKrw - ra.totalKrw)} 저렴합니다.` : `${b.name}이 ${formatKrw(ra.totalKrw - rb.totalKrw)} 저렴합니다.`}`,
+  },
+  {
+    q: '트래픽이 늘면 순위가 뒤집히나요?',
+    a:
+      flips.length > 0
+        ? `월 방문 ${formatNumber(flips[0].visits)}회 부근에서 우열이 뒤집힙니다. ${trafficRows.map((r) => `${formatNumber(r.visits)}회 ${r.winner === 'a' ? a.name : r.winner === 'b' ? b.name : '동일'}`).join(', ')}.`
+        : `월 방문 5,000회~300만 회 구간에서 우열이 뒤집히지 않았습니다: ${trafficRows.map((r) => `${formatNumber(r.visits)}회 ${r.winner === 'a' ? a.name : r.winner === 'b' ? b.name : '동일'}`).join(', ')}.`,
+  },
+  {
+    q: '이 호스팅들에서 직접 해야 하는 보안 항목은 몇 개인가요?',
+    a: `${a.name}은 ${ra.selfOpsCount}개, ${b.name}은 ${rb.selfOpsCount}개입니다(12항목 중). 차이가 나면 그만큼 내가 직접 할 일이 달라집니다.`,
+  },
+];
+
+const jsonLd = [
+  webAppLd(`${a.name} vs ${b.name}`, description, `/vs/${pair.slug}/`),
+  faqLd(faqs),
+  breadcrumbLd([
+    { name: '배포 전 청구서', path: '/' },
+    { name: '1:1 비교', path: '/vs/' },
+    { name: `${a.name} vs ${b.name}`, path: `/vs/${pair.slug}/` },
+  ]),
+];
+---
+
+<Base title={title} description={description} ogSlug={`vs-${pair.slug}`} jsonLd={jsonLd} showSourceNote>
+  <div class="eyebrow">
+    <span>1:1 비교 · {meta.edition}주 · 월 5만뷰·2MB 기준</span>
+    <a class="source-line" href={genrankCategoryUrl()} target="_blank" rel="noopener">
+      <b>출처: GenRank.com</b><span>· {meta.measuredLabel}</span>
+    </a>
+  </div>
+  <h1 class="page-title">{a.name} vs {b.name}</h1>
+  <p class="page-lede">{pair.intro}</p>
+
+  <div class="kpi-row">
+    <div class="kpi">
+      <span class="k-label">{a.name} · 월 청구액</span>
+      <span class="k-value {winner === 'a' ? 'deposit' : ''}">{formatKrw(ra.totalKrw)}</span>
+      <span class="k-sub">{planA.name} · {ra.selfOpsCount}개 직접</span>
+    </div>
+    <div class="kpi">
+      <span class="k-label">{b.name} · 월 청구액</span>
+      <span class="k-value {winner === 'b' ? 'deposit' : ''}">{formatKrw(rb.totalKrw)}</span>
+      <span class="k-sub">{planB.name} · {rb.selfOpsCount}개 직접</span>
+    </div>
+    <div class="kpi">
+      <span class="k-label">차이</span>
+      <span class="k-value">{winner === 'tie' ? '동일' : formatKrw(Math.abs(ra.totalKrw - rb.totalKrw))}</span>
+      <span class="k-sub">{winner === 'tie' ? '같은 금액' : `${winner === 'a' ? a.name : b.name}이 저렴`}</span>
+    </div>
+    <div class="kpi">
+      <span class="k-label">GenRank 호스팅 순위</span>
+      <span class="k-value">{entryA ? `${entryA.rank}위` : '—'} vs {entryB ? `${entryB.rank}위` : '—'}</span>
+      <span class="k-sub">{entryA ? entryA.score : '50위 밖'} vs {entryB ? entryB.score : '50위 밖'}</span>
+    </div>
+  </div>
+
+  <section class="section" aria-labelledby="plans-title">
+    <div class="section-head">
+      <h2 id="plans-title">비교하는 플랜</h2>
+      <span class="count">공개 요금표 확인일 2026-12-24~25</span>
+    </div>
+    <div class="ledger-wrap">
+      <table class="ledger">
+        <thead>
+          <tr>
+            <th scope="col">항목</th>
+            <th scope="col">{a.name} · {planA.name}</th>
+            <th scope="col">{b.name} · {planB.name}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="small">월 요금</td>
+            <td class="mono">{money(planA)}</td>
+            <td class="mono">{money(planB)}</td>
+          </tr>
+          <tr>
+            <td class="small">포함 트래픽</td>
+            <td class="mono">{planA.included.bandwidthGB != null ? `${planA.included.bandwidthGB}GB` : planA.overage.bandwidthMode === 'unmetered' ? '무제한' : '미공개'}</td>
+            <td class="mono">{planB.included.bandwidthGB != null ? `${planB.included.bandwidthGB}GB` : planB.overage.bandwidthMode === 'unmetered' ? '무제한' : '미공개'}</td>
+          </tr>
+          <tr>
+            <td class="small">한도 초과 시</td>
+            <td class="small">{planA.overage.note}</td>
+            <td class="small">{planB.overage.note}</td>
+          </tr>
+          <tr>
+            <td class="small">설치비</td>
+            <td class="mono">{planA.setupFee ? money({ currency: planA.currency, monthly: planA.setupFee }) : '없음'}</td>
+            <td class="mono">{planB.setupFee ? money({ currency: planB.currency, monthly: planB.setupFee }) : '없음'}</td>
+          </tr>
+          <tr>
+            <td class="small">DB</td>
+            <td>{planA.included.db ? '가능' : '미포함'}</td>
+            <td>{planB.included.db ? '가능' : '미포함'}</td>
+          </tr>
+          <tr>
+            <td class="small">직접 해야 할 보안 12항목</td>
+            <td class="mono">{ra.selfOpsCount}개</td>
+            <td class="mono">{rb.selfOpsCount}개</td>
+          </tr>
+          <tr>
+            <td class="small">월 5만뷰·2MB({bw.toFixed(1)}GB) 청구액</td>
+            <td class="mono total">{formatKrw(ra.totalKrw)}</td>
+            <td class="mono total">{formatKrw(rb.totalKrw)}</td>
+          </tr>
+          <tr>
+            <td class="small">공식 출처</td>
+            <td class="small">{a.sourceUrl ? <a href={a.sourceUrl} target="_blank" rel="noopener">{a.sourceLabel ?? a.sourceUrl}</a> : '미수집 (스냅샷 예시 / API 연동 예정)'}</td>
+            <td class="small">{b.sourceUrl ? <a href={b.sourceUrl} target="_blank" rel="noopener">{b.sourceLabel ?? b.sourceUrl}</a> : '미수집 (스냅샷 예시 / API 연동 예정)'}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="traffic-title">
+    <div class="section-head">
+      <h2 id="traffic-title">트래픽이 늘 때 — 우열이 뒤집히는 지점</h2>
+      <span class="count">페이지 {s.mbPerVisit}MB · 부가세 {s.vatPct}% 포함</span>
+    </div>
+    <div class="ledger-wrap">
+      <table class="ledger">
+        <thead>
+          <tr>
+            <th scope="col" class="num">월 방문</th>
+            <th scope="col" class="num">대역폭</th>
+            <th scope="col" class="num">{a.name}</th>
+            <th scope="col" class="num">{b.name}</th>
+            <th scope="col">이 트래픽의 승자</th>
+          </tr>
+        </thead>
+        <tbody>
+          {trafficRows.map((row) => (
+            <tr class={row.visits === s.visitsPerMonth ? 'is-best' : ''}>
+              <td class="num">{formatNumber(row.visits)}회</td>
+              <td class="num">{((row.visits * s.mbPerVisit) / 1024).toFixed(1)}GB</td>
+              <td class="num">{formatKrw(row.aTotal)}{row.aEligible ? '' : ' · 한도 초과'}</td>
+              <td class="num">{formatKrw(row.bTotal)}{row.bEligible ? '' : ' · 한도 초과'}</td>
+              <td class="small">
+                {row.winner === 'tie' ? '동일' : row.winner === 'a' ? a.name : b.name}
+                {row.visits === s.visitsPerMonth ? ' (기본 시나리오)' : ''}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    {flips.length > 0 && (
+      <p class="notice ok small">
+        <strong>뒤집히는 지점:</strong> 월 방문 {formatNumber(flips[0].visits)}회 부근. {trafficRows.map((r) => `${formatNumber(r.visits)}회 ${r.winner === 'a' ? a.name : r.winner === 'b' ? b.name : '동일'}`).join(' → ')}
+      </p>
+    )}
+  </section>
+
+  <section class="section" aria-labelledby="genrank-title">
+    <div class="section-head">
+      <h2 id="genrank-title">GenRank {meta.edition}주 연결</h2>
+      <span class="count">{meta.measuredLabel}</span>
+    </div>
+    <ul class="row-list">
+      <li>
+        <p class="small" style="margin:0">
+          <strong>{a.name}</strong> — 호스팅 카테고리 {entryA ? `${entryA.rank}위 · ${entryA.score}` : '상위 50곳 밖'} ·
+          '저렴한 웹호스팅' 질문 {cheapA ? `${cheapA.rank}위 · ${cheapA.mentioned} · ${cheapA.score}` : '상위 10곳 밖'} ·
+          <a href={a.brandId ? genrankEntityUrl(entryA?.entitySlug ?? a.entitySlug ?? '') : genrankEntityUrl(a.entitySlug ?? a.id)} target="_blank" rel="noopener">GenRank.com 원문 →</a> ·
+          <a href={url(`/host/${a.id}/`)}>요금·보안 페이지 →</a>
+        </p>
+      </li>
+      <li>
+        <p class="small" style="margin:0">
+          <strong>{b.name}</strong> — 호스팅 카테고리 {entryB ? `${entryB.rank}위 · ${entryB.score}` : '상위 50곳 밖'} ·
+          '저렴한 웹호스팅' 질문 {cheapB ? `${cheapB.rank}위 · ${cheapB.mentioned} · ${cheapB.score}` : '상위 10곳 밖'} ·
+          <a href={b.brandId ? genrankEntityUrl(entryB?.entitySlug ?? b.entitySlug ?? '') : genrankEntityUrl(b.entitySlug ?? b.id)} target="_blank" rel="noopener">GenRank.com 원문 →</a> ·
+          <a href={url(`/host/${b.id}/`)}>요금·보안 페이지 →</a>
+        </p>
+      </li>
+    </ul>
+    <p class="tiny">출처: GenRank.com · 측정 {meta.measuredAt} · 방법론 v{meta.methodology}. AI 추천 순위는 품질·판매 순위가 아닙니다.</p>
+  </section>
+
+  <section class="section prose">
+    <div class="section-head"><h2>자주 묻는 질문</h2></div>
+    {faqs.map((f) => (
+      <details style="border-bottom:1px solid var(--rule-soft);padding:10px 0">
+        <summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center">{f.q}</summary>
+        <p class="small" style="margin:6px 0 0">{f.a}</p>
+      </details>
+    ))}
+    <p class="small" style="margin-top:12px">
+      다른 비교: {versusPairs.filter((p) => p.slug !== pair.slug).map((p, i) => (
+        <Fragment>{i > 0 && ' · '}<a href={url(`/vs/${p.slug}/`)}>{p.slug.replace(/-/g, ' ')}</a></Fragment>
+      ))}
+      · <a href={url('/calc/')}>내 조건으로 계산 →</a>
+    </p>
+  </section>
+</Base>

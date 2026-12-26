@@ -1,0 +1,79 @@
+---
+import Base from '../../layouts/Base.astro';
+import Calculator from '../../components/Calculator.astro';
+import { stacks, hosts, snapshot, baseScenario, scenarioForStack, url, genrankCategoryUrl } from '../../lib/catalog';
+import type { StackPreset } from '../../lib/catalog';
+import { computeAll, formatKrw, formatNumber, bandwidthGB } from '../../lib/settle';
+import { breadcrumbLd, webAppLd } from '../../lib/seo';
+
+export function getStaticPaths() {
+  return stacks.map((st) => ({ params: { slug: st.slug }, props: { stack: st } }));
+}
+
+interface Props {
+  stack: StackPreset;
+}
+
+const { stack } = Astro.props;
+const meta = snapshot.meta;
+const s = scenarioForStack(stack, baseScenario);
+const results = computeAll(hosts, s);
+const eligible = results.filter((r) => r.eligible);
+const best = eligible[0];
+const worst = eligible[eligible.length - 1];
+const bw = bandwidthGB(s.visitsPerMonth, s.mbPerVisit);
+const exceeded = results.filter((r) => r.flags.includes('limit-exceeded'));
+
+const title = `${stack.name} 호스팅 월 청구액 — 월 ${formatNumber(s.visitsPerMonth)}회·${bw.toFixed(1)}GB (${meta.edition}) | 배포 전 청구서`;
+const description = `${stack.description} 가장 싼 적합 플랜은 ${best.plan.hostName} ${best.plan.name} ${formatKrw(best.totalKrw)}(VAT 포함), 무료 한도 초과 ${exceeded.length}곳. 출처: GenRank.com`;
+
+const jsonLd = [
+  webAppLd(`${stack.name} 호스팅 청구액`, description, `/stack/${stack.slug}/`),
+  breadcrumbLd([
+    { name: '배포 전 청구서', path: '/' },
+    { name: '상황별 시나리오', path: '/stack/contest-demo/' },
+    { name: stack.name, path: `/stack/${stack.slug}/` },
+  ]),
+];
+---
+
+<Base title={title} description={description} ogSlug={`stack-${stack.slug}`} jsonLd={jsonLd} showSourceNote>
+  <div class="eyebrow">
+    <span>상황별 시나리오 · {stack.moment}</span>
+    <a class="source-line" href={genrankCategoryUrl()} target="_blank" rel="noopener">
+      <b>출처: GenRank.com</b><span>· {meta.measuredLabel}</span>
+    </a>
+  </div>
+  <h1 class="page-title">{stack.name} — 월 {formatNumber(s.visitsPerMonth)}회 방문이면 호스팅은 몇 원인가</h1>
+  <p class="page-lede">{stack.description}</p>
+
+  <Calculator scenario={s} showReceipt persist={false} showPresets={false} headingId="stack-calc-title" />
+
+  <section class="section prose">
+    <div class="section-head">
+      <h2>이 시나리오의 결론</h2>
+      <span class="count">월 대역폭 {bw.toFixed(1)}GB</span>
+    </div>
+    <ul>
+      <li class="small">
+        가장 싼 적합 플랜: <strong>{best.plan.hostName} {best.plan.name} — {formatKrw(best.totalKrw)}</strong>(부가세 {s.vatPct}% 포함). 직접 해야 할 보안 항목은 {best.selfOpsCount}개입니다.
+      </li>
+      <li class="small">
+        가장 비싼 적합 플랜: {worst.plan.hostName} {worst.plan.name} — {formatKrw(worst.totalKrw)}. 최저와의 차이 {formatKrw(worst.totalKrw - best.totalKrw)}.
+      </li>
+      <li class="small">
+        무료 한도 초과로 탈락한 플랜: {exceeded.length}개 {exceeded.length > 0 && `(${exceeded.map((r) => `${r.plan.hostName} ${r.plan.name}`).join(', ')})`}.
+      </li>
+      <li class="small">
+        DB가 필요할 때 별도 DB가 없는 플랜: {results.filter((r) => r.flags.includes('no-db')).length}개.
+      </li>
+    </ul>
+    <p class="small">
+      다른 상황:
+      {stacks.filter((x) => x.slug !== stack.slug).map((x, i) => (
+        <Fragment>{i > 0 && ' · '}<a href={url(`/stack/${x.slug}/`)}>{x.name}</a></Fragment>
+      ))}
+      · <a href={url('/calc/')}>내 조건 직접 입력</a>
+    </p>
+  </section>
+</Base>

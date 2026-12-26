@@ -1,0 +1,11 @@
+{
+  "base": "USD",
+  "fetchedAt": "2026-12-24T00:02:31Z",
+  "fetchedAtKst": "2026-12-24 09:02 KST",
+  "source": "ExchangeRate-API open endpoint",
+  "sourceUrl": "https://open.er-api.com/v6/latest/USD",
+  "usdKrw": 1338.19,
+  "eurKrw": 1428.93,
+  "eurPerUsd": 0.936496,
+  "note": "시장 참고 환율(1 USD = 1,338.19원, 1 EUR = 1,428.93원). 실제 카드 청구액은 카드사 매매기준율과 해외이용 수수료에 따라 달라집니다."
+}

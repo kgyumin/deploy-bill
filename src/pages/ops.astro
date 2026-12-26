@@ -1,0 +1,198 @@
+---
+import Base from '../layouts/Base.astro';
+import { ops, hosts, snapshot, url, genrankCategoryUrl } from '../lib/catalog';
+import { SELF_OPS_BY_TYPE, HOST_TYPE_LABEL, selfOpsCount } from '../lib/settle';
+import { breadcrumbLd, faqLd, webAppLd } from '../lib/seo';
+import type { HostType } from '../lib/settle';
+
+const meta = snapshot.meta;
+const items = ops.items;
+const totalWeight = items.reduce((s, it) => s + it.weight, 0);
+const highCount = items.filter((it) => it.riskLevel === '높음').length;
+
+const title = '배포 전 보안·운영 12항목 체크리스트 — 남은 리스크 계산 | 배포 전 청구서';
+const description = `배포 버튼을 누르기 전날 밤 혼자 확인할 12가지: TLS 갱신·보안 헤더·관리자 2FA·의존성 점검·비밀값 분리·로그 보관·백업 복원·방화벽·OS 패치·배포 승인/롤백·모니터링·개인정보 처리방침. 체크하면 남은 리스크(높음 ${highCount}개)를 요약합니다.`;
+
+const typeRows: { type: HostType; count: number }[] = [
+  { type: 'static-paas', count: selfOpsCount('static-paas') },
+  { type: 'shared-hosting', count: selfOpsCount('shared-hosting') },
+  { type: 'managed-paas', count: selfOpsCount('managed-paas') },
+  { type: 'vps', count: selfOpsCount('vps') },
+  { type: 'cloud-major', count: selfOpsCount('cloud-major') },
+];
+
+const faqs = [
+  {
+    q: '배포 전 꼭 해야 하는 보안 점검은?',
+    a: 'HTTPS/TLS 자동 갱신, HSTS·보안 헤더, 관리자 2FA, 의존성 취약점 점검, 비밀값 환경변수 분리, 로그 보관, 백업·복원 시험, 방화벽 최소 포트, OS 패치, 배포 승인·롤백, 모니터링, 개인정보 처리방침의 12항목입니다. 정적 PaaS는 이 중 9개, 국내 공유호스팅은 10개, VPS·클라우드는 12개를 직접 해야 합니다.',
+  },
+  {
+    q: '정적 호스팅(Vercel·Cloudflare Pages·GitHub Pages)이면 덜 해도 되나요?',
+    a: '플랫폼이 TLS 인증서·방화벽·OS 패치를 처리해 12항목 중 9개만 내 몫이 됩니다. 다만 보안 헤더, 관리자 계정 2FA, 의존성 점검, 비밀값 분리, 로그 보관, 백업(저장소), 배포 승인·롤백, 모니터링, 개인정보 처리방침은 여전히 직접 챙겨야 합니다.',
+  },
+];
+
+const jsonLd = [
+  webAppLd('배포 전 보안·운영 12항목 체크리스트', description, '/ops/', ),
+  faqLd(faqs),
+  breadcrumbLd([
+    { name: '배포 전 청구서', path: '/' },
+    { name: '보안 12항목', path: '/ops/' },
+  ]),
+];
+---
+
+<Base title={title} description={description} ogSlug="ops" jsonLd={jsonLd} showSourceNote>
+  <div class="eyebrow">
+    <span>보안·운영 12항목 · 로컬 체크(localStorage)</span>
+    <a class="source-line" href={genrankCategoryUrl()} target="_blank" rel="noopener">
+      <b>출처: GenRank.com</b><span>· 호스팅 유형 판단 기준 {meta.edition}주</span>
+    </a>
+  </div>
+  <h1 class="page-title">배포 버튼을 누르기 전날 밤, 혼자 확인해야 할 보안·운영 12가지</h1>
+  <p class="page-lede">{ops.basisNote}</p>
+
+  <div data-ops-root>
+    <div class="receipt" style="margin-bottom:16px">
+      <div class="receipt-head">
+        <p class="receipt-title">배포 전 점검표 · PRE-DEPLOY CHECK</p>
+        <div class="receipt-no">가중치 합 {totalWeight} · 높음 리스크 {highCount}개</div>
+      </div>
+      <div class="kpi-row" style="margin:0">
+        <div class="kpi">
+          <span class="k-label">확인한 항목</span>
+          <span class="k-value deposit" id="ops-checked">0/12</span>
+          <span class="k-sub">이 브라우저에만 저장</span>
+        </div>
+        <div class="kpi">
+          <span class="k-label">남은 리스크</span>
+          <span class="k-value" id="ops-remaining">12</span>
+          <span class="k-sub">높음 <span id="ops-high">{highCount}</span> · 중간 <span id="ops-mid">7</span></span>
+        </div>
+        <div class="kpi">
+          <span class="k-label">남은 가중치</span>
+          <span class="k-value" id="ops-weight">{totalWeight}/{totalWeight}</span>
+          <span class="k-sub">항목별 2~3점</span>
+        </div>
+        <div class="kpi">
+          <span class="k-label">호스팅 유형별 내 몫</span>
+          <span class="k-value">{selfOpsCount('static-paas')}~{selfOpsCount('vps')}개</span>
+          <span class="k-sub">정적 PaaS 9 · 공유 10 · VPS 12</span>
+        </div>
+      </div>
+      <p class="notice small" id="ops-verdict" aria-live="polite" style="margin:10px 0 0">
+        아직 확인한 항목이 없습니다. 위에서부터 체크하면 남은 리스크를 요약합니다.
+      </p>
+    </div>
+
+    <section class="section" aria-labelledby="ops-list-title">
+      <div class="section-head">
+        <h2 id="ops-list-title">12항목 체크리스트</h2>
+        <span class="count">체크 → 남은 리스크 갱신</span>
+      </div>
+      <ol class="ops-list">
+        {items.map((it) => (
+          <li class="ops-item" id={`ops-${it.id}`}>
+            <label class="ops-check">
+              <input
+                type="checkbox"
+                data-ops-item={it.id}
+                data-ops-weight={it.weight}
+                data-ops-risk={it.riskLevel}
+                data-ops-title={it.title}
+                aria-label={`${it.id}. ${it.title}`}
+              />
+              <span class="ops-no">{String(it.id).padStart(2, '0')}</span>
+              <span>
+                <span class="ops-title">
+                  {it.title}
+                  <span class={`risk-chip risk-${it.riskLevel}`}>{it.riskLevel} {it.weight}점</span>
+                </span>
+                <span class="ops-question">{it.question}</span>
+              </span>
+            </label>
+            <dl class="ops-detail">
+              <dt>누락하면</dt>
+              <dd>{it.risk}</dd>
+              <dt>확인 방법</dt>
+              <dd>{it.how}</dd>
+              <dt>실무 기준</dt>
+              <dd>{it.basis}</dd>
+            </dl>
+          </li>
+        ))}
+      </ol>
+      <div class="calc-actions">
+        <button type="button" class="btn btn-ghost" id="ops-reset">체크 모두 지우기</button>
+        <a class="btn" href={url('/calc/')}>계산기로 돌아가 월 청구액 보기</a>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="remaining-title">
+      <div class="section-head">
+        <h2 id="remaining-title">아직 안 한 항목 — 위험한 순서</h2>
+        <span class="count">가중치 높은 순</span>
+      </div>
+      <ol id="ops-remaining-list" class="small" style="padding-left:1.3em">
+        {items
+          .slice()
+          .sort((a, b) => b.weight - a.weight || a.id - b.id)
+          .map((it) => (
+            <li>
+              <a href={`#ops-${it.id}`}>{String(it.id).padStart(2, '0')} {it.title}</a>{' '}
+              <span class={`risk-chip risk-${it.riskLevel}`}>{it.riskLevel}</span>
+            </li>
+          ))}
+      </ol>
+    </section>
+  </div>
+
+  <section class="section" aria-labelledby="type-title">
+    <div class="section-head">
+      <h2 id="type-title">호스팅 유형별로 '내 몫'이 되는 항목</h2>
+      <span class="count">정적 PaaS 9 · 공유 10 · VPS 12</span>
+    </div>
+    <div class="ledger-wrap">
+      <table class="ledger">
+        <thead>
+          <tr>
+            <th scope="col">유형</th>
+            <th scope="col" class="num">직접 할 항목</th>
+            <th scope="col">플랫폼이 처리</th>
+            <th scope="col">이 유형의 호스팅</th>
+          </tr>
+        </thead>
+        <tbody>
+          {typeRows.map((row) => {
+            const selfIds = SELF_OPS_BY_TYPE[row.type];
+            const platformIds = items.filter((it) => !selfIds.includes(it.id)).map((it) => it.short);
+            const names = hosts.filter((h) => h.type === row.type).slice(0, 6).map((h) => h.name);
+            return (
+              <tr>
+                <td class="who"><strong>{HOST_TYPE_LABEL[row.type]}</strong></td>
+                <td class="num ops">{row.count}개</td>
+                <td class="small">{platformIds.length ? platformIds.join(' · ') : '없음'}</td>
+                <td class="small">{names.join(', ')}{hosts.filter((h) => h.type === row.type).length > 6 ? ' 등' : ''}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+    <p class="tiny">유형 매핑은 <a href={url('/host/')}>호스팅 20곳</a> 상세 페이지에도 표시됩니다. TLS·방화벽·OS 패치를 플랫폼이 처리해도, 내 계정·환경변수·백업·모니터링은 내 몫입니다.</p>
+  </section>
+
+  <section class="section prose">
+    <div class="section-head"><h2>자주 묻는 질문</h2></div>
+    {faqs.map((f) => (
+      <details style="border-bottom:1px solid var(--rule-soft);padding:10px 0">
+        <summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center">{f.q}</summary>
+        <p class="small" style="margin:6px 0 0">{f.a}</p>
+      </details>
+    ))}
+  </section>
+</Base>
+
+<script>
+  import '../scripts/ops';
+</script>

@@ -1,0 +1,150 @@
+---
+import Base from '../layouts/Base.astro';
+import { snapshot, hosts, hostsMeta, fx, url, genrankCategoryUrl, genrankQuestionUrl, genrankEntityUrl } from '../lib/catalog';
+import { breadcrumbLd, datasetLd } from '../lib/seo';
+
+const meta = snapshot.meta;
+const title = '출처와 기준일 — GenRank.com 스냅샷·공개 요금표·환율 | 배포 전 청구서';
+const description = `이 사이트의 모든 숫자 출처: GenRank.com ${meta.edition}주(${meta.measuredAt} 측정·방법론 ${meta.methodology}) 호스팅 카테고리와 질문 5개, 2026-12-24~25 확인한 호스팅 공개 요금표 ${hosts.filter((h) => h.pricingStatus === 'verified').length}곳(최저가만 확인 ${hosts.filter((h) => h.pricingStatus === 'partial').length}곳), 환율 1 USD=${fx.usdKrw}원(${fx.fetchedAtKst}). API 키는 저장소·화면에 없습니다.`;
+
+const jsonLd = [
+  datasetLd('배포 전 청구서 출처·기준일', description, '/sources/', meta.measuredAt),
+  breadcrumbLd([
+    { name: '배포 전 청구서', path: '/' },
+    { name: '출처와 기준일', path: '/sources/' },
+  ]),
+];
+---
+
+<Base title={title} description={description} ogSlug="sources" jsonLd={jsonLd} showSourceNote>
+  <div class="eyebrow">
+    <span>출처와 기준일</span>
+    <a class="source-line" href={genrankCategoryUrl()} target="_blank" rel="noopener">
+      <b>출처: GenRank.com</b><span>· {meta.measuredLabel}</span>
+    </a>
+  </div>
+  <h1 class="page-title">이 숫자의 출처와 기준일</h1>
+  <p class="page-lede">
+    GenRank.com 순위는 {meta.edition}주({meta.measuredAt} 측정·방법론 v{meta.methodology}) 공개 페이지에서 2026-12-24 저장한 스냅샷이고,
+    호스팅 요금은 각 공식 가격 페이지에서 2026-12-24~25 직접 확인했습니다(20곳 중 19곳 전체 요금표·1곳 최저가만). 확인하지 못한 호스팅은 '스냅샷 예시 / API 연동 예정'으로 표시합니다.
+  </p>
+
+  <section class="section" aria-labelledby="genrank-src">
+    <div class="section-head">
+      <h2 id="genrank-src">1. GenRank.com (GenRank.com 지수·답변 원문)</h2>
+      <span class="count">측정 {meta.measuredAt} · v{meta.methodology} · 2026-12-24 수집</span>
+    </div>
+    <div class="ledger-wrap">
+      <table class="ledger">
+        <thead>
+          <tr>
+            <th scope="col">무엇</th>
+            <th scope="col">원문 URL</th>
+            <th scope="col" class="hide-sm">측정 주</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="who"><strong>호스팅, 클라우드 및 도메인 카테고리</strong><span class="plan-name">질문 {meta.questionCount} · 브랜드 {meta.brandCount}</span></td>
+            <td class="small"><a href={genrankCategoryUrl()} target="_blank" rel="noopener">{genrankCategoryUrl()}</a></td>
+            <td class="hide-sm mono">{meta.edition}</td>
+          </tr>
+          <tr>
+            <td class="who"><strong>{meta.edition}주 고정 에디션</strong><span class="plan-name">같은 주 스냅샷 URL</span></td>
+            <td class="small"><a href={snapshot.category.editionUrl} target="_blank" rel="noopener">{snapshot.category.editionUrl}</a></td>
+            <td class="hide-sm mono">{meta.edition}</td>
+          </tr>
+          {snapshot.questions.map((q) => (
+            <tr>
+              <td class="who"><strong>{q.title}</strong><span class="plan-name">질문 · 브랜드 {q.brandCount}곳</span></td>
+              <td class="small"><a href={genrankQuestionUrl(q.slug)} target="_blank" rel="noopener">{genrankQuestionUrl(q.slug)}</a></td>
+              <td class="hide-sm mono">{meta.edition}</td>
+            </tr>
+          ))}
+          <tr>
+            <td class="who"><strong>브랜드별 원문</strong><span class="plan-name">호스팅 상세 페이지마다 연결</span></td>
+            <td class="small">예: <a href={genrankEntityUrl('cafe24')} target="_blank" rel="noopener">{genrankEntityUrl('cafe24')}</a> · <a href={genrankEntityUrl('vercel-2')} target="_blank" rel="noopener">{genrankEntityUrl('vercel-2')}</a></td>
+            <td class="hide-sm mono">{meta.edition}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="tiny">
+      수집 방법: 공개 페이지(HTML) 열람. 공식 API v2(<code class="mono">https://www.genrank.com/api/v2</code>) 응답 스냅샷은 API 키 발급 후 <code class="mono">scripts/fetch_genrank.mjs</code>로 주간 갱신 예정입니다({meta.apiSynced ? '현재 API 동기화됨' : '현재 apiSynced=false, fetchedVia=public-pages'}).
+      GenRank.com 이용약관에 따라 지수 전체를 재배포하지 않고 질문 5개·상위 브랜드·파생 계산 결과만 보여 줍니다.
+    </p>
+  </section>
+
+  <section class="section" aria-labelledby="fee-src">
+    <div class="section-head">
+      <h2 id="fee-src">2. 호스팅 공개 요금표</h2>
+      <span class="count">확인일 2026-12-24~25 · {hosts.filter((h) => h.pricingStatus === 'verified').length}곳 확인 · 최저가만 {hosts.filter((h) => h.pricingStatus === 'partial').length}곳</span>
+    </div>
+    <div class="ledger-wrap">
+      <table class="ledger">
+        <thead>
+          <tr>
+            <th scope="col">호스팅</th>
+            <th scope="col" class="hide-sm">요금 상태</th>
+            <th scope="col">출처 URL</th>
+            <th scope="col" class="hide-sm">확인일</th>
+          </tr>
+        </thead>
+        <tbody>
+          {hosts.map((h) => (
+            <tr>
+              <td class="who"><a href={url(`/host/${h.id}/`)}>{h.name}</a></td>
+              <td class="hide-sm small">
+                {h.pricingStatus === 'verified' ? '확인' : h.pricingStatus === 'partial' ? '최저가만' : '스냅샷 예시 / API 연동 예정'}
+              </td>
+              <td class="small">
+                {h.sourceUrl ? (
+                  <>
+                    <a href={h.sourceUrl} target="_blank" rel="noopener">{h.sourceLabel ?? h.sourceUrl}</a>
+                    {h.sourceUrl2 && <> · <a href={h.sourceUrl2} target="_blank" rel="noopener">보조</a></>}
+                  </>
+                ) : (
+                  '미수집'
+                )}
+              </td>
+              <td class="hide-sm mono">{h.checkedAt ?? '—'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="tiny">{hostsMeta.note}</p>
+  </section>
+
+  <section class="section" aria-labelledby="fx-src">
+    <div class="section-head">
+      <h2 id="fx-src">3. 환율·부가세·카드 수수료</h2>
+      <span class="count">환율 {fx.fetchedAtKst}</span>
+    </div>
+    <ul class="small">
+      <li>환율: 1 USD = {fx.usdKrw}원, 1 EUR = {fx.eurKrw}원 — <a href={fx.sourceUrl} target="_blank" rel="noopener">{fx.source}</a> ({fx.fetchedAt}). {fx.note}</li>
+      <li>부가세: 공급가의 10%를 더해 청구액을 표시합니다(토글 가능). 실제 해외 사업자 과세·역과세·면세 여부는 사업자 형태와 세금계산서 처리에 따라 달라질 수 있습니다 — 세무 자문이 아닙니다.</li>
+      <li>카드 해외이용 수수료: 0% / 1.5% / 2.0% 중 선택(기본 1.5%). USD·EUR 결제에만 붙습니다.</li>
+      <li>영업일·정산일 계산은 이 서비스(호스팅)에는 없습니다. 유사한 로직(휴일 정보 자동화)은 운영 실무 경험에서 다룬 영역입니다.</li>
+    </ul>
+  </section>
+
+  <section class="section" aria-labelledby="ops-src">
+    <div class="section-head">
+      <h2 id="ops-src">4. 보안 12항목 근거</h2>
+      <span class="count">운영 보안 실무 기준</span>
+    </div>
+    <p class="small">
+      보안·운영 12항목은 운영 보안 실무 기준(로그 보관 서버 TLS·상호 인증서·방화벽·보관 기간 정책, 의존성 전수 조사,
+      운영 배포 승인 통제·자동 롤백, 침해사고 긴급 대응·보안 체계 재구축, 개인정보 가림·수집 최소화)에서 뽑았습니다.
+      항목별 '실무 기준'은 <a href={url('/ops/')}>보안 12항목 페이지</a>에 있습니다.
+    </p>
+  </section>
+
+  <section class="section prose">
+    <p class="small">
+      계산 방법과 가정: <a href={url('/method/')}>계산 방법</a> · 스냅샷 파일: <code class="mono">src/data/snapshot-2026-52.json</code> ·
+      <a href={url('/week/2026-52/')}>2026-52 측정 스냅샷</a> · <a href={url('/sitemap-index.xml')}>sitemap.xml</a>
+    </p>
+  </section>
+</Base>

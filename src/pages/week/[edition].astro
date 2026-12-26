@@ -1,0 +1,105 @@
+---
+import Base from '../../layouts/Base.astro';
+import { snapshot, hosts, url, genrankCategoryUrl, genrankQuestionUrl } from '../../lib/catalog';
+import { breadcrumbLd, datasetLd } from '../../lib/seo';
+
+export function getStaticPaths() {
+  return [{ params: { edition: snapshot.meta.edition } }];
+}
+
+const meta = snapshot.meta;
+const cat = snapshot.category;
+const hostIds = new Set(hosts.map((h) => h.id));
+
+const title = `GenRank.com ${meta.edition}주 측정 스냅샷 — 호스팅·클라우드·도메인 | 배포 전 청구서`;
+const description = `GenRank.com ${meta.edition}주(${meta.measuredAt} 측정·방법론 ${meta.methodology}) 호스팅 카테고리 고정 스냅샷. 카페24 167.4(1위) · Gabia 138.6 · Hostinger 124.2 · Dothome 55.2 · Vultr 53.1 · Vercel 18.0(27위). 질문 5개·브랜드 77곳 · 출처: GenRank.com`;
+
+const jsonLd = [
+  datasetLd(`GenRank.com ${meta.edition}주 스냅샷`, description, `/week/${meta.edition}/`, meta.measuredAt),
+  breadcrumbLd([
+    { name: '배포 전 청구서', path: '/' },
+    { name: `측정 스냅샷 ${meta.edition}`, path: `/week/${meta.edition}/` },
+  ]),
+];
+---
+
+<Base title={title} description={description} ogSlug="week" jsonLd={jsonLd} showSourceNote showStaleBadge>
+  <div class="eyebrow">
+    <span>측정 스냅샷 고정 · {meta.edition}주</span>
+    <a class="source-line" href={cat.editionUrl} target="_blank" rel="noopener">
+      <b>출처: GenRank.com</b><span>· {meta.edition}주 에디션 원문</span>
+    </a>
+  </div>
+  <h1 class="page-title">GenRank.com {meta.edition}주 측정 스냅샷</h1>
+  <p class="page-lede">
+    이 페이지는 {meta.edition}주에 받은 자료를 고정한 스냅샷입니다. 새 주 측정(일요일 00:00 KST 시작)이 나오면
+    <code class="mono">scripts/fetch_genrank.mjs</code>가 <code class="mono">src/data/snapshot-YYYY-WW.json</code>을 새로 쓰고 <code class="mono">current.json</code>을 바꿉니다.
+  </p>
+
+  <div class="ledger-wrap">
+    <table class="ledger">
+      <tbody>
+        <tr><td class="who"><strong>출처</strong></td><td class="mono">{meta.source}</td></tr>
+        <tr><td class="who"><strong>측정 주</strong></td><td class="mono">{meta.edition} · {meta.measuredAt} 측정</td></tr>
+        <tr><td class="who"><strong>방법론</strong></td><td class="mono">v{meta.methodology} · AI {meta.aiPanel.length}곳</td></tr>
+        <tr><td class="who"><strong>카테고리</strong></td><td>{meta.categoryName} · 질문 {meta.questionCount} · 브랜드 {meta.brandCount}</td></tr>
+        <tr><td class="who"><strong>수집</strong></td><td class="mono">{meta.fetchedAt} · {meta.fetchedVia} · apiSynced={String(meta.apiSynced)}</td></tr>
+        <tr><td class="who"><strong>저장 파일</strong></td><td class="mono">src/data/snapshot-{meta.edition}.json</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <section class="section" aria-labelledby="cat-title">
+    <div class="section-head">
+      <h2 id="cat-title">카테고리 순위 (스냅샷 상위 25곳)</h2>
+      <span class="count">질문 5개 합산</span>
+    </div>
+    <ol class="rank-list">
+      {cat.top.map((b) => (
+        <li class="rank-item">
+          <span class="r-no">{b.rank}</span>
+          <span class="r-name">
+            {hostIds.has(b.brandId) ? <a href={url(`/host/${b.brandId}/`)}>{b.name}</a> : <span>{b.name}</span>}
+          </span>
+          <span class="r-score">{b.score.toFixed(1)}</span>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="section" aria-labelledby="q-title">
+    <div class="section-head">
+      <h2 id="q-title">질문 5개 — 상위 3곳</h2>
+      <span class="count"><a href={url('/q/')}>질문 허브 →</a></span>
+    </div>
+    <ul class="row-list">
+      {snapshot.questions.map((q) => (
+        <li>
+          <a class="row-link" href={url(`/q/${q.slug}/`)}>
+            <span>
+              <span class="row-title">{q.title}</span>
+              <span class="r-sub" style="display:block;font-size:13px;color:var(--ink-3);font-weight:400">
+                {q.top.slice(0, 3).map((t) => `${t.rank}. ${t.name} ${t.score.toFixed(1)}${t.mentioned ? ` (${t.mentioned})` : ''}`).join(' · ')}
+              </span>
+            </span>
+            <span class="row-meta">브랜드 {q.brandCount}곳<br /><a href={genrankQuestionUrl(q.slug)} target="_blank" rel="noopener">원문</a></span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="section prose">
+    <div class="section-head"><h2>다음 주 갱신 규칙</h2></div>
+    <ul class="small">
+      <li>실행: 매주 월요일 06:30 KST (일요일 00:00 KST 측정 시작 후, 일요일 일일 한도 기본값 회피) — GitHub Actions <code class="mono">.github/workflows/weekly-snapshot.yml</code>.</li>
+      <li>확인: <code class="mono">GET /runs?language=ko</code>로 새 완료 주차가 있으면 스냅샷 재수집 → 커밋 → 재빌드·배포.</li>
+      <li>실패 시: 이전 스냅샷 유지 + 화면 상단 스테일 배지. <a href={url('/states/stale/')}>스테일 상태 화면 보기 →</a></li>
+      <li>API 키: <code class="mono">GENRANK_API_KEY</code>는 GitHub Actions Secret(또는 로컬 <code class="mono">.env</code>)에만 저장하고, 산출 JSON에는 키·헤더를 남기지 않습니다.</li>
+    </ul>
+    <p class="small">
+      원문: <a href={genrankCategoryUrl()} target="_blank" rel="noopener">GenRank.com 호스팅 카테고리</a> ·
+      <a href={cat.editionUrl} target="_blank" rel="noopener">{meta.edition}주 에디션</a> · <a href={url('/c/services-hosting/')}>카테고리 허브</a>
+    </p>
+  </section>
+</Base>

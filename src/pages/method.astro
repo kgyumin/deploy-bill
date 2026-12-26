@@ -1,0 +1,146 @@
+---
+import Base from '../layouts/Base.astro';
+import Calculator from '../components/Calculator.astro';
+import { snapshot, hosts, baseScenario, fx, url, genrankCategoryUrl } from '../lib/catalog';
+import { computePlan, flattenPlans, formatKrw, formatNumber, bandwidthGB } from '../lib/settle';
+import { breadcrumbLd, faqLd } from '../lib/seo';
+
+const meta = snapshot.meta;
+const s = baseScenario;
+const bw = bandwidthGB(s.visitsPerMonth, s.mbPerVisit);
+const planById = new Map(flattenPlans(hosts).map((p) => [p.id, p]));
+const exDothome = computePlan(planById.get('dothome-free')!, s);
+const exVercelPro = computePlan(planById.get('vercel-pro')!, s);
+const exGabia = computePlan(planById.get('gabia-basic')!, s);
+
+const title = '계산 방법 — 대역폭·환율·부가세 10%·초과 요금·보안 항목 수 | 배포 전 청구서';
+const description = `월 대역폭 = 방문×페이지MB/1024, 통화 환산 = 요금×환율×(1+카드 수수료), 부가세 10%, 초과 요금·설치비·좌석·스토리지 검사. 닷홈 무료 5만뷰 예시 ${formatKrw(exDothome.totalKrw)}. 출처: GenRank.com`;
+
+const faqs = [
+  {
+    q: '월 청구액은 어떻게 계산하나요?',
+    a: `월 대역폭(GB) = 월 방문자 수 × 페이지당 전송량(MB) ÷ 1024. 플랜 월 요금(외화면 × 환율 × (1+카드 해외이용 수수료))에 첫 달 설치비, 한도 초과분(초과 GB × 초과 단가 × 환율)을 더하고, 그 합계의 10%를 부가세로 더합니다.`,
+  },
+  {
+    q: '무료 한도를 넘으면 과금되나요, 차단되나요?',
+    a: '플랜마다 다릅니다. GitHub Pages·Vercel Hobby는 소프트/Fair Use 한도로 과금 대신 사용 제한, 닷홈은 50GB당 3,000원(60원/GB) 추가 과금, Gabia 베이직·DigitalOcean·Vultr는 초과 단가가 공개돼 있지 않아 "초과 단가 미공개"로 표시하고 금액을 지어내지 않습니다.',
+  },
+  {
+    q: 'GenRank 순위 점수는 청구액에 어떻게 반영되나요?',
+    a: '순위 점수는 돈 계산에 직접 들어가지 않습니다. GenRank 순위는 후보를 고르는 입구(호스팅 카테고리 순위·질문별 언급 수)로만 쓰고, 결과물은 환율·부가세·초과 요금을 반영한 월 청구액과 직접 해야 할 보안 항목 수입니다. AI 추천은 품질·판매 순위가 아닙니다.',
+  },
+];
+
+const jsonLd = [
+  faqLd(faqs),
+  breadcrumbLd([
+    { name: '배포 전 청구서', path: '/' },
+    { name: '계산 방법', path: '/method/' },
+  ]),
+];
+---
+
+<Base title={title} description={description} ogSlug="method" jsonLd={jsonLd} showSourceNote>
+  <div class="eyebrow">
+    <span>계산 방법 · 가정 공개</span>
+    <a class="source-line" href={genrankCategoryUrl()} target="_blank" rel="noopener">
+      <b>출처: GenRank.com</b><span>· {meta.measuredLabel}</span>
+    </a>
+  </div>
+  <h1 class="page-title">청구액은 어떻게 계산하나</h1>
+  <p class="page-lede">
+    가정을 숨기지 않습니다. 아래 수식대로 계산하며, 공개되지 않은 단가(예: 트래픽 초과단가·팀 좌석 추가 요금)는 숫자를 지어내지 않고
+    '미공개·확인 필요'로 표시합니다.
+  </p>
+
+  <section class="section prose">
+    <div class="section-head"><h2>1. 수식</h2></div>
+    <table>
+      <thead><tr><th>단계</th><th>계산</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>월 대역폭</td>
+          <td><code class="mono">대역폭(GB) = 월 방문자 수 × 페이지당 전송량(MB) ÷ 1024</code><br />기본 시나리오: {formatNumber(s.visitsPerMonth)}회 × {s.mbPerVisit}MB ÷ 1024 = <strong>{bw.toFixed(2)}GB</strong></td>
+        </tr>
+        <tr>
+          <td>월 요금(원화)</td>
+          <td><code class="mono">월 요금 = 요금 × 환율 × (1 + 카드 해외이용 수수료 ÷ 100)</code><br />USD 1 = {formatNumber(s.usdKrw)}원 · EUR 1 = {formatNumber(s.eurKrw)}원 · 카드 수수료 {s.cardFeePct}% · 국내 KRW는 환율·수수료 없음</td>
+        </tr>
+        <tr>
+          <td>초과 요금</td>
+          <td><code class="mono">초과 요금 = max(0, 대역폭 − 포함 한도) × 초과 단가 × 환율</code><br />초과 단가가 공개된 플랜만 계산. 소프트/차단형은 '한도 초과', 미공개는 '초과 단가 미공개' 표시</td>
+        </tr>
+        <tr>
+          <td>첫 달 설치비</td>
+          <td>국내 호스팅의 설치비(닷홈 5,000원 · 가비아 11,000원 등)를 '첫 달 설치비 포함' 토글이 켜져 있을 때 한 번 더합니다.</td>
+        </tr>
+        <tr>
+          <td>부가세 10%</td>
+          <td><code class="mono">청구액 = (월 요금 + 초과 요금 + 설치비) × 1.10</code> — 토글로 끌 수 있음. 실제 과세 방식은 사업자 형태에 따라 다릅니다(세무 자문 아님).</td>
+        </tr>
+        <tr>
+          <td>가격 기준</td>
+          <td>프로모션(첫 결제)와 갱신가 중 선택. 예: Hostinger Premium 48개월 선불 $2.99/월 → 갱신 $10.99/월, Vercel Pro $20/월(정가 $25).</td>
+        </tr>
+        <tr>
+          <td>직접 해야 할 보안 항목</td>
+          <td>정적 PaaS 9개 · 관리형 PaaS 9개 · 국내 공유호스팅 10개 · VPS/클라우드 12개. 항목 정의는 <a href={url('/ops/')}>보안 12항목</a>.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="section prose">
+    <div class="section-head"><h2>2. 기본 시나리오 계산 예시</h2></div>
+    <table>
+      <thead><tr><th>예</th><th>계산</th><th>월 청구액</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>닷홈 무료</strong> (15GB) — 월 5만 회·2MB</td>
+          <td>대역폭 {exDothome.bandwidthGB.toFixed(1)}GB − 15GB = {exDothome.overageGB.toFixed(1)}GB × 60원 = {formatKrw(exDothome.overageKrw)}<br />+ 부가세 10% {formatKrw(exDothome.vatKrw)}</td>
+          <td class="mono total">{formatKrw(exDothome.totalKrw)}</td>
+        </tr>
+        <tr>
+          <td><strong>Vercel Pro</strong> — $20/월</td>
+          <td>$20 × {formatNumber(s.usdKrw)}원 × 1.015 = {formatKrw(exVercelPro.baseKrw)}<br />100GB 한도 내(초과 0원) + 부가세 {formatKrw(exVercelPro.vatKrw)}</td>
+          <td class="mono total">{formatKrw(exVercelPro.totalKrw)}</td>
+        </tr>
+        <tr>
+          <td><strong>가비아 베이직</strong> (30GB) — 설치비 포함</td>
+          <td>4,950원 + 설치비 11,000원 = {formatKrw(exGabia.baseKrw + exGabia.setupKrw)}<br />30GB 초과 {exGabia.overageGB.toFixed(1)}GB — 초과 단가 미공개(무제한 플랜 10,450원/월~) · 부가세 {formatKrw(exGabia.vatKrw)}</td>
+          <td class="mono total">{formatKrw(exGabia.totalKrw)} <span class="flag">초과 단가 미공개</span></td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="tiny">예시는 환율 1 USD={formatNumber(s.usdKrw)}원, 카드 수수료 {s.cardFeePct}%, 부가세 {s.vatPct}%, 첫 달 설치비 포함, 첫 결제 가격 기준입니다.</p>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h2>3. 같은 계산을 직접 해 보기</h2></div>
+    <Calculator scenario={s} showReceipt persist={false} showPresets headingId="method-calc-title" />
+  </section>
+
+  <section class="section prose">
+    <div class="section-head"><h2>4. 하지 않는 것</h2></div>
+    <ul class="small">
+      <li>공개되지 않은 초과 단가·좌석 추가 요금·프로모션 조건을 추정해서 숫자로 넣지 않습니다. '미공개·확인 필요'로 남깁니다.</li>
+      <li>GenRank 순위 점수를 품질·판매 순위처럼 말하지 않습니다. 점수는 카테고리 안에서만 비교합니다.</li>
+      <li>GenRank 지수 전체를 복제·재배포하지 않습니다. 질문 5개·상위 브랜드·파생 계산 결과만 게시합니다.</li>
+      <li>환율·부가세·카드 수수료 계산을 세무·회계 자문으로 제시하지 않습니다.</li>
+      <li>외부 API를 브라우저에서 호출하지 않습니다. GenRank 데이터는 빌드 시점 JSON 스냅샷(<code class="mono">src/data/</code>)이고, API 키는 저장소·화면에 없습니다.</li>
+    </ul>
+  </section>
+
+  <section class="section prose">
+    <div class="section-head"><h2>자주 묻는 질문</h2></div>
+    {faqs.map((f) => (
+      <details style="border-bottom:1px solid var(--rule-soft);padding:10px 0">
+        <summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center">{f.q}</summary>
+        <p class="small" style="margin:6px 0 0">{f.a}</p>
+      </details>
+    ))}
+    <p class="small" style="margin-top:12px">
+      출처·기준일: <a href={url('/sources/')}>출처 페이지</a> · 환율: {fx.source}({fx.fetchedAtKst})
+    </p>
+  </section>
+</Base>

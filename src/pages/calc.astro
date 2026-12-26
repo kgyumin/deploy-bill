@@ -1,0 +1,157 @@
+---
+import Base from '../layouts/Base.astro';
+import Calculator from '../components/Calculator.astro';
+import { snapshot, hosts, baseScenario, fx, url, genrankCategoryUrl } from '../lib/catalog';
+import { computeAll, flattenPlans, trafficCeilingVisits, formatKrw, formatNumber, formatUsd, formatEur, bandwidthGB } from '../lib/settle';
+import { breadcrumbLd, webAppLd } from '../lib/seo';
+
+const meta = snapshot.meta;
+const s = baseScenario;
+const results = computeAll(hosts, s);
+const best = results.find((r) => r.eligible);
+const bw = bandwidthGB(s.visitsPerMonth, s.mbPerVisit);
+
+const title = '내 조건 계산기 — 호스팅 월 청구액 (트래픽·DB·팀원·환율·VAT 10%·초과 요금)';
+const description = `월 방문 ${formatNumber(s.visitsPerMonth)}회·${s.mbPerVisit}MB(${bw.toFixed(1)}GB) 기본값에서 가장 싼 적합 플랜은 ${best?.plan.hostName} ${best?.plan.name} ${best ? formatKrw(best.totalKrw) : ''}. 방문·스토리지·팀원·환율·카드 수수료·부가세를 바꾸면 ${results.length}개 플랜의 청구액과 보안 항목 수가 다시 계산됩니다. 출처: GenRank.com`;
+
+const jsonLd = [
+  webAppLd('배포 전 청구서 — 내 조건 계산기', description, '/calc/'),
+  breadcrumbLd([
+    { name: '배포 전 청구서', path: '/' },
+    { name: '내 조건 계산기', path: '/calc/' },
+  ]),
+];
+
+// 무료/소프트 한도가 있는 플랜만 모아 '한도 끝나는 방문 수' 정리
+const ceilingPlans = flattenPlans(hosts)
+  .filter((p) => p.included.bandwidthGB != null && p.overage.bandwidthMode !== 'metered')
+  .sort((a, b) => (b.included.bandwidthGB ?? 0) - (a.included.bandwidthGB ?? 0));
+
+const finitePlans = flattenPlans(hosts)
+  .filter((p) => p.overage.bandwidthMode === 'metered' && p.overage.bandwidthPerGB != null)
+  .sort((a, b) => (b.included.bandwidthGB ?? 0) - (a.included.bandwidthGB ?? 0));
+---
+
+<Base title={title} description={description} ogSlug="calc" jsonLd={jsonLd} showSourceNote>
+  <div class="eyebrow">
+    <span>내 조건 저장 · localStorage</span>
+    <a class="source-line" href={genrankCategoryUrl()} target="_blank" rel="noopener">
+      <b>출처: GenRank.com</b><span>· {meta.measuredLabel}</span>
+    </a>
+  </div>
+  <h1 class="page-title">내 조건으로 호스팅 월 청구액 계산하기</h1>
+  <p class="page-lede">
+    방문자 수·페이지 무게·스토리지·DB·팀원 수·카드 해외이용 수수료·가격 기준(첫 결제/갱신가)을 바꾸면
+    {results.length}개 플랜의 월 청구액과 <strong>그 호스팅에서 내가 직접 해야 할 보안 항목 수</strong>가 바로 다시 계산됩니다.
+    조건은 이 브라우저에만 저장되고 밖으로 나가지 않습니다.
+  </p>
+
+  <Calculator scenario={s} showReceipt showPresets persist headingId="calc-title" />
+
+  <section class="section" aria-labelledby="ceiling-title">
+    <div class="section-head">
+      <h2 id="ceiling-title">무료·소프트 한도가 끝나는 월 방문 수</h2>
+      <span class="count">페이지 {s.mbPerVisit}MB · 1GB = 1024MB</span>
+    </div>
+    <div class="ledger-wrap">
+      <table class="ledger">
+        <thead>
+          <tr>
+            <th scope="col">플랜</th>
+            <th scope="col" class="num">포함 대역폭</th>
+            <th scope="col" class="num">한도 끝나는 방문/월</th>
+            <th scope="col">넘으면</th>
+          </tr>
+        </thead>
+        <tbody>
+          {ceilingPlans.map((p) => (
+            <tr>
+              <td class="who">
+                <a href={url(`/host/${p.hostId}/`)}>{p.hostName}</a>
+                <span class="plan-name">{p.name}</span>
+              </td>
+              <td class="num">{p.included.bandwidthGB}GB</td>
+              <td class="num">{formatNumber(trafficCeilingVisits(p, s.mbPerVisit) ?? 0)}회</td>
+              <td class="small">{p.overage.note}</td>
+            </tr>
+          ))}
+          <tr>
+            <td class="who">
+              <a href={url('/host/cloudflare/')}>Cloudflare Pages</a>
+              <span class="plan-name">Pages · Workers Free</span>
+            </td>
+            <td class="num">정적 무제한</td>
+            <td class="num">—</td>
+            <td class="small">정적 자산 요청은 무료·무제한, 데이터 전송 과금 없음. Functions만 하루 10만 요청.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="metered-title">
+    <div class="section-head">
+      <h2 id="metered-title">한도를 넘으면 원 단위로 과금되는 플랜</h2>
+      <span class="count">초과 단가가 공개된 곳만</span>
+    </div>
+    <div class="ledger-wrap">
+      <table class="ledger">
+        <thead>
+          <tr>
+            <th scope="col">플랜</th>
+            <th scope="col" class="num">월 요금</th>
+            <th scope="col" class="num">포함</th>
+            <th scope="col" class="num">초과 단가</th>
+            <th scope="col" class="num">{formatNumber(s.visitsPerMonth)}회·{s.mbPerVisit}MB일 때 초과</th>
+          </tr>
+        </thead>
+        <tbody>
+          {finitePlans.map((p) => {
+            const r = results.find((x) => x.plan.id === p.id)!;
+            return (
+              <tr>
+                <td class="who">
+                  <a href={url(`/host/${p.hostId}/`)}>{p.hostName}</a>
+                  <span class="plan-name">{p.name}</span>
+                </td>
+                <td class="num">{p.currency === 'KRW' ? formatKrw(p.monthly) : p.currency === 'USD' ? formatUsd(p.monthly) : formatEur(p.monthly)}</td>
+                <td class="num">{p.included.bandwidthGB}GB</td>
+                <td class="num">
+                  {p.currency === 'KRW' ? `${formatKrw(p.overage.bandwidthPerGB!)}/GB` : `${p.currency === 'USD' ? formatUsd(p.overage.bandwidthPerGB!) : formatEur(p.overage.bandwidthPerGB!)}/GB`}
+                  {p.currency !== 'KRW' && (
+                    <span class="plan-name">≈ {formatKrw(p.overage.bandwidthPerGB! * (p.currency === 'USD' ? fx.usdKrw : fx.eurKrw) * 1.015)}/GB (카드 1.5% 포함)</span>
+                  )}
+                </td>
+                <td class="num">{r.overageKrw > 0 ? formatKrw(r.overageKrw) : '0원'}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+    <p class="tiny">
+      목록의 초과 단가는 각 호스팅 공식 페이지에서 확인한 값입니다(확인일 2026-12-24~25). USD·EUR 단가는 달러/유로 표시와 함께 카드 해외이용 수수료 1.5%를 넣은 원화 환산을 같이 적었고, 초과분에도 부가세 10%가 붙습니다.
+    </p>
+  </section>
+
+  <section class="section prose">
+    <div class="section-head">
+      <h2>다음에 할 일</h2>
+      <span class="count">2단계</span>
+    </div>
+    <ul class="row-list">
+      <li>
+        <a class="row-link" href={url('/ops/')}>
+          <span class="row-title">보안 12항목 체크리스트 — 고른 호스팅에 맞춰 남은 리스크 보기</span>
+          <span class="row-meta">VPS 12개 · 공유호스팅 10개 · 정적 PaaS 9개</span>
+        </a>
+      </li>
+      <li>
+        <a class="row-link" href={url('/sources/')}>
+          <span class="row-title">출처·기준일 확인 — 이 계산에 들어간 공개 요금표 URL</span>
+          <span class="row-meta">확인일 2026-12-24~25 · 환율 {fx.fetchedAtKst}</span>
+        </a>
+      </li>
+    </ul>
+  </section>
+</Base>

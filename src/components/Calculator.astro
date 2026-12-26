@@ -1,0 +1,253 @@
+---
+import type { Scenario } from '../lib/settle';
+import { computeAll, formatKrw, formatNumber, bandwidthGB } from '../lib/settle';
+import { rowsHtml } from '../lib/render';
+import { hosts, baseScenario, stacks, trafficPresets, ops, siteBase } from '../lib/catalog';
+
+interface Props {
+  scenario?: Scenario;
+  persist?: boolean;
+  showReceipt?: boolean;
+  showPresets?: boolean;
+  headingId?: string;
+}
+
+const { scenario: scenarioProp, persist = false, showReceipt = false, showPresets = false, headingId = 'calc-title' } = Astro.props;
+const s: Scenario = { ...baseScenario, ...scenarioProp };
+
+const results = computeAll(hosts, s);
+const best = results.find((r) => r.eligible);
+const eligible = results.filter((r) => r.eligible);
+const bw = bandwidthGB(s.visitsPerMonth, s.mbPerVisit);
+const limitExceeded = results.filter((r) => r.flags.includes('limit-exceeded')).length;
+const opsCounts = eligible.map((r) => r.selfOpsCount);
+const opsMin = opsCounts.length ? Math.min(...opsCounts) : 0;
+const opsMax = opsCounts.length ? Math.max(...opsCounts) : 0;
+const worst = eligible.length > 1 ? eligible[eligible.length - 1] : null;
+const spread = worst && best ? worst.totalKrw - best.totalKrw : 0;
+
+const cardFee = s.cardFeePct;
+const trafficVisits = (gb: number) => Math.round((gb * 1024) / s.mbPerVisit);
+---
+
+<section class="section" data-calc data-persist={persist ? '1' : '0'} aria-labelledby={headingId}>
+  {
+    showReceipt && (
+      <div class="receipt" style="margin-bottom:16px">
+        <div class="receipt-head">
+          <div>
+            <p class="receipt-title">월 청구액 예상 전표 · MONTHLY BILL</p>
+          </div>
+          <div class="receipt-no">
+            2026-52 · 공개 요금표 기준<br />
+            확인일 2026-12-24~25
+          </div>
+        </div>
+        <div class="figure-row">
+          <div class="figure-block">
+            <span class="figure-label">가장 싼 적합 플랜 · 월 청구액 (부가세 포함)</span>
+            <div class="figure deposit" id="receipt-figure">
+              {best ? formatKrw(best.totalKrw) : '—'}
+            </div>
+            <p class="figure-note" id="receipt-note">
+              {best
+                ? `${best.plan.hostName} ${best.plan.name} · 월 방문 ${formatNumber(s.visitsPerMonth)}회 · ${bw.toFixed(1)}GB · 부가세 ${s.vatPct}% 포함`
+                : '조건을 바꾸면 다시 계산합니다.'}
+            </p>
+          </div>
+          <span class="stamp" id="receipt-extreme">
+            {!best ? '조건에 맞는 플랜 없음' : best.totalKrw === 0 ? '무료 한도 내' : `유료 전환 ${formatKrw(best.totalKrw)}/월`}
+          </span>
+        </div>
+      </div>
+    )
+  }
+
+  <div class="calc">
+    <div class="calc-head">
+      <h2 id={headingId}>내 조건으로 월 청구액 계산</h2>
+      <span class="measured">외부 API 호출 없음 · 입력은 이 브라우저에만 저장</span>
+    </div>
+
+    <div class="calc-grid">
+      <div class="field span-2">
+        <label class="field-label" for="f-visits">
+          <span>월 방문자 수</span>
+          <span class="field-value" id="visits-value">{formatNumber(s.visitsPerMonth)}회/월</span>
+        </label>
+        <input id="f-visits" data-field="visits" type="number" inputmode="numeric" min="0" step="100" value={s.visitsPerMonth} />
+        <input
+          data-field="visitsRange"
+          type="range"
+          min="0"
+          max="1000"
+          step="1"
+          value={Math.round(((Math.log10(Math.max(100, s.visitsPerMonth)) - 2) / 5) * 1000)}
+          aria-label="월 방문자 수 (로그 눈금, 100회~1,000만 회)"
+        />
+        <span class="field-hint">슬라이더는 로그 눈금입니다(100회 ~ 1,000만 회/월). 방문 1회당 페이지 무게를 곱해 월 대역폭을 계산합니다.</span>
+      </div>
+
+      <label class="field">
+        <span class="field-label"><span>페이지당 전송량 (MB)</span></span>
+        <input data-field="mb" type="number" inputmode="decimal" min="0.1" step="0.1" value={s.mbPerVisit} />
+        <span class="field-hint">HTML·이미지·JS 합계. 기본 2MB.</span>
+      </label>
+
+      <label class="field">
+        <span class="field-label"><span>스토리지 (GB)</span></span>
+        <input data-field="storage" type="number" inputmode="decimal" min="0" step="0.5" value={s.storageGB} />
+        <span class="field-hint">정적 파일·업로드·DB 파일 합계.</span>
+      </label>
+
+      <label class="field">
+        <span class="field-label"><span>팀원 수</span></span>
+        <input data-field="team" type="number" inputmode="numeric" min="1" step="1" value={s.teamMembers} />
+        <span class="field-hint">포함 좌석을 넘으면 경고를 띄웁니다.</span>
+      </label>
+
+      <label class="field">
+        <span class="field-label"><span>해외 결제 카드 수수료</span></span>
+        <select data-field="cardFee">
+          <option value="0" selected={cardFee === 0}>0% (면제 카드)</option>
+          <option value="1.5" selected={cardFee === 1.5}>1.5% (일반 해외이용)</option>
+          <option value="2" selected={cardFee === 2}>2.0%</option>
+        </select>
+        <span class="field-hint">USD·EUR 결제에만 붙습니다. 국내 KRW 결제는 0%.</span>
+      </label>
+
+      <div class="field span-2">
+        <span class="field-label"><span>가격 기준</span></span>
+        <div class="segmented" role="radiogroup" aria-label="가격 기준">
+          <label>
+            <input type="radio" name="basis" data-field="basis" value="first" checked={s.priceBasis === 'first'} />
+            첫 결제(프로모션)
+          </label>
+          <label>
+            <input type="radio" name="basis" data-field="basis" value="renewal" checked={s.priceBasis === 'renewal'} />
+            갱신가(정가)
+          </label>
+        </div>
+        <span class="field-hint">Hostinger 48개월 선불가·Vercel Pro 프로모션가처럼 첫 가격과 갱신가가 다른 플랜을 비교합니다.</span>
+      </div>
+
+      <label class="check">
+        <input data-field="db" type="checkbox" checked={s.needsDb} />
+        <span>DB가 필요하다 (DB 미포함 플랜은 'DB 없음' 표시)</span>
+      </label>
+
+      <label class="check">
+        <input data-field="vat" type="checkbox" checked={s.vatPct > 0} />
+        <span>부가세 10%를 청구액에 더한다</span>
+      </label>
+
+      <label class="check">
+        <input data-field="setup" type="checkbox" checked={s.includeSetupFirstMonth} />
+        <span>첫 달 설치비(설치비 있는 국내 호스팅)를 포함한다</span>
+      </label>
+    </div>
+
+    {
+      showPresets && (
+        <div class="calc-actions" aria-label="시나리오 프리셋">
+          {stacks.map((st) => (
+            <button type="button" class="btn btn-ghost" data-preset={JSON.stringify(st.overrides)}>
+              {st.name}
+            </button>
+          ))}
+          {trafficPresets.map((t) => (
+            <button type="button" class="btn btn-ghost" data-preset={JSON.stringify({ visitsPerMonth: trafficVisits(t.bandwidthGB) })}>
+              {t.label}
+            </button>
+          ))}
+        </div>
+      )
+    }
+
+    <div class="calc-actions">
+      <button type="button" class="btn" id="copy-questions">계약 전에 물어볼 질문 5개 복사</button>
+      <button type="button" class="btn btn-ghost" id="reset-scenario">기본 시나리오로 되돌리기</button>
+      <a class="btn btn-ghost" href={`${siteBase}ops/`}>보안 12항목 체크리스트</a>
+    </div>
+    <div id="questions-box" hidden class="notice small" style="margin-top:10px">
+      <ol class="small" style="margin:0;padding-left:1.2em">
+        <li>이 플랜의 월 트래픽 한도(GB)와 한도 초과 시 과금 단가·차단 방식은 어떻게 되나요?</li>
+        <li>프로모션 가격 이후 갱신가(renewal)는 얼마이고, 최소 약정 기간이 있나요?</li>
+        <li>표시 가격에 부가세·설치비·도메인 비용이 포함인가요?</li>
+        <li>DB 백업·복구는 제공되나요? 보관 기간과 복원 요청 방법은?</li>
+        <li>팀원 좌석 추가 요금과 배포 승인·롤백 권한은 어떻게 나뉘나요?</li>
+      </ol>
+    </div>
+    <p class="tiny" id="calc-saved" style="margin:8px 0 0">
+      {persist ? '조건은 이 브라우저(localStorage)에만 저장됩니다.' : '이 페이지의 조건은 저장되지 않습니다. 내 조건을 저장하려면 '}
+      {!persist && <a href={`${siteBase}calc/`}>내 조건 계산기</a>}
+    </p>
+  </div>
+
+  <div class="kpi-row" aria-live="polite">
+    <div class="kpi">
+      <span class="k-label">최저 월 청구액</span>
+      <span class="k-value deposit" id="kpi-cost">{best ? formatKrw(best.totalKrw) : '—'}</span>
+      <span class="k-sub" id="kpi-plan">{best ? `${best.plan.hostName} · ${best.plan.name}${best.flags.includes('bandwidth-unknown') ? ' · 포함 트래픽 미공개' : ''}` : '조건에 맞는 플랜 없음'}</span>
+    </div>
+    <div class="kpi">
+      <span class="k-label">월 대역폭</span>
+      <span class="k-value" id="kpi-bw">{bw.toFixed(1)}GB</span>
+      <span class="k-sub" id="kpi-bw-sub">{formatNumber(s.visitsPerMonth)}회 × {s.mbPerVisit}MB</span>
+    </div>
+    <div class="kpi">
+      <span class="k-label">무료 한도 초과</span>
+      <span class="k-value" id="kpi-limit">{limitExceeded}곳</span>
+      <span class="k-sub" id="kpi-limit-sub">적합 {eligible.length} / 전체 {results.length} 플랜</span>
+    </div>
+    <div class="kpi">
+      <span class="k-label">직접 할 보안 항목</span>
+      <span class="k-value" id="kpi-ops">{opsMin}–{opsMax}개</span>
+      <span class="k-sub" id="kpi-ops-sub">12항목 중 직접 해야 할 일</span>
+    </div>
+  </div>
+  <p class="tiny" id="kpi-spread" style="margin:0 0 10px">
+    {worst && best ? `최고 ${formatKrw(worst.totalKrw)} (${worst.plan.hostName})와 ${formatKrw(spread)} 차이` : ''}
+  </p>
+
+  <div class="ledger-wrap">
+    <table class="ledger" id="bill-table">
+      <caption>
+        조건별 월 청구액 — 공개 요금표 기준 · 부가세 포함(토글 가능) · 환율 1 USD={formatNumber(s.usdKrw)}원 · 1 EUR={formatNumber(s.eurKrw)}원 · 카드 수수료 {s.cardFeePct}% · 출처: GenRank.com(순위)
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">#</th>
+          <th scope="col">호스팅 · 플랜</th>
+          <th scope="col" class="num hide-sm">월 요금</th>
+          <th scope="col" class="num hide-sm">초과·설치비</th>
+          <th scope="col" class="num hide-sm">부가세</th>
+          <th scope="col" class="num">월 청구액</th>
+          <th scope="col" class="num" title="직접 해야 할 보안 12항목 수">보안</th>
+        </tr>
+      </thead>
+      <tbody id="bill-rows" set:html={rowsHtml(results, siteBase)} />
+    </table>
+  </div>
+  <p class="tiny" style="margin-top:8px">
+    '보안' 열은 이 호스팅 유형에서 <strong>내가 직접 해야 하는</strong> 보안·운영 12항목 수입니다. 정적 PaaS 9개 · 국내 공유호스팅 10개 · VPS/클라우드 12개.
+    플랜 옆 경고는 한도 초과·DB 미포함·초과 단가 미공개 등입니다. 순위 점수·측정주는 <a href="https://www.genrank.com/ko-kr/c/services-hosting" target="_blank" rel="noopener">GenRank.com 호스팅 지수</a> ·
+    <span class="measured">2026-52주 · 2026-12-20 측정 · 방법론 v7.2</span>.
+  </p>
+
+  <p class="small" id="ops-mini" style="margin-top:10px">
+    보안 12항목 중 0개 확인 · 남은 리스크 12개
+  </p>
+
+  <!-- 체크리스트 위험도(로컬 요약용) -->
+  <div hidden aria-hidden="true">
+    {ops.items.map((it) => (
+      <span data-ops-id={it.id} data-ops-weight={it.weight} data-ops-risk={it.riskLevel}></span>
+    ))}
+  </div>
+</section>
+
+<script type="application/json" id="bill-data" set:html={JSON.stringify({ hosts, scenario: s })} />
+<script>
+  import '../scripts/calc';
+</script>

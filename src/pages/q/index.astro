@@ -1,0 +1,59 @@
+---
+import Base from '../../layouts/Base.astro';
+import { snapshot, url, genrankCategoryUrl } from '../../lib/catalog';
+import { breadcrumbLd } from '../../lib/seo';
+
+const meta = snapshot.meta;
+const title = `AI 6곳에 물은 호스팅 질문 5개 (${meta.edition}) — 순위와 답변 | 배포 전 청구서`;
+const description = `GenRank.com ${meta.edition}주 호스팅 카테고리 질문 5개: 저렴한 웹호스팅(카페24 23/24·83.0) · 저렴한 클라우드 서버(Vultr 51.8) · 가장 좋은 웹 호스팅(Hostinger 62.5) · 도메인 등록(가비아 84.6) · 기업용 클라우드(AWS 94.1). 측정 ${meta.measuredAt} · 출처: GenRank.com.`;
+
+const jsonLd = [
+  breadcrumbLd([
+    { name: '배포 전 청구서', path: '/' },
+    { name: '질문 5개', path: '/q/' },
+  ]),
+];
+---
+
+<Base title={title} description={description} ogSlug="q-index" jsonLd={jsonLd} showSourceNote>
+  <div class="eyebrow">
+    <span>GenRank 질문 5개 · {meta.edition}주</span>
+    <a class="source-line" href={genrankCategoryUrl()} target="_blank" rel="noopener">
+      <b>출처: GenRank.com</b><span>· {meta.measuredLabel}</span>
+    </a>
+  </div>
+  <h1 class="page-title">AI 6곳에 물은 호스팅 질문 5개</h1>
+  <p class="page-lede">
+    GenRank.com이 ChatGPT·네이버 AI 브리핑·Claude·Gemini·구글 AI 개요·네이버 AI 탭에 매주 같은 질문을 묻고 브랜드 언급 순위로 정리한 결과입니다.
+    질문마다 AI별 1위·답변에 나온 이름·인용 출처·9주 추이를 원문 링크와 함께 정리했습니다.
+  </p>
+
+  <ul class="row-list">
+    {snapshot.questions.map((q) => (
+      <li>
+        <a class="row-link" href={url(`/q/${q.slug}/`)}>
+          <span>
+            <span class="row-title">{q.title}</span>
+            <span class="r-sub" style="display:block;font-size:13px;color:var(--ink-3);font-weight:400;margin-top:3px">
+              {q.summary}
+            </span>
+          </span>
+          <span class="row-meta">
+            1위 {q.top[0].name} {q.top[0].score.toFixed(1)}<br />
+            브랜드 {q.brandCount}곳
+          </span>
+        </a>
+      </li>
+    ))}
+  </ul>
+
+  <section class="section prose">
+    <p class="small">
+      원문: <a href={genrankCategoryUrl()} target="_blank" rel="noopener">GenRank.com — 호스팅, 클라우드 및 도메인</a> ·
+      <a href={url('/c/services-hosting/')}>카테고리 순위 허브</a> · <a href={url('/week/2026-52/')}>2026-52 측정 스냅샷</a>
+    </p>
+    <p class="tiny">
+      답변은 각 AI 서비스가 만든 것으로 사실과 다를 수 있으며 GenRank.com의 의견이나 추천이 아닙니다. AI 추천 순위는 품질·판매 순위가 아니라 언급 빈도입니다.
+    </p>
+  </section>
+</Base>

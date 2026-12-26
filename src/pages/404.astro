@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import { url, snapshot } from '../lib/catalog';
+
+const meta = snapshot.meta;
+---
+
+<Base
+  title="찾는 페이지가 없습니다 (404) | 배포 전 청구서"
+  description="요청한 주소의 페이지가 없습니다. 배포 전 청구서 계산기로 돌아가 호스팅 월 청구액을 확인하세요."
+  ogSlug="404"
+  noindex
+>
+  <div class="eyebrow"><span>404 · NOT FOUND</span></div>
+  <h1 class="page-title">찾는 페이지가 없습니다</h1>
+  <p class="page-lede">주소가 바뀌었거나 잘못 입력됐습니다. 아래에서 다시 찾아보세요.</p>
+  <ul class="row-list">
+    <li><a class="row-link" href={url('/')}><span class="row-title">배포 전 청구서 — 월 청구액 계산기</span><span class="row-meta">처음으로</span></a></li>
+    <li><a class="row-link" href={url('/calc/')}><span class="row-title">내 조건 계산기</span><span class="row-meta">계산</span></a></li>
+    <li><a class="row-link" href={url('/host/')}><span class="row-title">호스팅 20곳</span><span class="row-meta">순위·요금</span></a></li>
+    <li><a class="row-link" href={url('/ops/')}><span class="row-title">보안 12항목 체크리스트</span><span class="row-meta">체크</span></a></li>
+    <li><a class="row-link" href={url('/q/')}><span class="row-title">GenRank 질문 5개</span><span class="row-meta">{meta.edition}</span></a></li>
+  </ul>
+</Base>

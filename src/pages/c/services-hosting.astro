@@ -1,0 +1,188 @@
+---
+import Base from '../../layouts/Base.astro';
+import { snapshot, hosts, url, genrankCategoryUrl, genrankEntityUrl, questionBySlug } from '../../lib/catalog';
+import { breadcrumbLd, datasetLd } from '../../lib/seo';
+
+const meta = snapshot.meta;
+const cat = snapshot.category;
+const hostIds = new Set(hosts.map((h) => h.id));
+const top15 = cat.top.filter((b) => b.rank <= 15);
+const historyBrands = Object.keys(cat.history.rows);
+
+const title = `호스팅·클라우드·도메인 AI 추천 순위 (${meta.edition}) — 질문 5개·브랜드 77 | 배포 전 청구서`;
+const description = `GenRank.com ${meta.edition}주(${meta.measuredAt} 측정, 방법론 ${meta.methodology}) 호스팅 카테고리: 카페24 167.4(1위) · 가비아 138.6 · Hostinger 124.2 · Dothome 55.2 · Vultr 53.1 · Vercel 18.0(27위). 질문 5개, AI 6곳 언급 수와 9주 추이, 출처: GenRank.com.`;
+
+const jsonLd = [
+  datasetLd('GenRank.com 호스팅·클라우드·도메인 2026-52 스냅샷', description, '/c/services-hosting/', meta.measuredAt),
+  breadcrumbLd([
+    { name: '배포 전 청구서', path: '/' },
+    { name: '호스팅 순위', path: '/c/services-hosting/' },
+  ]),
+];
+
+const aiCols = cat.aiMentions.columns;
+const aiColLabels = ['ChatGPT', '네이버 AI 브리핑', 'Claude', 'Gemini', '구글 AI 개요', '네이버 AI 탭'];
+---
+
+<Base title={title} description={description} ogSlug="category" jsonLd={jsonLd} showSourceNote>
+  <div class="eyebrow">
+    <span>GenRank 카테고리 지수 · {meta.edition}주</span>
+    <a class="source-line" href={genrankCategoryUrl()} target="_blank" rel="noopener">
+      <b>출처: GenRank.com</b><span>· {meta.measuredLabel}</span>
+    </a>
+  </div>
+
+  <h1 class="page-title">호스팅, 클라우드 및 도메인 AI 추천 순위 ({meta.edition})</h1>
+  <p class="page-lede">
+    질문 5개의 점수를 합산한 지수, 브랜드 {meta.brandCount}개 중 상위 스냅샷입니다. 점수는 이 카테고리 안에서만 비교하세요 — 상한이 없고,
+    AI가 그 브랜드를 더 자주, 더 앞에서 언급했다는 뜻입니다. AI 추천은 품질·판매 순위가 아닙니다.
+  </p>
+
+  <p class="small">
+    <a href={cat.editionUrl} target="_blank" rel="noopener">GenRank.com {meta.edition}주 카테고리 원문 보기 →</a> ·
+    <a href={url('/week/2026-52/')}>이 주 스냅샷 고정 페이지</a> ·
+    <a href={url('/c/services-hosting/')}>현재 페이지</a>
+  </p>
+
+  <section class="section" aria-labelledby="rank-title">
+    <div class="section-head">
+      <h2 id="rank-title">카테고리 순위 — 상위 20곳 + 정적 배포 플랫폼</h2>
+      <span class="count">{meta.edition} · {meta.measuredAt} 측정</span>
+    </div>
+    <ol class="rank-list">
+      {cat.top.map((b) => (
+        <li class={`rank-item ${b.rank > 20 ? 'is-emph' : ''}`}>
+          <span class="r-no">{b.rank}</span>
+          <span class="r-name">
+            {hostIds.has(b.brandId) ? (
+              <a href={url(`/host/${b.brandId}/`)}>{b.name}</a>
+            ) : (
+              <a href={genrankEntityUrl(b.entitySlug)} target="_blank" rel="noopener">{b.name}</a>
+            )}
+            <span class="r-sub">
+              {hostIds.has(b.brandId) ? '요금·한도 계산 페이지' : 'GenRank 원문'} ·
+              <a href={genrankEntityUrl(b.entitySlug)} target="_blank" rel="noopener"> /e/{b.entitySlug.startsWith('%') ? '…' : b.entitySlug}</a>
+            </span>
+          </span>
+          <span class="r-score">{b.score.toFixed(1)}</span>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="section" aria-labelledby="ai-title">
+    <div class="section-head">
+      <h2 id="ai-title">AI 서비스별 언급 — 최근 4주({cat.aiMentions.period})</h2>
+      <span class="count">답변 20개 중 언급한 답변 수</span>
+    </div>
+    <div class="ledger-wrap">
+      <table class="ledger">
+        <thead>
+          <tr>
+            <th scope="col">브랜드</th>
+            {aiColLabels.map((l) => (
+              <th scope="col" class="num">{l}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {top15.map((b) => {
+            const row = cat.aiMentions.rows[b.brandId];
+            return (
+              <tr>
+                <td class="who">
+                  <strong>{b.name}</strong>
+                  <span class="plan-name">{b.rank}위 · {b.score.toFixed(1)}</span>
+                </td>
+                {row
+                  ? row.map((v) => <td class="num">{v}</td>)
+                  : aiCols.map(() => <td class="num muted">—</td>)}
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+    <p class="tiny">숫자는 AI 서비스마다 그 브랜드를 언급한 답변 수입니다. 공개 페이지에 표시된 상위 15개 브랜드만 옮겼습니다.</p>
+  </section>
+
+  <section class="section" aria-labelledby="history-title">
+    <div class="section-head">
+      <h2 id="history-title">9주 순위 추이 (2026-44 ~ 2026-52)</h2>
+      <span class="count">순위 · 낮을수록 앞</span>
+    </div>
+    <div class="ledger-wrap">
+      <table class="ledger">
+        <thead>
+          <tr>
+            <th scope="col">브랜드</th>
+            {cat.history.weeks.map((w) => (
+              <th scope="col" class="num">{w.slice(5)}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {historyBrands.map((k) => {
+            const name = cat.top.find((b) => b.brandId === k)?.name ?? k;
+            return (
+              <tr>
+                <td class="who"><strong>{name}</strong></td>
+                {cat.history.rows[k].map((v) => (
+                  <td class="num">{v}</td>
+                ))}
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+    <p class="tiny">Dothome은 9주 전 9위 → 지난주 18위 → 이번 주 8위로 다시 올라왔습니다. Azure 7위, Vultr 10위.</p>
+  </section>
+
+  <section class="section" aria-labelledby="q-title">
+    <div class="section-head">
+      <h2 id="q-title">이 지수에 들어가는 질문 5개</h2>
+      <span class="count"><a href={url('/q/')}>질문 허브 →</a></span>
+    </div>
+    <ul class="row-list">
+      {snapshot.questions.map((q) => (
+        <li>
+          <a class="row-link" href={url(`/q/${q.slug}/`)}>
+            <span>
+              <span class="row-title">{q.title}</span>
+              <span class="r-sub" style="display:block;font-size:12.5px;color:var(--ink-3);font-weight:400">
+                1위 {q.top[0].name} {q.top[0].mentioned} · {q.top[0].score.toFixed(1)} · 브랜드 {q.brandCount}곳
+              </span>
+            </span>
+            <span class="row-meta">질문 점수 {q.questionIndex}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="section" aria-labelledby="cite-title">
+    <div class="section-head">
+      <h2 id="cite-title">이 카테고리 답변이 자주 인용한 출처</h2>
+      <span class="count">인용 답변 수</span>
+    </div>
+    <ol class="rank-list">
+      {cat.citations.top.map((c) => (
+        <li class="rank-item">
+          <span class="r-no">{c.rank}</span>
+          <span class="r-name"><a href={`https://${c.source}/`} target="_blank" rel="noopener nofollow">{c.source}</a></span>
+          <span class="r-score">{c.count}</span>
+        </li>
+      ))}
+    </ol>
+    <p class="tiny">
+      {cat.citations.note}. blog.naver.com·webdot.co.kr 같은 블로그·제휴 글이 상위인 점을 주의해서 보세요. 공식 가격 페이지 확인은 이 사이트의 <a href={url('/sources/')}>출처 페이지</a>에 정리했습니다.
+    </p>
+  </section>
+
+  <section class="section prose">
+    <p class="small">
+      다음: <a href={url('/host/')}>호스팅 20곳 상세</a> · <a href={url('/calc/')}>내 조건 계산기</a> · <a href={url('/sources/')}>출처·기준일</a> · <a href={url('/method/')}>계산 방법</a>
+    </p>
+  </section>
+</Base>

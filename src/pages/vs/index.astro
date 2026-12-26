@@ -1,0 +1,54 @@
+---
+import Base from '../../layouts/Base.astro';
+import { versusPairs, hosts, snapshot, url, genrankCategoryUrl } from '../../lib/catalog';
+import { breadcrumbLd } from '../../lib/seo';
+
+const meta = snapshot.meta;
+const title = `1:1 비교 6쌍 — Vercel vs Cloudflare·Vultr vs DigitalOcean·Cafe24 vs Hostinger (${meta.edition}) | 배포 전 청구서`;
+const description = `월 5만 뷰·2MB 기준 월 청구액과 트래픽이 늘 때 우열이 뒤집히는 지점을 비교합니다: Vercel vs Cloudflare Pages, Vercel vs Netlify, Vultr vs DigitalOcean, Oracle vs Vultr, Cafe24 vs Hostinger, GitHub Pages vs Vercel. 출처: GenRank.com.`;
+
+const jsonLd = [
+  breadcrumbLd([
+    { name: '배포 전 청구서', path: '/' },
+    { name: '1:1 비교', path: '/vs/' },
+  ]),
+];
+---
+
+<Base title={title} description={description} ogSlug="vs-index" jsonLd={jsonLd} showSourceNote>
+  <div class="eyebrow">
+    <span>1:1 비교 · 6쌍</span>
+    <a class="source-line" href={genrankCategoryUrl()} target="_blank" rel="noopener">
+      <b>출처: GenRank.com</b><span>· {meta.measuredLabel}</span>
+    </a>
+  </div>
+  <h1 class="page-title">1:1 비교 — 조건별 승자와 뒤집히는 지점</h1>
+  <p class="page-lede">
+    같은 기본 시나리오(월 방문 5만 회·페이지 2MB·1인·DB 없음·첫 결제가·부가세 10% 포함)에서 두 플랜의 월 청구액을 비교하고,
+    트래픽이 늘 때 어디서 우열이 뒤집히는지 보여 줍니다.
+  </p>
+
+  <ul class="row-list">
+    {versusPairs.map((p) => {
+      const a = hosts.find((h) => h.id === p.a);
+      const b = hosts.find((h) => h.id === p.b);
+      return (
+        <li>
+          <a class="row-link" href={url(`/vs/${p.slug}/`)}>
+            <span>
+              <span class="row-title">{p.title}</span>
+              <span class="r-sub" style="display:block;font-size:13px;color:var(--ink-3);font-weight:400">{p.intro}</span>
+            </span>
+            <span class="row-meta">{a?.name} vs {b?.name}<br />비교 →</span>
+          </a>
+        </li>
+      );
+    })}
+  </ul>
+
+  <section class="section prose">
+    <p class="small">
+      <a href={url('/calc/')}>내 조건으로 직접 계산</a> · <a href={url('/host/')}>호스팅 20곳</a> · <a href={url('/c/services-hosting/')}>카테고리 순위</a>
+    </p>
+  </section>
+</Base>

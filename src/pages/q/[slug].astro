@@ -1,0 +1,292 @@
+---
+import Base from '../../layouts/Base.astro';
+import {
+  snapshot,
+  hosts,
+  hostBySlug,
+  baseScenario,
+  url,
+  genrankCategoryUrl,
+  genrankEntityUrl,
+  brandByBrandId,
+} from '../../lib/catalog';
+import { computeAll, flattenPlans, formatKrw, formatNumber } from '../../lib/settle';
+import { breadcrumbLd, faqLd } from '../../lib/seo';
+import type { Question } from '../../lib/catalog';
+
+export function getStaticPaths() {
+  return snapshot.questions.map((q) => ({ params: { slug: q.slug }, props: { q } }));
+}
+
+interface Props {
+  q: Question;
+}
+
+const { q } = Astro.props;
+const meta = snapshot.meta;
+const hostById = new Map(hosts.map((h) => [h.id, h]));
+const hostIds = new Set(hosts.map((h) => h.id));
+
+const aiFirst = q.aiAnswers.map((a) => ({ service: a.service, first: a.mentions[0] ?? '—' }));
+const firstCounts = new Map<string, number>();
+for (const a of aiFirst) firstCounts.set(a.first, (firstCounts.get(a.first) ?? 0) + 1);
+const consensus = [...firstCounts.entries()].sort((a, b) => b[1] - a[1]);
+
+const title = `${q.title} — AI 6곳 답·순위 (${meta.edition}) | 배포 전 청구서`;
+const description = `${q.summary} 측정 ${meta.measuredAt}·방법론 ${meta.methodology}·출처: GenRank.com.`;
+
+const faqs = [
+  {
+    q: `"${q.title}" 질문의 1위는 어디인가요?`,
+    a: `${q.top[0].name}이(가) ${q.top[0].mentioned ?? ''} 답변에 등장해 ${q.top[0].score.toFixed(1)}점으로 1위입니다. 2위는 ${q.top[1].name}(${q.top[1].mentioned ?? ''}·${q.top[1].score.toFixed(1)}), 3위는 ${q.top[2].name}(${q.top[2].mentioned ?? ''}·${q.top[2].score.toFixed(1)})입니다. AI 추천 순위는 품질·판매 순위가 아니라 언급 빈도입니다.`,
+  },
+  {
+    q: 'AI 서비스마다 답이 다른가요?',
+    a: q.aiAnswers.map((a) => `${a.service} 1순위: ${a.mentions[0] ?? '없음'}`).join(' / ') + '. 6개 AI의 첫 번째 언급을 비교한 결과입니다.',
+  },
+  {
+    q: `이 질문은 몇 주에 측정했나요?`,
+    a: `GenRank.com ${meta.edition}주(${meta.measuredAt} 측정, 방법론 ${meta.methodology}) 자료이며 원문은 ${q.url} 에서 볼 수 있습니다.`,
+  },
+];
+
+const jsonLd = [
+  faqLd(faqs),
+  breadcrumbLd([
+    { name: '배포 전 청구서', path: '/' },
+    { name: '질문 5개', path: '/q/' },
+    { name: q.title, path: `/q/${q.slug}/` },
+  ]),
+];
+
+// 이 질문 상위 10곳 중 요금·한도 페이지가 있는 호스팅
+const hostRows = q.top
+  .map((t) => {
+    const h = hostBySlug(t.brandId);
+    if (!h) return null;
+    const results = computeAll([h], baseScenario);
+    const best = results.find((r) => r.eligible);
+    return { t, h, best };
+  })
+  .filter((x): x is NonNullable<typeof x> => x !== null);
+
+const trendRows = q.trend ? Object.keys(q.trend.rows) : [];
+---
+
+<Base title={title} description={description} ogSlug={`q-${q.slug}`} jsonLd={jsonLd} showSourceNote>
+  <div class="eyebrow">
+    <span>GenRank 질문 · {meta.edition}주 · 받은 날 {meta.measuredAt}</span>
+    <a class="source-line" href={q.url} target="_blank" rel="noopener">
+      <b>출처: GenRank.com</b><span>· 질문 원문</span>
+    </a>
+  </div>
+
+  <h1 class="page-title">{q.title}</h1>
+  <p class="page-lede">{q.summary}</p>
+
+  <p class="small">
+    <a href={q.url} target="_blank" rel="noopener">GenRank.com 질문 원문 보기 →</a> ·
+    <a href={genrankCategoryUrl()} target="_blank" rel="noopener">호스팅 카테고리 지수</a> ·
+    <span class="measured">{meta.measuredLabel}</span>
+  </p>
+
+  <section class="section" aria-labelledby="rank-title">
+    <div class="section-head">
+      <h2 id="rank-title">이 질문의 GenRank.com 순위 (상위 10곳)</h2>
+      <span class="count">브랜드 {q.brandCount}곳 중</span>
+    </div>
+    <div class="ledger-wrap">
+      <table class="ledger">
+        <thead>
+          <tr>
+            <th scope="col">#</th>
+            <th scope="col">브랜드</th>
+            <th scope="col" class="num">언급한 AI</th>
+            <th scope="col" class="num">점수</th>
+            <th scope="col" class="num hide-sm">±95%</th>
+          </tr>
+        </thead>
+        <tbody>
+          {q.top.map((t) => {
+            const entry = brandByBrandId(t.brandId);
+            const h = hostById.get(t.brandId);
+            return (
+              <tr>
+                <td class="rank">{t.rank}</td>
+                <td class="who">
+                  {h ? (
+                    <a href={url(`/host/${h.id}/`)}>{t.name}</a>
+                  ) : (
+                    <strong>{t.name}</strong>
+                  )}
+                  <span class="plan-name">
+                    {entry ? (
+                      <a href={genrankEntityUrl(entry.entitySlug)} target="_blank" rel="noopener">GenRank 브랜드 원문 →</a>
+                    ) : (
+                      <span class="muted">GenRank 브랜드 페이지 확인 필요</span>
+                    )}
+                    {h ? ' · 요금·한도 계산 페이지 있음' : ''}
+                  </span>
+                </td>
+                <td class="num">{t.mentioned ?? '—'}</td>
+                <td class="num">{t.score.toFixed(1)}</td>
+                <td class="num hide-sm">{t.ci != null ? `±${t.ci.toFixed(1)}` : '—'}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+    <p class="tiny">
+      ±값은 표본이 충분할 때 표시하는 95% 신뢰구간입니다. 질문 하나의 수치는 브랜드마다 답변 최대 24개에 기대므로 흐름만 참고하고, 판단은 <a href={genrankCategoryUrl()} target="_blank" rel="noopener">카테고리 랭킹</a>으로 하세요.
+    </p>
+  </section>
+
+  <section class="section" aria-labelledby="ai-title">
+    <div class="section-head">
+      <h2 id="ai-title">AI 6곳이 이렇게 말했다 — 첫 번째로 꼽은 이름</h2>
+      <span class="count">6개 AI · 가중치 합 100%</span>
+    </div>
+    <p class="small">
+      {consensus.map(([name, n]) => `${name} ${n}곳`).join(' · ')}
+    </p>
+    {q.aiAnswers.map((a) => (
+      <article class="ai-answer">
+        <div class="ai-answer-head">
+          <strong>
+            {a.service}
+            {a.model ? <span class="model"> · {a.model}</span> : null}
+          </strong>
+          <span class="model">가중치 {a.weight}%</span>
+        </div>
+        <p class="ai-names">
+          <span class="mono small muted">1순위 {a.mentions[0] ?? '—'}</span> —
+          {a.mentions.map((m, i) => `${i + 1}. ${m}`).join(' · ')}
+        </p>
+        {a.excluded.length > 0 && (
+          <p class="ai-cites">제외 항목(브랜드·업체 아님): {a.excluded.join(' / ')}</p>
+        )}
+        <p class="ai-cites">인용 출처: {a.citations.join(' · ')}</p>
+      </article>
+    ))}
+    <p class="tiny" style="margin-top:8px">
+      받은 날 {meta.measuredAt}. 답변은 각 AI 서비스가 만든 것으로 사실과 다를 수 있으며 GenRank.com의 의견이나 추천이 아닙니다. 가중치가 있는 서비스의 언급만 점수에 들어갑니다.
+    </p>
+  </section>
+
+  {hostRows.length > 0 && (
+    <section class="section" aria-labelledby="host-title">
+      <div class="section-head">
+        <h2 id="host-title">이 질문에 나온 호스팅의 요금·한도</h2>
+        <span class="count">공개 요금표 · 확인일 2026-12-24~25</span>
+      </div>
+      <div class="ledger-wrap">
+        <table class="ledger">
+          <thead>
+            <tr>
+              <th scope="col">호스팅</th>
+              <th scope="col" class="num">이 질문 순위</th>
+              <th scope="col" class="num">카테고리</th>
+              <th scope="col" class="num">월 5만뷰·2MB 기준</th>
+              <th scope="col">요금 상태</th>
+            </tr>
+          </thead>
+          <tbody>
+            {hostRows.map(({ t, h, best }) => {
+              const catEntry = brandByBrandId(h.brandId);
+              return (
+                <tr>
+                  <td class="who">
+                    <a href={url(`/host/${h.id}/`)}>{h.name}</a>
+                    <span class="plan-name">{h.type === 'static-paas' ? '정적 PaaS' : h.type === 'shared-hosting' ? '국내 공유호스팅' : h.type === 'vps' ? 'VPS' : h.type === 'cloud-major' ? '기업용 클라우드' : '관리형 PaaS'}</span>
+                  </td>
+                  <td class="num">{t.rank}위 · {t.score.toFixed(1)}</td>
+                  <td class="num">{catEntry ? `${catEntry.rank}위 · ${catEntry.score}` : '—'}</td>
+                  <td class="num">{best ? `${formatKrw(best.totalKrw)} (${best.plan.name})` : '가격 미수집'}</td>
+                  <td class="small">{h.pricingStatus === 'verified' ? '공개 요금 확인' : h.pricingStatus === 'partial' ? '최저가만 확인' : '스냅샷 예시 / API 연동 예정'}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  )}
+
+  {q.trend && (
+    <section class="section" aria-labelledby="trend-title">
+      <div class="section-head">
+        <h2 id="trend-title">9주 순위 추이 (2026-44 ~ 2026-52)</h2>
+        <span class="count">순위 · 낮을수록 앞</span>
+      </div>
+      <div class="ledger-wrap">
+        <table class="ledger">
+          <thead>
+            <tr>
+              <th scope="col">브랜드</th>
+              {q.trend.weeks.map((w) => (
+                <th scope="col" class="num">{w.slice(5)}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {trendRows.map((name) => (
+              <tr>
+                <td class="who"><strong>{name}</strong></td>
+                {q.trend!.rows[name].map((v) => (
+                  <td class="num">{v == null ? '—' : v}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  )}
+
+  <section class="section" aria-labelledby="cite-title">
+    <div class="section-head">
+      <h2 id="cite-title">이 질문 답변이 인용한 출처</h2>
+      <span class="count">2026-52</span>
+    </div>
+    <div class="ledger-wrap">
+      <table class="ledger">
+        <thead>
+          <tr>
+            <th scope="col">출처</th>
+            <th scope="col" class="num">인용 답변</th>
+            <th scope="col">인용한 AI</th>
+          </tr>
+        </thead>
+        <tbody>
+          {q.citations.map((c) => (
+            <tr>
+              <td class="who"><span class="mono">{c.source}</span></td>
+              <td class="num">{c.count}</td>
+              <td class="small">{c.ais.join(' · ')}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="tiny">
+      GenRank 공개 페이지에 표시된 상위 출처만 옮겼습니다. 공식 가격 페이지가 아닌 블로그·제휴 글이 섞여 있는지 확인하고, 실제 요금은 <a href={url('/sources/')}>출처 페이지</a>의 공식 URL로 확인하세요.
+    </p>
+  </section>
+
+  <section class="section prose">
+    <div class="section-head">
+      <h2>자주 묻는 질문</h2>
+    </div>
+    {faqs.map((f) => (
+      <details style="border-bottom:1px solid var(--rule-soft);padding:10px 0">
+        <summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center">{f.q}</summary>
+        <p class="small" style="margin:6px 0 0">{f.a}</p>
+      </details>
+    ))}
+    <p class="small" style="margin-top:14px">
+      이 질문의 호스팅 비용을 계산해 보기: <a href={url('/calc/')}>내 조건 계산기</a> · <a href={url('/host/')}>호스팅 20곳 상세</a> ·
+      <a href={url('/ops/')}>보안 12항목 체크리스트</a>
+    </p>
+  </section>
+</Base>

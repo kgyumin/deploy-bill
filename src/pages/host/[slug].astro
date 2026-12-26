@@ -1,0 +1,392 @@
+---
+import Base from '../../layouts/Base.astro';
+import type { Host } from '../../lib/settle';
+import {
+  HOST_TYPE_LABEL,
+  SELF_OPS_BY_TYPE,
+  PLATFORM_HANDLES_BY_TYPE,
+  computeAll,
+  formatKrw,
+  formatNumber,
+  formatUsd,
+  formatEur,
+  bandwidthGB,
+  FLAG_LABEL,
+} from '../../lib/settle';
+import {
+  hosts,
+  snapshot,
+  ops,
+  baseScenario,
+  fx,
+  url,
+  questionBySlug,
+  questionRankFor,
+  brandByBrandId,
+  genrankEntityUrl,
+  genrankCategoryUrl,
+  versusPairs,
+} from '../../lib/catalog';
+import { breadcrumbLd, faqLd, webAppLd } from '../../lib/seo';
+
+export function getStaticPaths() {
+  return hosts.map((h) => ({ params: { slug: h.id }, props: { host: h } }));
+}
+
+interface Props {
+  host: Host;
+}
+
+const { host } = Astro.props;
+const meta = snapshot.meta;
+const entry = brandByBrandId(host.brandId);
+const catUrl = genrankCategoryUrl();
+const entityUrl = entry ? genrankEntityUrl(entry.entitySlug) : genrankEntityUrl(host.entitySlug ?? host.id);
+const s = baseScenario;
+const bw = bandwidthGB(s.visitsPerMonth, s.mbPerVisit);
+const results = computeAll([host], s);
+const best = results.find((r) => r.eligible);
+const aiMentions = host.brandId ? snapshot.category.aiMentions.rows[host.brandId] : undefined;
+const aiColLabels = ['ChatGPT', '네이버 AI 브리핑', 'Claude', 'Gemini', '구글 AI 개요', '네이버 AI 탭'];
+const historyRow = host.brandId ? snapshot.category.history.rows[host.brandId] : undefined;
+const selfOps = ops.items.filter((it) => SELF_OPS_BY_TYPE[host.type].includes(it.id));
+const platformOps = ops.items.filter((it) => PLATFORM_HANDLES_BY_TYPE[host.type].includes(it.id));
+const hasEntity = Boolean(entry);
+
+const questionRows = snapshot.questions.map((q) => {
+  const rank = questionRankFor(q, host.brandId);
+  return { q, rank };
+});
+const appearedQuestions = questionRows.filter((x) => x.rank !== null);
+const relatedVs = versusPairs.filter((p) => p.a === host.id || p.b === host.id);
+
+const priceLabel = entry ? `${entry.rank}위(${entry.score.toFixed(1)})` : '카테고리 50위 밖';
+const title = `${host.name} 요금·무료 한도·보안 항목 — AI 추천 ${priceLabel} (${meta.edition}) | 배포 전 청구서`;
+const description = `${host.tagline} GenRank.com ${meta.edition}주 ${entry ? `호스팅 카테고리 ${entry.rank}위 ${entry.score}` : '카테고리 상위 50곳 밖'} · 측정 ${meta.measuredAt} · 출처: GenRank.com.`;
+
+const faqs = [
+  {
+    q: `${host.name}의 AI 추천 순위는?`,
+    a: entry
+      ? `GenRank.com ${meta.edition}주(${meta.measuredAt} 측정) 호스팅, 클라우드 및 도메인 카테고리에서 ${entry.rank}위, 점수 ${entry.score}입니다. AI 추천 순위는 품질·판매 순위가 아니라 언급 빈도입니다.`
+      : `GenRank.com ${meta.edition}주 호스팅 카테고리 상위 50곳 밖입니다. 질문별 순위는 원문(${entityUrl})에서 확인할 수 있습니다.`,
+  },
+  {
+    q: `${host.name}의 월 요금은 얼마인가요?`,
+    a:
+      host.pricingStatus === 'unverified'
+        ? `가격 스냅샷 예시 / API 연동 예정 상태로, 공식 가격 페이지를 아직 확인하지 못했습니다. 공식 홈페이지(${host.website})에서 확인하세요.`
+        : `${host.pricingNote} 실제 계약 조건·프로모션·환율·부가세에 따라 달라집니다.`,
+  },
+];
+
+const jsonLd = [
+  webAppLd(`${host.name} 배포 전 청구서`, description, `/host/${host.id}/`),
+  faqLd(faqs),
+  breadcrumbLd([
+    { name: '배포 전 청구서', path: '/' },
+    { name: '호스팅 20곳', path: '/host/' },
+    { name: host.name, path: `/host/${host.id}/` },
+  ]),
+];
+
+function money(p: { currency: string; monthly: number; monthlyRegular?: number }): string {
+  const fmt = (v: number) => (p.currency === 'KRW' ? formatKrw(v) : p.currency === 'USD' ? formatUsd(v) : formatEur(v));
+  return p.monthlyRegular != null ? `${fmt(p.monthly)} (갱신 ${fmt(p.monthlyRegular)})` : fmt(p.monthly);
+}
+---
+
+<Base title={title} description={description} ogSlug={`host-${host.id}`} jsonLd={jsonLd} showSourceNote>
+  <div class="eyebrow">
+    <span>호스팅 상세 · {HOST_TYPE_LABEL[host.type]} · {meta.edition}주</span>
+    <a class="source-line" href={hasEntity ? entityUrl : catUrl} target="_blank" rel="noopener">
+      <b>출처: GenRank.com</b><span>· {hasEntity ? `${host.name} 브랜드 원문` : '호스팅 카테고리'}</span>
+    </a>
+  </div>
+
+  <h1 class="page-title">{host.name} — AI 추천 {priceLabel}, 공개 요금·무료 한도·직접 할 보안</h1>
+  <p class="page-lede">{host.tagline}</p>
+  <p class="small">
+    적합: {host.fit} ·
+    {hasEntity ? (
+      <a href={entityUrl} target="_blank" rel="noopener">GenRank.com {host.name} 원문 보기 →</a>
+    ) : (
+      <a href={entityUrl} target="_blank" rel="noopener">GenRank.com {host.name} 페이지 →</a>
+    )}
+    · <a href={host.website} target="_blank" rel="noopener nofollow">공식 홈페이지</a>
+    · <span class="measured">{meta.measuredLabel}</span>
+  </p>
+
+  <div class="kpi-row">
+    <div class="kpi">
+      <span class="k-label">GenRank 카테고리</span>
+      <span class="k-value">{entry ? `${entry.rank}위` : '50위 밖'}</span>
+      <span class="k-sub">{entry ? `점수 ${entry.score} · 브랜드 77곳 중` : '상위 50곳 밖'}</span>
+    </div>
+    <div class="kpi">
+      <span class="k-label">최저 공개가</span>
+      <span class="k-value">
+        {host.plans.length === 0 ? '미수집' : host.plans[0].monthly === 0 ? '0원' : host.plans[0].currency === 'KRW' ? formatKrw(host.plans[0].monthly) : host.plans[0].currency === 'USD' ? formatUsd(host.plans[0].monthly) : formatEur(host.plans[0].monthly)}
+      </span>
+      <span class="k-sub">{host.plans.length === 0 ? '스냅샷 예시 / API 연동 예정' : host.plans[0].termNote ?? ''}</span>
+    </div>
+    <div class="kpi">
+      <span class="k-label">직접 할 보안 항목</span>
+      <span class="k-value">{selfOps.length}개</span>
+      <span class="k-sub">12항목 중 · 플랫폼 처리 {platformOps.length}개</span>
+    </div>
+    <div class="kpi">
+      <span class="k-label">월 5만뷰·2MB 기준</span>
+      <span class="k-value deposit">{best ? formatKrw(best.totalKrw) : '—'}</span>
+      <span class="k-sub">{best ? `${best.plan.name} · ${bw.toFixed(1)}GB` : '조건에 맞는 플랜 없음'}</span>
+    </div>
+  </div>
+
+  <section class="section" aria-labelledby="pricing-title">
+    <div class="section-head">
+      <h2 id="pricing-title">공개 요금표</h2>
+      <span class="count">{host.checkedAt ? `공식 페이지 확인일 ${host.checkedAt}` : '미확인'}</span>
+    </div>
+
+    {host.pricingStatus === 'unverified' ? (
+      <div class="notice warn">
+        <strong>가격 스냅샷 예시 / API 연동 예정</strong> — {host.pricingNote} GenRank 순위는 실제 {meta.edition}주 값입니다.
+        공식 가격 페이지: <a href={host.website} target="_blank" rel="noopener nofollow">{host.website}</a>
+      </div>
+    ) : (
+      <>
+        <p class="small">{host.pricingNote}</p>
+        <div class="ledger-wrap">
+          <table class="ledger">
+            <thead>
+              <tr>
+                <th scope="col">플랜</th>
+                <th scope="col" class="num">월 요금</th>
+                <th scope="col" class="num">설치비</th>
+                <th scope="col" class="num">포함 (트래픽 · 스토리지)</th>
+                <th scope="col">초과 시</th>
+              </tr>
+            </thead>
+            <tbody>
+              {host.plans.map((p) => (
+                <tr>
+                  <td class="who">
+                    <strong>{p.name}</strong>
+                    <span class="plan-name">{p.termNote ?? ''}</span>
+                  </td>
+                  <td class="num">{money(p)}</td>
+                  <td class="num">{p.setupFee ? (p.currency === 'KRW' ? formatKrw(p.setupFee) : `${p.setupFee}`) : '—'}</td>
+                  <td class="num">{p.included.bandwidthGB != null ? `${p.included.bandwidthGB}GB` : p.overage.bandwidthMode === 'unmetered' ? '무제한' : '미공개'} · {p.included.storageGB != null ? `${p.included.storageGB}GB` : '—'}</td>
+                  <td class="small">{p.overage.note}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p class="tiny">
+          출처: <a href={host.sourceUrl ?? host.website} target="_blank" rel="noopener">{host.sourceLabel ?? host.sourceUrl}</a>
+          {host.sourceUrl2 && (
+            <>
+              {' · '}
+              <a href={host.sourceUrl2} target="_blank" rel="noopener">보조 출처</a>
+            </>
+          )}
+          {' '}({host.checkedAt} 확인) · 실제 계약 조건은 협의·프로모션·부가세에 따라 달라집니다.
+        </p>
+        <ul class="small">
+          {host.plans[0].notes.map((n) => (
+            <li>{n}</li>
+          ))}
+        </ul>
+      </>
+    )}
+  </section>
+
+  {host.plans.length > 0 && (
+    <section class="section" aria-labelledby="scenario-title">
+      <div class="section-head">
+        <h2 id="scenario-title">기본 시나리오(월 방문 {formatNumber(s.visitsPerMonth)}회 · {s.mbPerVisit}MB = {bw.toFixed(1)}GB)에서 월 청구액</h2>
+        <span class="count">환율 1 USD={formatNumber(s.usdKrw)}원 · 카드 {s.cardFeePct}% · VAT {s.vatPct}%</span>
+      </div>
+      <div class="ledger-wrap">
+        <table class="ledger">
+          <thead>
+            <tr>
+              <th scope="col">플랜</th>
+              <th scope="col" class="num">월 요금</th>
+              <th scope="col" class="num">초과·설치비</th>
+              <th scope="col" class="num">부가세</th>
+              <th scope="col" class="num">월 청구액</th>
+              <th scope="col">비고</th>
+            </tr>
+          </thead>
+          <tbody>
+            {results.map((r) => (
+              <tr class={r.eligible ? '' : 'not-eligible'}>
+                <td class="who"><strong>{r.plan.name}</strong></td>
+                <td class="num">{formatKrw(r.baseKrw)}</td>
+                <td class="num">{r.setupKrw + r.overageKrw > 0 ? formatKrw(r.setupKrw + r.overageKrw) : '—'}</td>
+                <td class="num">{formatKrw(r.vatKrw)}</td>
+                <td class="num total">{formatKrw(r.totalKrw)}</td>
+                <td class="small">
+                  {r.flags.length === 0 ? (r.overageKrw > 0 ? `초과 ${r.overageGB.toFixed(1)}GB 반영` : '한도 내') : r.flags.map((f) => FLAG_LABEL[f]).join(' / ')}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="tiny">첫 달 설치비 포함 기준입니다. 방문·트래픽·팀원·가격 기준(첫 결제/갱신가)을 바꾸려면 <a href={url('/calc/')}>내 조건 계산기</a>로 이동하세요.</p>
+    </section>
+  )}
+
+  <section class="section" aria-labelledby="genrank-title">
+    <div class="section-head">
+      <h2 id="genrank-title">GenRank {meta.edition}주 — AI 6곳 언급과 질문별 순위</h2>
+      <a class="source-line" href={entityUrl} target="_blank" rel="noopener"><b>출처: GenRank.com</b><span>· {host.name} 원문</span></a>
+    </div>
+    {aiMentions ? (
+      <div class="ledger-wrap">
+        <table class="ledger">
+          <thead>
+            <tr>
+              <th scope="col">기간</th>
+              {aiColLabels.map((l) => (
+                <th scope="col" class="num">{l}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="who"><strong>답변 20개 중 언급</strong><span class="plan-name">{snapshot.category.aiMentions.period}</span></td>
+              {aiMentions.map((v) => (
+                <td class="num">{v}</td>
+              ))}
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    ) : (
+      <p class="small muted">공개 페이지의 AI 서비스별 언급 표(상위 15곳) 밖입니다. <a href={entityUrl} target="_blank" rel="noopener">GenRank.com 브랜드 원문</a>에서 확인하세요.</p>
+    )}
+
+    {historyRow && (
+      <div class="ledger-wrap" style="margin-top:14px">
+        <table class="ledger">
+          <thead>
+            <tr>
+              <th scope="col">카테고리 순위 추이</th>
+              {snapshot.category.history.weeks.map((w) => (
+                <th scope="col" class="num">{w.slice(5)}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="who"><strong>{host.name}</strong></td>
+              {historyRow.map((v) => (
+                <td class="num">{v}</td>
+              ))}
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    )}
+
+    <div class="ledger-wrap" style="margin-top:14px">
+      <table class="ledger">
+        <thead>
+          <tr>
+            <th scope="col">질문</th>
+            <th scope="col" class="num">이 호스팅 순위</th>
+            <th scope="col" class="num hide-sm">점수</th>
+          </tr>
+        </thead>
+        <tbody>
+          {questionRows.map(({ q, rank }) => (
+            <tr>
+              <td class="who">
+                <a href={url(`/q/${q.slug}/`)}>{q.title}</a>
+              </td>
+              <td class="num">{rank ? `${rank.rank}위 · ${rank.mentioned ?? ''}` : '상위 10곳 밖'}</td>
+              <td class="num hide-sm">{rank ? rank.score.toFixed(1) : '—'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="tiny">
+      {appearedQuestions.length > 0
+        ? `이 호스팅은 질문 ${appearedQuestions.length}곳의 상위 10곳에 등장했습니다.`
+        : '이 호스팅은 2026-52주 공개된 질문 5곳의 상위 10곳에는 등장하지 않았습니다.'}
+      {' '}지수는 질문 5개 점수를 합산한 값이며 <a href={genrankCategoryUrl()} target="_blank" rel="noopener">호스팅 카테고리 원문</a>에서 확인할 수 있습니다.
+    </p>
+  </section>
+
+  <section class="section" aria-labelledby="ops-title">
+    <div class="section-head">
+      <h2 id="ops-title">이 호스팅을 고르면 내가 직접 해야 할 보안 12항목</h2>
+      <span class="count">{selfOps.length}개 직접 · {platformOps.length}개 플랫폼</span>
+    </div>
+    <ol class="rank-list">
+      {selfOps.map((it) => (
+        <li class="rank-item">
+          <span class="r-no">{String(it.id).padStart(2, '0')}</span>
+          <span class="r-name">
+            <a href={url('/ops/')}>{it.title}</a>
+            <span class="r-sub">누락 시: {it.risk}</span>
+          </span>
+          <span class="r-score risk-{it.riskLevel}">{it.riskLevel}</span>
+        </li>
+      ))}
+    </ol>
+    {platformOps.length > 0 && (
+      <p class="small" style="margin-top:10px">
+        플랫폼이 처리하는 항목({platformOps.length}개): {platformOps.map((it) => `${it.short}`).join(' · ')}
+      </p>
+    )}
+    <p class="small">
+      <a href={url('/ops/')}>전체 체크리스트에서 하나씩 확인하고 남은 리스크를 계산하기 →</a>
+    </p>
+  </section>
+
+  <section class="section" aria-labelledby="cautions-title">
+    <div class="section-head">
+      <h2 id="cautions-title">고르기 전에 확인할 것</h2>
+      <span class="count">{host.marks.join(' · ')}</span>
+    </div>
+    <ul>
+      {host.cautions.map((c) => (
+        <li class="small">{c}</li>
+      ))}
+    </ul>
+  </section>
+
+  {relatedVs.length > 0 && (
+    <section class="section" aria-labelledby="vs-title">
+      <div class="section-head">
+        <h2 id="vs-title">1:1 비교</h2>
+      </div>
+      <ul class="row-list">
+        {relatedVs.map((p) => (
+          <li>
+            <a class="row-link" href={url(`/vs/${p.slug}/`)}>
+              <span class="row-title">{p.title}</span>
+              <span class="row-meta">비교 →</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <section class="section prose">
+    <p class="small">
+      <a href={url('/calc/')}>내 조건 계산기</a> · <a href={url('/host/')}>호스팅 20곳</a> · <a href={url('/c/services-hosting/')}>카테고리 순위</a> ·
+      <a href={url('/sources/')}>출처·기준일</a> · <a href={url('/method/')}>계산 방법</a>
+    </p>
+    <p class="tiny">
+      AI 추천 순위는 GenRank.com의 측정 결과(언급 빈도)이며 품질·판매 순위가 아닙니다. 이 페이지는 GenRank.com의 보증이나 공식 발언이 아닙니다.
+    </p>
+  </section>
+</Base>

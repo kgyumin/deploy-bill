@@ -1,0 +1,107 @@
+---
+import Base from '../../layouts/Base.astro';
+import Calculator from '../../components/Calculator.astro';
+import { trafficPresets, snapshot, hosts, baseScenario, scenarioForTraffic, url, genrankCategoryUrl } from '../../lib/catalog';
+import type { TrafficPreset } from '../../lib/catalog';
+import { computeAll, flattenPlans, trafficCeilingVisits, formatKrw, formatNumber } from '../../lib/settle';
+import { breadcrumbLd, webAppLd } from '../../lib/seo';
+
+export function getStaticPaths() {
+  return trafficPresets.map((t) => ({ params: { slug: t.slug }, props: { preset: t } }));
+}
+
+interface Props {
+  preset: TrafficPreset;
+}
+
+const { preset } = Astro.props;
+const meta = snapshot.meta;
+const s = scenarioForTraffic(preset, baseScenario);
+const results = computeAll(hosts, s);
+const eligible = results.filter((r) => r.eligible);
+const best = eligible[0];
+const exceeded = results.filter((r) => r.flags.includes('limit-exceeded'));
+const metered = results.filter((r) => r.overageKrw > 0);
+
+const ceilingPlans = flattenPlans(hosts)
+  .filter((p) => p.included.bandwidthGB != null)
+  .sort((a, b) => (a.included.bandwidthGB ?? 0) - (b.included.bandwidthGB ?? 0));
+
+const title = `월 트래픽 ${preset.label} — 무료 호스팅 한도·청구액 비교 (${meta.edition}) | 배포 전 청구서`;
+const description = `월 트래픽 ${preset.label}(${preset.description})일 때 가장 싼 적합 플랜은 ${best.plan.hostName} ${best.plan.name} ${formatKrw(best.totalKrw)}. 무료 한도 초과 ${exceeded.length}곳, 초과 과금 플랜 ${metered.length}곳. 출처: GenRank.com`;
+
+const jsonLd = [
+  webAppLd(`월 트래픽 ${preset.label} 호스팅 비교`, description, `/traffic/${preset.slug}/`),
+  breadcrumbLd([
+    { name: '배포 전 청구서', path: '/' },
+    { name: `월 트래픽 ${preset.label}`, path: `/traffic/${preset.slug}/` },
+  ]),
+];
+---
+
+<Base title={title} description={description} ogSlug={`traffic-${preset.slug}`} jsonLd={jsonLd} showSourceNote>
+  <div class="eyebrow">
+    <span>트래픽 구간 · {preset.description}</span>
+    <a class="source-line" href={genrankCategoryUrl()} target="_blank" rel="noopener">
+      <b>출처: GenRank.com</b><span>· {meta.measuredLabel}</span>
+    </a>
+  </div>
+  <h1 class="page-title">월 트래픽 {preset.label}이면 무료 호스팅은 어디까지 버티나</h1>
+  <p class="page-lede">
+    페이지 무게 {s.mbPerVisit}MB 기준 월 방문 {formatNumber(s.visitsPerMonth)}회. 무료 한도 {preset.bandwidthGB}GB를 넘기는 플랜과, 넘었을 때 실제로 얼마가 나오는지 계산합니다.
+  </p>
+
+  <Calculator scenario={s} showReceipt persist={false} showPresets={false} headingId="traffic-calc-title" />
+
+  <section class="section" aria-labelledby="ceiling-title">
+    <div class="section-head">
+      <h2 id="ceiling-title">트래픽 {preset.label} — 포함 한도별로 버티는지</h2>
+      <span class="count">페이지 {s.mbPerVisit}MB · 1GB = 1024MB</span>
+    </div>
+    <div class="ledger-wrap">
+      <table class="ledger">
+        <thead>
+          <tr>
+            <th scope="col">플랜</th>
+            <th scope="col" class="num">포함</th>
+            <th scope="col" class="num">이 트래픽에서</th>
+            <th scope="col" class="num">월 청구액</th>
+          </tr>
+        </thead>
+        <tbody>
+          {ceilingPlans.map((p) => {
+            const r = results.find((x) => x.plan.id === p.id);
+            if (!r) return null;
+            return (
+              <tr class={r.eligible ? '' : 'not-eligible'}>
+                <td class="who">
+                  <a href={url(`/host/${p.hostId}/`)}>{p.hostName}</a>
+                  <span class="plan-name">{p.name}</span>
+                </td>
+                <td class="num">{p.included.bandwidthGB}GB · {formatNumber(trafficCeilingVisits(p, s.mbPerVisit) ?? 0)}회</td>
+                <td class="num">
+                  {r.flags.includes('limit-exceeded')
+                    ? `한도 초과 (${r.overageGB.toFixed(0)}GB)`
+                    : r.overageKrw > 0
+                      ? `초과 ${r.overageGB.toFixed(0)}GB`
+                      : '한도 내'}
+                </td>
+                <td class="num total">{formatKrw(r.totalKrw)}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+    <p class="tiny">
+      {exceeded.length > 0 && `한도 초과로 탈락한 플랜: ${exceeded.map((r) => `${r.plan.hostName} ${r.plan.name}`).join(', ')}. `}
+      {metered.length > 0 && `초과분이 과금되는 플랜: ${metered.map((r) => `${r.plan.hostName} ${r.plan.name} +${formatKrw(r.overageKrw)}`).join(', ')}.`}
+    </p>
+    <p class="small">
+      다른 트래픽: {trafficPresets.filter((t) => t.slug !== preset.slug).map((t, i) => (
+        <Fragment>{i > 0 && ' · '}<a href={url(`/traffic/${t.slug}/`)}>{t.label}</a></Fragment>
+      ))}
+      · <a href={url('/calc/')}>내 조건 직접 입력</a>
+    </p>
+  </section>
+</Base>

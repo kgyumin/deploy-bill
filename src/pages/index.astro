@@ -1,0 +1,297 @@
+---
+import Base from '../layouts/Base.astro';
+import Calculator from '../components/Calculator.astro';
+import {
+  snapshot,
+  hosts,
+  baseScenario,
+  fx,
+  url,
+  genrankCategoryUrl,
+  genrankEntityUrl,
+  questionBySlug,
+  brandByBrandId,
+} from '../lib/catalog';
+import {
+  computeAll,
+  computePlan,
+  flattenPlans,
+  trafficCeilingVisits,
+  formatKrw,
+  formatNumber,
+  bandwidthGB,
+} from '../lib/settle';
+import { absoluteUrl, breadcrumbLd, faqLd, webAppLd } from '../lib/seo';
+
+const meta = snapshot.meta;
+const s = baseScenario;
+const results = computeAll(hosts, s);
+const bw = bandwidthGB(s.visitsPerMonth, s.mbPerVisit);
+const best = results.find((r) => r.eligible);
+
+const resById = new Map(results.map((r) => [r.plan.id, r]));
+const dothomeFree = resById.get('dothome-free')!;
+const dothome15 = resById.get('dothome-1-5g')!;
+const gh = resById.get('gh-pages-free')!;
+const vercelHobby = resById.get('vercel-hobby')!;
+const cfFree = resById.get('cf-pages-free')!;
+
+const dothomeFreeCeiling = trafficCeilingVisits(dothomeFree.plan, s.mbPerVisit)!;
+const ghCeiling = trafficCeilingVisits(gh.plan, s.mbPerVisit)!;
+const vercelCeiling = trafficCeilingVisits(vercelHobby.plan, s.mbPerVisit)!;
+const dothome15NoSetup = computePlan(dothome15.plan, { ...s, includeSetupFirstMonth: false });
+
+const qCheap = questionBySlug('hosting-best-general-2')!;
+const qVps = questionBySlug('hosting-best-general-3')!;
+const cafe24 = brandByBrandId('cafe24')!;
+const hostinger = brandByBrandId('hostinger')!;
+const vercel = brandByBrandId('vercel')!;
+const cloudflareBrand = brandByBrandId('cloudflare')!;
+
+const verified = hosts.filter((h) => h.pricingStatus === 'verified');
+const partialHosts = hosts.filter((h) => h.pricingStatus === 'partial');
+const unverifiedHosts = hosts.filter((h) => h.pricingStatus === 'unverified' || h.plans.length === 0);
+
+const title = "배포 전 청구서 — AI가 꼽은 저렴한 호스팅의 실제 월 청구액·무료 한도·보안 12항목";
+const description = `2026-52 GenRank 1위 카페24(${cafe24.score}) vs 27위 Vercel(${vercel.score}). 월 방문 ${formatNumber(s.visitsPerMonth)}회·${s.mbPerVisit}MB(약 ${bw.toFixed(1)}GB)면 GitHub Pages·Vercel Hobby 100GB 한도선. 닷홈 무료 15GB는 ${formatNumber(dothomeFreeCeiling)}뷰에서 끝나고, 호스팅 유형별로 직접 해야 할 보안 항목은 9~12개. 출처: GenRank.com`;
+
+const faqs = [
+  {
+    q: 'AI가 추천한 저렴한 웹호스팅 1위는 어디인가요?',
+    a: `GenRank.com 2026-52주(2026-12-20 측정, 방법론 v7.2) '저렴한 웹호스팅 추천해 줘' 질문에서 카페24가 24개 답변 중 23개(점수 83.0)로 1위, Hostinger가 19개(59.4)로 2위입니다. 호스팅 카테고리 종합은 카페24 ${cafe24.score}(1위), 가비아 138.6(2위), Hostinger ${hostinger.score}(3위), Vercel ${vercel.score}(27위)입니다. AI 추천은 품질·판매 순위가 아니라 언급 빈도입니다.`,
+  },
+  {
+    q: '왜 공모전 상위 작품은 Vercel 주소인데 AI 추천 순위는 낮나요?',
+    a: `GenRank 질문은 '저렴한 웹호스팅'(국내 공유호스팅)과 '저렴한 클라우드 서버'(VPS)를 묻습니다. Vercel·Cloudflare Pages·GitHub Pages 같은 정적 배포 무료 티어는 '저렴한 웹호스팅' 상위 20 밖이고 카테고리 ${vercel.rank}위(Vercel, ${vercel.score})입니다. Vercel은 '저렴한 클라우드 서버' 질문에서는 9위(${qVps.top.find((t) => t.brandId === 'vercel')?.score})에 등장합니다. 실제 배포 비용은 순위가 아니라 트래픽 한도·초과 요금·갱신가·보안 노동으로 정해집니다.`,
+  },
+  {
+    q: '무료 호스팅의 월 트래픽 한도는 몇 방문까지인가요?',
+    a: `페이지 2MB 기준으로 닷홈 무료(15GB)는 월 ${formatNumber(dothomeFreeCeiling)}회, GitHub Pages(100GB 소프트 한도)와 Vercel Hobby(100GB)는 월 ${formatNumber(ghCeiling)}회, Cloudflare Pages는 정적 자산 요청 무제한·대역폭 과금 없음입니다. 한도를 넘으면 GitHub Pages·Vercel Hobby는 차단·사용 제한, 닷홈은 50GB당 3,000원(60원/GB) 추가 과금입니다.`,
+  },
+  {
+    q: 'VPS를 고르면 보안은 무엇을 직접 해야 하나요?',
+    a: `Vultr·DigitalOcean·Oracle Cloud·Hetzner·AWS Lightsail·NCP·GCP·Azure 같은 VPS·클라우드는 HTTPS/TLS 갱신, 보안 헤더, 관리자 2FA, 의존성 점검, 비밀값 분리, 로그 보관, 백업·복원, 방화벽, OS 패치, 배포 승인·롤백, 모니터링, 개인정보 처리방침까지 12항목을 모두 직접 해야 합니다. 정적 PaaS는 TLS·방화벽·OS 패치를 플랫폼이 처리해 9항목, 국내 공유호스팅은 10항목이 내 몫입니다.`,
+  },
+];
+
+const jsonLd = [
+  webAppLd('배포 전 청구서', description, '/'),
+  faqLd(faqs),
+  breadcrumbLd([{ name: '배포 전 청구서', path: '/' }]),
+];
+---
+
+<Base title={title} description={description} ogSlug="home" jsonLd={jsonLd}>
+  <div class="eyebrow">
+    <span>배포 D-1 밤 · 공모전 데모 · 사이드 프로젝트</span>
+    <a class="source-line" href={genrankCategoryUrl()} target="_blank" rel="noopener">
+      <b>출처: GenRank.com</b><span>· {meta.measuredLabel}</span>
+    </a>
+  </div>
+
+  <h1 class="page-title">
+    AI가 꼽은 '저렴한 웹호스팅' 1위는 카페24({cafe24.score}) — 정작 이 공모전 상위 작품 주소는 Vercel이다
+  </h1>
+  <p class="page-lede">
+    Vercel·GitHub Pages·Cloudflare Pages의 '무료'는 어디까지 무료이고, 넘으면 얼마가 나오나. 국내 공유호스팅의 450원~55,000원, VPS의 $2.50~$6, 그리고
+    <strong>호스팅을 바꾸면 달라지는 '내가 직접 해야 할 보안 12항목 수'</strong>까지 한 화면에서 계산합니다.
+  </p>
+
+  <Calculator scenario={s} showReceipt showPresets persist={false} headingId="home-calc-title" />
+
+  <section class="section" aria-labelledby="findings-title">
+    <div class="section-head">
+      <h2 id="findings-title">이 조건(월 방문 {formatNumber(s.visitsPerMonth)}회 · {s.mbPerVisit}MB = {bw.toFixed(1)}GB)에서 나온 발견</h2>
+      <span class="count">1GB = 1024MB 기준</span>
+    </div>
+    <ul class="row-list">
+      <li>
+        <p class="eyebrow">01 · 무료 한도 끝나는 지점</p>
+        <p style="margin:0 0 4px">
+          페이지가 2MB면 <strong>닷홈 무료(15GB)는 월 {formatNumber(dothomeFreeCeiling)}회</strong>에서 끝납니다. 5만 회를 버티려면 초과
+          {dothomeFree.overageGB.toFixed(1)}GB × 60원 = <strong>{formatKrw(dothomeFree.overageKrw)}</strong>가 붙어 이번 달 {formatKrw(dothomeFree.totalKrw)}(VAT 포함).
+          차라리 1.5G 플랜이 {formatKrw(dothome15NoSetup.totalKrw)}(설치비 제외 월)입니다.
+        </p>
+        <p class="small muted" style="margin:0">
+          GitHub Pages(100GB 소프트)와 Vercel Hobby(100GB)는 월 {formatNumber(ghCeiling)}회가 한도선 — 지금 {formatNumber(s.visitsPerMonth)}회({bw.toFixed(1)}GB)는 간신히 안에 있습니다.
+          Cloudflare Pages는 정적 자산 요청 무제한입니다.
+        </p>
+      </li>
+      <li>
+        <p class="eyebrow">02 · 같은 0원인데 한도 초과 때 다릅니다</p>
+        <p style="margin:0 0 4px">
+          GitHub Pages는 100GB를 넘으면 <strong>과금이 아니라 사이트 제공 제한·안내 메일</strong>(소프트 한도)이고 상업 거래·SaaS 용도가 금지돼 있습니다.
+          Vercel Hobby는 100GB·CDN 요청 100만 초과 시 <strong>유료 과금이 아니라 사용 제한·Fair Use 안내</strong>(Pro $20/월로 전환).
+          Cloudflare Pages는 정적 자산 무제한이라 <strong>트래픽이 터져도 0원</strong>입니다.
+        </p>
+        <p class="tiny" style="margin:0">
+          근거: <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits" target="_blank" rel="noopener">GitHub Pages limits</a> ·
+          <a href="https://vercel.com/docs/pricing/networking" target="_blank" rel="noopener">Vercel CDN pricing</a> ·
+          <a href="https://developers.cloudflare.com/pages/functions/pricing/" target="_blank" rel="noopener">Cloudflare Pages pricing</a> (2026-12-24 확인)
+        </p>
+      </li>
+      <li>
+        <p class="eyebrow">03 · AI 추천 1위와 개발자가 실제로 쓰는 것의 간극</p>
+        <p style="margin:0 0 4px">
+          GenRank 호스팅 카테고리 1위 <a href={url('/host/cafe24/')}>카페24</a> {cafe24.score} · 3위 <a href={url('/host/hostinger/')}>Hostinger</a> {hostinger.score} ·
+          17위 <a href={url('/host/cloudflare/')}>Cloudflare</a> {cloudflareBrand.score} · <strong>27위 <a href={url('/host/vercel/')}>Vercel</a> {vercel.score}</strong>.
+          '저렴한 웹호스팅' 질문 상위 3곳은 카페24(23/24·{qCheap.top[0].score}) · Hostinger(19/24·{qCheap.top[1].score}) · 닷홈(12/24·{qCheap.top[2].score})이고
+          Vercel·GitHub Pages·Cloudflare Pages는 이 질문 상위 20 밖입니다.
+        </p>
+        <p class="tiny" style="margin:0">
+          대조: 이 공모전 개발 트랙 상위권 작품 다수가 <code class="mono">*.vercel.app</code> 주소로 배포됐습니다(2026-12-24 전략기획안에서 확인).
+          질문 원문: <a href={qCheap.url} target="_blank" rel="noopener">GenRank.com — {qCheap.title}</a>
+        </p>
+      </li>
+    </ul>
+  </section>
+
+  <section class="section" aria-labelledby="genrank-title">
+    <div class="section-head">
+      <h2 id="genrank-title">GenRank {meta.edition}주 — 호스팅·클라우드·도메인</h2>
+      <span class="count">{meta.measuredLabel}</span>
+    </div>
+    <p class="small muted">
+      질문 {meta.questionCount}개의 점수를 합산한 지수, 브랜드 {meta.brandCount}개 중 상위 20곳과 정적 배포 플랫폼. AI 6곳({meta.aiPanel.join(' · ')})의 답변에서 브랜드가 언급된 빈도입니다.
+      <a class="source-line" href={genrankCategoryUrl()} target="_blank" rel="noopener"><b>출처: GenRank.com</b><span>· 카테고리 원문</span></a>
+    </p>
+    <ol class="rank-list">
+      {snapshot.category.top.slice(0, 20).map((b) => (
+        <li class={`rank-item ${b.brandId === 'vercel' ? 'is-emph' : ''}`}>
+          <span class="r-no">{b.rank}</span>
+          <span class="r-name">
+            {hosts.some((h) => h.id === b.brandId) ? (
+              <a href={url(`/host/${b.brandId}/`)}>{b.name}</a>
+            ) : (
+              <a href={genrankEntityUrl(b.entitySlug)} target="_blank" rel="noopener">{b.name}</a>
+            )}
+            {hosts.some((h) => h.id === b.brandId) && (
+              <span class="r-sub">호스팅 상세 페이지 · <a href={genrankEntityUrl(b.entitySlug)} target="_blank" rel="noopener">GenRank 원문</a></span>
+            )}
+          </span>
+          <span class="r-score">{b.score.toFixed(1)}</span>
+        </li>
+      ))}
+      {snapshot.category.top.filter((b) => b.rank > 20).map((b) => (
+        <li class="rank-item is-emph">
+          <span class="r-no">{b.rank}</span>
+          <span class="r-name">
+            <a href={url(`/host/${b.brandId}/`)}>{b.name}</a>
+            <span class="r-sub">정적 배포·PaaS · <a href={genrankEntityUrl(b.entitySlug)} target="_blank" rel="noopener">GenRank 원문</a></span>
+          </span>
+          <span class="r-score">{b.score.toFixed(1)}</span>
+        </li>
+      ))}
+    </ol>
+    <p class="tiny">
+      21~50위와 질문별 28개 브랜드 전체 순위표는 재배포하지 않습니다. <a href={url('/c/services-hosting/')}>카테고리 허브</a>에서 질문 5개와 상위 브랜드만 더 볼 수 있습니다.
+      점수는 카테고리 안에서만 비교하세요.
+    </p>
+  </section>
+
+  <section class="section" aria-labelledby="questions-title">
+    <div class="section-head">
+      <h2 id="questions-title">질문 5개 — AI 6곳이 실제로 이렇게 답했다</h2>
+      <span class="count"><a href={url('/q/')}>전체 보기 →</a></span>
+    </div>
+    <ul class="row-list">
+      {snapshot.questions.map((q) => (
+        <li>
+          <a class="row-link" href={url(`/q/${q.slug}/`)}>
+            <span>
+              <span class="row-title">{q.title}</span>
+              <span class="r-sub" style="display:block;font-size:12.5px;color:var(--ink-3);font-weight:400">
+                1위 {q.top[0].name} {q.top[0].mentioned ?? ''} · {q.top[0].score.toFixed(1)} · 브랜드 {q.brandCount}곳
+              </span>
+            </span>
+            <span class="row-meta">질문 점수 {q.questionIndex}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="section" aria-labelledby="hosts-title">
+    <div class="section-head">
+      <h2 id="hosts-title">호스팅 20곳 — 순위·공개 요금·무료 한도</h2>
+      <span class="count">요금 확인일 2026-12-24~25</span>
+    </div>
+    <ul class="row-list">
+      {hosts.map((h) => {
+        const b = brandByBrandId(h.brandId);
+        return (
+          <li>
+            <a class="row-link" href={url(`/host/${h.id}/`)}>
+              <span>
+                <span class="row-title">{h.name}</span>
+                <span class="r-sub" style="display:block;font-size:12.5px;color:var(--ink-3);font-weight:400">
+                  {h.pricingStatus === 'verified'
+                    ? `공개 요금 확인 · ${h.plans.length}개 플랜`
+                    : h.pricingStatus === 'partial'
+                      ? '최저가만 확인 · 상세 미수집'
+                      : '스냅샷 예시 / API 연동 예정'}
+                </span>
+              </span>
+              <span class="row-meta">{b ? `${b.rank}위 · ${b.score.toFixed(1)}` : '카테고리 50위 밖'}</span>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+    <p class="tiny">
+      {unverifiedHosts.length > 0
+        ? `가격 페이지를 확인하지 못한 곳은 '스냅샷 예시 / API 연동 예정'으로 표시합니다(현재 ${unverifiedHosts.length}곳).`
+        : `20곳 모두 공식 가격 페이지를 확인했습니다(최저가만 확인 ${partialHosts.length}곳).`}
+      확인된 {verified.length}곳은 출처 URL과 확인일을 각 페이지에 표기합니다.
+      최저가만 확인: {partialHosts.map((h) => h.name).join(', ') || '없음'} · 가격 미수집: {unverifiedHosts.map((h) => h.name).join(', ') || '없음'}.
+    </p>
+  </section>
+
+  <section class="section" aria-labelledby="next-title">
+    <div class="section-head">
+      <h2 id="next-title">결과를 봤으면 이어서 할 일</h2>
+      <span class="count">3단계</span>
+    </div>
+    <ol class="row-list">
+      <li>
+        <a class="row-link" href={url('/ops/')}>
+          <span class="row-title">1. 보안 12항목 체크 — 배포 전날 밤에 혼자 확인하기</span>
+          <span class="row-meta">체크 → 남은 리스크 요약</span>
+        </a>
+      </li>
+      <li>
+        <a class="row-link" href={url('/calc/')}>
+          <span class="row-title">2. 내 조건 저장 — 방문·트래픽·팀원·환율을 넣고 이 브라우저에 저장</span>
+          <span class="row-meta">localStorage</span>
+        </a>
+      </li>
+      <li>
+        <a class="row-link" href={url('/q/hosting-best-general-2/')}>
+          <span class="row-title">3. AI 답변 원문과 비교 — '저렴한 웹호스팅 추천해 줘' 6개 AI 답변</span>
+          <span class="row-meta">2026-12-20 받은 답변</span>
+        </a>
+      </li>
+    </ol>
+  </section>
+
+  <section class="section prose" aria-labelledby="faq-title">
+    <div class="section-head">
+      <h2 id="faq-title">자주 묻는 질문</h2>
+    </div>
+    {faqs.map((f) => (
+      <details style="border-bottom:1px solid var(--rule-soft);padding:10px 0">
+        <summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center">{f.q}</summary>
+        <p class="small" style="margin:6px 0 0">{f.a}</p>
+      </details>
+    ))}
+  </section>
+
+  <section class="section prose">
+    <p class="tiny">
+      계산 가정: 1GB=1024MB, 공개 요금표 기준(확인일 2026-12-24~25), 환율 1 USD={formatNumber(s.usdKrw)}원·1 EUR={formatNumber(s.eurKrw)}원({fx.source}, {fx.fetchedAtKst}),
+      카드 해외이용 수수료 {s.cardFeePct}%, 부가세 10%는 공급가에 더합니다. 실제 계약 조건·프로모션·환율·세금에 따라 달라집니다.
+      더 자세한 내용은 <a href={url('/sources/')}>출처·기준일</a>과 <a href={url('/method/')}>계산 방법</a>에 있습니다.
+    </p>
+  </section>
+</Base>
+---

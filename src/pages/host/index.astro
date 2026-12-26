@@ -1,0 +1,84 @@
+---
+import Base from '../../layouts/Base.astro';
+import { hosts, snapshot, url, brandByBrandId, genrankCategoryUrl } from '../../lib/catalog';
+import { HOST_TYPE_LABEL, SELF_OPS_BY_TYPE, formatKrw, formatUsd, formatEur } from '../../lib/settle';
+import { breadcrumbLd } from '../../lib/seo';
+
+const meta = snapshot.meta;
+const title = `호스팅 20곳 — AI 추천 순위·공개 요금·무료 한도·보안 항목 (${meta.edition}) | 배포 전 청구서`;
+const description = `GenRank.com ${meta.edition}주 호스팅 순위와 공식 공개 요금을 한곳에: 카페24 450원~ · Hostinger $2.99(갱신 $10.99) · Dothome 무료(15GB) · Gabia 4,950원 · Vercel Hobby 0원(100GB) · Cloudflare Pages 정적 무제한 · Vultr $2.50 · DigitalOcean $4 · Oracle Always Free · AWS Lightsail $3.50~ · GCP e2-micro 무료 · Azure Static Web Apps 100GB · NCP Micro 1년 무료 · Render 무료 · Railway $5 · Fly.io $2.19~. 확인일 2026-12-24~25 · 출처: GenRank.com.`;
+
+const jsonLd = [
+  breadcrumbLd([
+    { name: '배포 전 청구서', path: '/' },
+    { name: '호스팅 20곳', path: '/host/' },
+  ]),
+];
+
+function planPriceLabel(h: (typeof hosts)[number]): string {
+  if (h.plans.length === 0) return '가격 미수집';
+  const p = h.plans[0];
+  const base = p.currency === 'KRW' ? formatKrw(p.monthly) : p.currency === 'USD' ? formatUsd(p.monthly) : formatEur(p.monthly);
+  return p.monthly === 0 ? '0원' : `${base}~`;
+}
+---
+
+<Base title={title} description={description} ogSlug="host-index" jsonLd={jsonLd} showSourceNote>
+  <div class="eyebrow">
+    <span>호스팅 20곳 · 공개 요금 확인일 2026-12-24~25</span>
+    <a class="source-line" href={genrankCategoryUrl()} target="_blank" rel="noopener">
+      <b>출처: GenRank.com</b><span>· {meta.measuredLabel}</span>
+    </a>
+  </div>
+  <h1 class="page-title">호스팅 20곳 — 순위·요금·무료 한도·보안 노동</h1>
+  <p class="page-lede">
+    GenRank {meta.edition}주 호스팅 카테고리 상위권과 정적 배포·PaaS·클라우드 플랫폼 20곳입니다. 각 호스팅 공식 가격 페이지에서 직접 확인한 요금·한도·초과 단가를 실었고
+    (확인일 2026-12-24~25), 최저가만 확인한 곳은 요금 상태를 따로 표시합니다.
+  </p>
+
+  <div class="ledger-wrap">
+    <table class="ledger">
+      <thead>
+        <tr>
+          <th scope="col">호스팅</th>
+          <th scope="col" class="num">GenRank</th>
+          <th scope="col" class="hide-sm">유형</th>
+          <th scope="col" class="num">최저 공개가</th>
+          <th scope="col" class="num">직접 할 보안</th>
+          <th scope="col" class="hide-sm">요금 상태</th>
+        </tr>
+      </thead>
+      <tbody>
+        {hosts.map((h) => {
+          const b = brandByBrandId(h.brandId);
+          return (
+            <tr>
+              <td class="who">
+                <a href={url(`/host/${h.id}/`)}>{h.name}</a>
+                {h.koName && h.koName !== h.name && <span class="plan-name">{h.koName}</span>}
+              </td>
+              <td class="num">{b ? `${b.rank}위 · ${b.score.toFixed(1)}` : '50위 밖'}</td>
+              <td class="hide-sm small">{HOST_TYPE_LABEL[h.type]}</td>
+              <td class="num">{planPriceLabel(h)}</td>
+              <td class="num ops">{SELF_OPS_BY_TYPE[h.type].length}개</td>
+              <td class="hide-sm small">
+                {h.pricingStatus === 'verified' ? '공개 요금 확인' : h.pricingStatus === 'partial' ? '최저가만 확인' : '스냅샷 예시 / API 연동 예정'}
+              </td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  </div>
+
+  <section class="section prose">
+    <p class="small">
+      <a href={url('/calc/')}>내 조건으로 계산하기 →</a> · <a href={url('/c/services-hosting/')}>카테고리 순위 허브</a> ·
+      <a href={url('/sources/')}>출처·기준일</a> · <a href={url('/ops/')}>보안 12항목</a>
+    </p>
+    <p class="tiny">
+      '직접 할 보안'은 그 호스팅 유형에서 사용자가 직접 해야 하는 보안·운영 12항목 수입니다(정적 PaaS 9 · 국내 공유호스팅 10 · VPS/클라우드 12).
+      최저 공개가는 각 호스팅의 첫 번째 플랜 기준이며 약정·프로모션·부가세에 따라 달라집니다.
+    </p>
+  </section>
+</Base>
