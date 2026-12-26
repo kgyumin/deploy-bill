@@ -41,7 +41,7 @@ const jsonLd = [
       <tbody>
         <tr><td class="who"><strong>출처</strong></td><td class="mono">{meta.source}</td></tr>
         <tr><td class="who"><strong>측정 주</strong></td><td class="mono">{meta.edition} · {meta.measuredAt} 측정</td></tr>
-        <tr><td class="who"><strong>방법론</strong></td><td class="mono">v{meta.methodology} · AI {meta.aiPanel.length}곳</td></tr>
+        <tr><td class="who"><strong>방법론</strong></td><td class="mono">{meta.methodology} · AI {meta.aiPanel.length}곳</td></tr>
         <tr><td class="who"><strong>카테고리</strong></td><td>{meta.categoryName} · 질문 {meta.questionCount} · 브랜드 {meta.brandCount}</td></tr>
         <tr><td class="who"><strong>수집</strong></td><td class="mono">{meta.fetchedAt} · {meta.fetchedVia} · apiSynced={String(meta.apiSynced)}</td></tr>
         <tr><td class="who"><strong>저장 파일</strong></td><td class="mono">src/data/snapshot-{meta.edition}.json</td></tr>

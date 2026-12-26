@@ -9,8 +9,24 @@ const hostIds = new Set(hosts.map((h) => h.id));
 const top15 = cat.top.filter((b) => b.rank <= 15);
 const historyBrands = Object.keys(cat.history.rows);
 
-const title = `호스팅·클라우드·도메인 AI 추천 순위 (${meta.edition}) — 질문 5개·브랜드 77 | 배포 전 청구서`;
-const description = `GenRank.com ${meta.edition}주(${meta.measuredAt} 측정, 방법론 ${meta.methodology}) 호스팅 카테고리: 카페24 167.4(1위) · 가비아 138.6 · Hostinger 124.2 · Dothome 55.2 · Vultr 53.1 · Vercel 18.0(27위). 질문 5개, AI 6곳 언급 수와 9주 추이, 출처: GenRank.com.`;
+const title = `호스팅·클라우드·도메인 AI 추천 순위 (${meta.edition}) — 질문 ${meta.questionCount}개·브랜드 ${meta.brandCount} | 배포 전 청구서`;
+const scoreOf = (id: string) => cat.top.find((b) => b.brandId === id);
+const descEntries = [
+  ['cafe24', '카페24'],
+  ['gabia', '가비아'],
+  ['hostinger', 'Hostinger'],
+  ['dothome', 'Dothome'],
+  ['vultr', 'Vultr'],
+  ['vercel', 'Vercel'],
+]
+  .map(([id, label]) => {
+    const b = scoreOf(id);
+    if (!b) return null;
+    return `${label} ${b.score.toFixed(1)}${id === 'cafe24' || id === 'vercel' ? `(${b.rank}위)` : ''}`;
+  })
+  .filter(Boolean)
+  .join(' · ');
+const description = `GenRank.com ${meta.edition}주(${meta.measuredAt} 측정, 방법론 ${meta.methodology}) 호스팅 카테고리: ${descEntries}. 질문 ${meta.questionCount}개, AI ${meta.aiPanel.length}곳 언급 수와 9주 추이, 출처: GenRank.com.`;
 
 const jsonLd = [
   datasetLd('GenRank.com 호스팅·클라우드·도메인 2026-52 스냅샷', description, '/c/services-hosting/', meta.measuredAt),
@@ -103,7 +119,7 @@ const aiColLabels = ['ChatGPT', '네이버 AI 브리핑', 'Claude', 'Gemini', '�
         </tbody>
       </table>
     </div>
-    <p class="tiny">숫자는 AI 서비스마다 그 브랜드를 언급한 답변 수입니다. 공개 페이지에 표시된 상위 15개 브랜드만 옮겼습니다.</p>
+    <p class="tiny">숫자는 AI 서비스마다 그 브랜드를 언급한 답변 수입니다. {meta.apiSynced ? 'GenRank API v2 응답에서 상위 15개 브랜드만' : '공개 페이지에 표시된 상위 15개 브랜드만'} 옮겼습니다.</p>
   </section>
 
   <section class="section" aria-labelledby="history-title">

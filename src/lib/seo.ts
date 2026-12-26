@@ -4,9 +4,12 @@ export type JsonLd = Record<string, unknown>;
 
 export function absoluteUrl(path: string): string {
   const site = (import.meta.env.SITE as string | undefined) ?? 'https://deploy-bill.github.io';
-  let p = path;
-  if (siteBase !== '/' && p.startsWith(siteBase)) {
-    p = p.slice(siteBase.length - 1) || '/';
+  let p = path || '/';
+  // base 경로(예: /deploy-bill)가 끝 슬래시 유무와 관계없이 이미 붙어 있으면 한 번만 남긴다.
+  // (홈 페이지의 Astro.url.pathname이 '/deploy-bill'처럼 끝 슬래시 없이 올 때 '/deploy-bill/deploy-bill'이 되던 문제)
+  const baseNoSlash = siteBase.replace(/\/+$/, '');
+  if (baseNoSlash && (p === baseNoSlash || p.startsWith(`${baseNoSlash}/`))) {
+    p = p.slice(baseNoSlash.length) || '/';
   }
   const withBase = url(p);
   const origin = site.endsWith('/') ? site.slice(0, -1) : site;

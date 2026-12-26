@@ -166,7 +166,7 @@ const trendRows = q.trend ? Object.keys(q.trend.rows) : [];
         {a.excluded.length > 0 && (
           <p class="ai-cites">제외 항목(브랜드·업체 아님): {a.excluded.join(' / ')}</p>
         )}
-        <p class="ai-cites">인용 출처: {a.citations.join(' · ')}</p>
+        <p class="ai-cites">인용 출처: {a.citations.length ? a.citations.join(' · ') : '없음'}</p>
       </article>
     ))}
     <p class="tiny" style="margin-top:8px">
@@ -216,7 +216,7 @@ const trendRows = q.trend ? Object.keys(q.trend.rows) : [];
   {q.trend && (
     <section class="section" aria-labelledby="trend-title">
       <div class="section-head">
-        <h2 id="trend-title">9주 순위 추이 (2026-44 ~ 2026-52)</h2>
+        <h2 id="trend-title">{q.trend.weeks.length}주 순위 추이 ({q.trend.weeks[0]} ~ {q.trend.weeks[q.trend.weeks.length - 1]})</h2>
         <span class="count">순위 · 낮을수록 앞</span>
       </div>
       <div class="ledger-wrap">
@@ -241,13 +241,16 @@ const trendRows = q.trend ? Object.keys(q.trend.rows) : [];
           </tbody>
         </table>
       </div>
+      <p class="tiny">
+        {meta.apiSynced ? '주별 순위는 GenRank API v2의 질문 주별 기록(모델별 언급·순위)에 GenRank 공개 산식(모델 가중치·로그 감쇠)을 적용해 이 질문 상위 10곳 사이에서 계산한 값입니다. 그 주에 언급이 없으면 —입니다.' : 'GenRank 질문 원문의 주별 순위 추이입니다.'}
+      </p>
     </section>
   )}
 
   <section class="section" aria-labelledby="cite-title">
     <div class="section-head">
       <h2 id="cite-title">이 질문 답변이 인용한 출처</h2>
-      <span class="count">2026-52</span>
+      <span class="count">{meta.edition}</span>
     </div>
     <div class="ledger-wrap">
       <table class="ledger">
@@ -270,7 +273,7 @@ const trendRows = q.trend ? Object.keys(q.trend.rows) : [];
       </table>
     </div>
     <p class="tiny">
-      GenRank 공개 페이지에 표시된 상위 출처만 옮겼습니다. 공식 가격 페이지가 아닌 블로그·제휴 글이 섞여 있는지 확인하고, 실제 요금은 <a href={url('/sources/')}>출처 페이지</a>의 공식 URL로 확인하세요.
+      {meta.apiSynced ? 'GenRank API v2 응답에서 이 질문의 AI 답변들이 인용한 출처를 집계했습니다.' : 'GenRank 공개 페이지에 표시된 상위 출처만 옮겼습니다.'} 공식 가격 페이지가 아닌 블로그·제휴 글이 섞여 있는지 확인하고, 실제 요금은 <a href={url('/sources/')}>출처 페이지</a>의 공식 URL로 확인하세요.
     </p>
   </section>
 

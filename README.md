@@ -16,7 +16,7 @@
 | 메인 계산기 | `/` | 기본 시나리오(월 방문 5만·2MB = 97.7GB·DB 없음·1인)가 미리 계산된 전표 + 실시간 계산기 |
 | 내 조건 계산기 | `/calc/` | 방문(로그 슬라이더)·페이지 MB·스토리지·DB·팀원·카드 수수료·첫 결제/갱신가·부가세 10%·설치비. 조건은 localStorage 저장 |
 | 호스팅 20곳 | `/host/`, `/host/{id}/` | GenRank 순위 + 공개 요금표(19곳 전체 확인 + Cafe24 최저가만) + 기본 시나리오 청구액 + 직접 할 보안 항목 + 주의점 |
-| GenRank 질문 5개 | `/q/`, `/q/{slug}/` | 순위 10곳·AI 6곳 답변(가중치·1순위·제외·인용 출처)·9주 추이·질문별 요금 연결 |
+| GenRank 질문 5개 | `/q/`, `/q/{slug}/` | 순위 10곳·AI 6곳 답변(가중치·1순위·언급·인용 출처)·9주 추이·질문별 요금 연결 |
 | 카테고리 허브 | `/c/services-hosting/` | 상위 20+5곳, AI별 언급 수, 9주 추이, 인용 출처 |
 | 상황별 시나리오 | `/stack/{contest-demo,static-blog,api-db-sideproject,small-shop,team-service}/` | 5가지 순간의 월 청구액 |
 | 트래픽 구간 | `/traffic/{10gb,100gb,1tb}/` | 트래픽이 늘 때 무료 한도가 어디서 끝나는지 |
@@ -55,7 +55,7 @@ npm run preview   # http://127.0.0.1:4321  (dist/ 정적 프리뷰)
 
 ```
 src/data/
-  snapshot-2026-52.json   # GenRank.com 2026-52 스냅샷 (공개 페이지에서 2026-12-24 직접 수집, apiSynced=false)
+  snapshot-2026-52.json   # GenRank.com 2026-52 스냅샷 (GenRank API v2로 2026-12-26 수집, apiSynced=true, fetchedVia=api-v2)
   current.json            # 현재 스냅샷 포인터 + stale 여부/문구
   hosts.json              # 호스팅 20곳 공개 요금표 (sourceUrl·checkedAt·pricingStatus·plans)
   fx.json                 # 환율 스냅샷 (1 USD=1,338.19원 / 1 EUR=1,428.93원, 2026-12-24 09:02 KST)
@@ -72,15 +72,19 @@ src/data/
 
 | 경로 | 쓰임 | 현재 상태 |
 |---|---|---|
-| `GET /runs?language=ko` | 최신 완료 주차(에디션) 확인 | `fetch_genrank.mjs` 구현 |
-| `GET /categories/services-hosting` | 카테고리 이름·질문·브랜드 수 | 스크립트 구현 · 현재 스냅샷은 공개 페이지에서 수집 |
-| `GET /categories/services-hosting/rankings?limit=50` | 카테고리 순위·점수 | 〃 |
-| `GET /categories/services-hosting/history?weeks=9&top=15` | 9주 순위 추이 | 〃 |
-| `GET /questions/{slug}/results?language=ko` ×5 | 질문별 순위·AI 답변·인용 출처 | 〃 (`hosting-best-general-2`, `hosting-best-general-3`, `web-hosting-providers-ko`, `hosting-choose-general`, `hosting-best-general`) |
-| `GET /models?language=ko`, `GET /methodology?language=ko` | AI 6곳 이름·방법론 표기 | 스크립트 구현 |
+| `GET /runs?language=ko&weeks=8` | 최신 완료 주차(에디션) 확인 | 구현 · 2026-12-26 호출(HTTP 200) |
+| `GET /methodology?language=ko`, `GET /models?language=ko` | 방법론 버전·AI 6곳 패널(가중치) | 구현 · 2026-12-26 호출 |
+| `GET /categories/services-hosting?language=ko` | 카테고리 이름·질문·브랜드 수 | 구현 · 2026-12-26 호출 |
+| `GET /categories/services-hosting/questions?language=ko&limit=100` | 질문별 우선순위 점수(rank.score) | 구현 · 2026-12-26 호출 |
+| `GET /categories/services-hosting/rankings?language=ko&limit=100` | 카테고리 순위·점수 | 구현 · 2026-12-26 호출 |
+| `GET /categories/services-hosting/history?language=ko&weeks=9&top=15` | 9주 카테고리 순위 추이 | 구현 · 2026-12-26 호출 |
+| `GET /categories/services-hosting/matrix?language=ko&limit=50` | AI 서비스별 언급 수(최근 4주) | 구현 · 2026-12-26 호출 |
+| `GET /categories/services-hosting/citations?language=ko&limit=20&urls=3` | 카테고리 답변 인용 출처 | 구현 · 2026-12-26 호출 |
+| `GET /questions/{slug}/results?language=ko` ×5 | 질문별 AI 답변·엔티티·인용 | 구현 · 2026-12-26 호출 (`hosting-best-general-2`, `hosting-best-general-3`, `web-hosting-providers-ko`, `hosting-choose-general`, `hosting-best-general`) |
+| `GET /questions/{slug}/history?language=ko&weeks=9` ×5 | 질문 주별·모델별 언급·순위 → 질문 점수·신뢰구간·주별 추이 계산 | 구현 · 2026-12-26 호출 |
 | `GET /entities/{id}/overview?language=ko` | 브랜드별 개요(선택 확장) | 미호출(설계만) — 스냅샷의 브랜드 페이지 링크로 대체 |
 
-> 2026-12-24 현재 API 키가 없어(공모전 가입·키 발급은 사용자 승인 후) 스냅샷은 **GenRank.com 공개 페이지(카테고리 1곳·질문 5곳)에서 직접 읽어** 만들었습니다(`meta.fetchedVia="public-pages"`, `apiSynced=false`). 새 API 응답 스냅샷을 받으면 `apiSynced=true`로 바뀌고 화면 안내 문구도 자동으로 사라집니다.
+> 2026-12-26 `GENRANK_API_KEY`로 `scripts/fetch_genrank.mjs --force`를 실행해 2026-52 스냅샷을 **GenRank API v2 응답으로 다시 받았습니다**(`meta.fetchedVia="api-v2"`, `apiSynced=true`, API 호출 19회 모두 HTTP 200). 화면 상단의 "공개 페이지 스냅샷" 안내는 자동으로 사라집니다. 질문 점수·95% 신뢰구간·질문 주별 순위는 API가 파생값을 주지 않아, 질문별 history의 주별·모델별 언급·순위에 GenRank 공개 방법론 산식(S = [1/(1+log10 r)] × w × 100, CI = 1.96 × sqrt(Σ w² s² / n) × 100)을 적용해 계산합니다 — 카테고리 순위·9주 카테고리 추이·AI 서비스별 언급 수·카테고리 인용 출처·질문 상위 10곳(점수·언급 수·신뢰구간)은 공개 페이지 수집본과 값이 일치함을 확인했습니다.
 
 ---
 
@@ -144,7 +148,7 @@ src/data/
 - 포함 트래픽이 공개되지 않은 플랜(Netlify 크레딧, Oracle 아웃바운드, Cafe24 사양, Vultr·Hetzner 포함량, Gabia 초과 단가, AWS Free plan)은 기본 요금만 반영하고 "포함 트래픽 미공개" 플래그를 띄웁니다.
 - Railway·Fly.io의 사용량 크레딧 플랜은 크레딧을 아웃바운드 단가로 환산한 간이 기준(100% 아웃바운드 사용 가정)입니다 — 실제로는 메모리·CPU·볼륨·Machine 비용이 같은 크레딧에서 함께 차감됩니다.
 - GenRank 순위 점수는 돈 계산에 직접 들어가지 않습니다. 순위는 후보를 고르는 입구이고 결과물은 청구액·보안 항목 수입니다.
-- API 응답 원문(response_text) 기반의 "무료 한도·환율·VAT 언급률" 통계는 API 키 연동 후 채울 예정이며, 현재는 공개 페이지의 언급 수·점수만 사용합니다.
+- API 응답 원문(response_text) 기반의 "무료 한도·환율·VAT 언급률" 통계는 아직 넣지 않았고, 화면에는 질문별 순위·언급 수·AI 6곳 답변의 브랜드 언급·인용 출처만 사용합니다.
 
 ---
 
@@ -211,8 +215,8 @@ grep -rn "genrank.com/api" dist/_astro || echo "0건"
 
 ## 9. 남은 일 (다음 단계)
 
-1. 공모전 개발 트랙 등록(Google 로그인 + SMS) → GenRank API 키 발급 → Actions Secret `GENRANK_API_KEY` 등록 (GitHub 저장소 생성·공개 배포는 완료)
-2. `GENRANK_API_KEY=... node scripts/fetch_genrank.mjs`로 API 응답 스냅샷 받기(현재 `apiSynced=false` → `true`), 응답 형식에 맞춰 `normalizeBrandRow` 보정
+1. (완료 2026-12-26) GenRank API 키를 볼트에 저장하고 `GENRANK_API_KEY` 주입으로 `scripts/fetch_genrank.mjs --force` 실행 → API v2 스냅샷(`apiSynced=true`) 재수집·재배포
+2. (남음·사용자) GitHub 저장소 Actions Secret `GENRANK_API_KEY` 등록 + `.github/workflows-template/weekly-snapshot.yml`을 `.github/workflows/`에 복사하면 주간 자동 갱신 활성화(토큰의 `workflows` 권한 필요)
 3. (완료) GitHub Pages 배포 — 소스 `main` · 정적 산출물 `gh-pages` 브랜치, `npm run build` 검증 유지
 4. 시연 영상(60~90초)·소개 글 — GenRank.com API·출처 표기 포함
 5. (완료 2026-12-25) 가격 미수집 8곳(IONOS·AWS·GCP·Azure·NCP·Render·Railway·Fly.io)을 공식 요금표에서 확인해 `hosts.json`에 반영 — 미수집 0곳. 남은 것: Cafe24 상세 플랜 사양 보강(현재 최저가만 확인), AWS EC2 등 종량제 세부 단가·GCP 서울 리전 단가 추가 확인

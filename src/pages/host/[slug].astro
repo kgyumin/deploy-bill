@@ -121,7 +121,7 @@ function money(p: { currency: string; monthly: number; monthlyRegular?: number }
     <div class="kpi">
       <span class="k-label">GenRank 카테고리</span>
       <span class="k-value">{entry ? `${entry.rank}위` : '50위 밖'}</span>
-      <span class="k-sub">{entry ? `점수 ${entry.score} · 브랜드 77곳 중` : '상위 50곳 밖'}</span>
+      <span class="k-sub">{entry ? `점수 ${entry.score} · 브랜드 ${meta.brandCount}곳 중` : '상위 50곳 밖'}</span>
     </div>
     <div class="kpi">
       <span class="k-label">최저 공개가</span>
@@ -258,7 +258,7 @@ function money(p: { currency: string; monthly: number; monthlyRegular?: number }
           </thead>
           <tbody>
             <tr>
-              <td class="who"><strong>답변 20개 중 언급</strong><span class="plan-name">{snapshot.category.aiMentions.period}</span></td>
+              <td class="who"><strong>답변 {snapshot.category.aiMentions.maxAnswers}개 중 언급</strong><span class="plan-name">{snapshot.category.aiMentions.period}</span></td>
               {aiMentions.map((v) => (
                 <td class="num">{v}</td>
               ))}
@@ -267,7 +267,7 @@ function money(p: { currency: string; monthly: number; monthlyRegular?: number }
         </table>
       </div>
     ) : (
-      <p class="small muted">공개 페이지의 AI 서비스별 언급 표(상위 15곳) 밖입니다. <a href={entityUrl} target="_blank" rel="noopener">GenRank.com 브랜드 원문</a>에서 확인하세요.</p>
+      <p class="small muted">{meta.apiSynced ? 'GenRank API v2의 AI 서비스별 언급 표' : '공개 페이지의 AI 서비스별 언급 표'}(상위 15곳) 밖입니다. <a href={entityUrl} target="_blank" rel="noopener">GenRank.com 브랜드 원문</a>에서 확인하세요.</p>
     )}
 
     {historyRow && (

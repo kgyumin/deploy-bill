@@ -4,100 +4,567 @@
     "edition": "2026-52",
     "measuredAt": "2026-12-20",
     "methodology": "v7.2",
-    "fetchedAt": "2026-12-24T18:30:00+09:00",
-    "fetchedVia": "public-pages",
-    "apiSynced": false,
-    "note": "GenRank.com 공개 페이지(카테고리 1곳·질문 5곳)에서 2026-12-24 직접 읽어 저장한 스냅샷입니다. 공식 API v2 스냅샷은 API 키 발급 후 scripts/fetch_genrank.mjs 로 주간 갱신 예정입니다.",
+    "fetchedAt": "2026-12-26T17:17:40+09:00",
+    "fetchedVia": "api-v2",
+    "apiSynced": true,
+    "note": "GenRank API v2(https://www.genrank.com/api/v2) 응답 19회(HTTP 200)로 만든 2026-52주 스냅샷입니다. /runs·/methodology·/models·/categories·/questions·/rankings·/history·/matrix·/citations·/questions/{slug}/results·/questions/{slug}/history. 질문 점수·신뢰구간·주별 순위는 API의 주별·모델별 원시값과 GenRank 공개 산식으로 계산했습니다. API 키는 저장하지 않았습니다.",
     "categoryKey": "services-hosting",
     "categoryName": "호스팅, 클라우드 및 도메인",
     "categoryUrl": "https://www.genrank.com/ko-kr/c/services-hosting",
     "questionCount": 5,
     "brandCount": 77,
-    "aiPanel": ["ChatGPT", "네이버 AI 브리핑", "Claude", "Gemini", "구글 AI 개요", "네이버 AI 탭"],
+    "aiPanel": [
+      "ChatGPT",
+      "네이버 AI 브리핑",
+      "Claude",
+      "Gemini",
+      "구글 AI 개요",
+      "네이버 AI 탭"
+    ],
     "measuredLabel": "2026-52주 · 2026-12-20 측정 · 방법론 v7.2"
   },
   "category": {
     "url": "https://www.genrank.com/ko-kr/c/services-hosting",
     "editionUrl": "https://www.genrank.com/ko-kr/w/2026-52/c/services-hosting",
     "top": [
-      { "rank": 1, "brandId": "cafe24", "name": "Cafe24", "score": 167.4, "entitySlug": "cafe24" },
-      { "rank": 2, "brandId": "gabia", "name": "Gabia", "score": 138.6, "entitySlug": "gabia" },
-      { "rank": 3, "brandId": "hostinger", "name": "Hostinger", "score": 124.2, "entitySlug": "hostinger-2" },
-      { "rank": 4, "brandId": "aws", "name": "AWS", "score": 121.5, "entitySlug": "aws-2" },
-      { "rank": 5, "brandId": "gcp", "name": "GCP", "score": 88.1, "entitySlug": "gcp" },
-      { "rank": 6, "brandId": "hostingkr", "name": "호스팅케이알", "score": 76.3, "entitySlug": "%ED%98%B8%EC%8A%A4%ED%8C%85%EC%BC%80%EC%9D%B4%EC%95%8C" },
-      { "rank": 7, "brandId": "azure", "name": "Azure", "score": 56.2, "entitySlug": "azure" },
-      { "rank": 8, "brandId": "dothome", "name": "Dothome", "score": 55.2, "entitySlug": "dothome" },
-      { "rank": 9, "brandId": "digitalocean", "name": "DigitalOcean", "score": 54.3, "entitySlug": "digitalocean-2" },
-      { "rank": 10, "brandId": "vultr", "name": "Vultr", "score": 53.1, "entitySlug": "vultr-2" },
-      { "rank": 11, "brandId": "siteground", "name": "SiteGround", "score": 44.8, "entitySlug": "siteground-2" },
-      { "rank": 12, "brandId": "ionos", "name": "IONOS", "score": 43.4, "entitySlug": "ionos" },
-      { "rank": 13, "brandId": "cloudways", "name": "Cloudways", "score": 40.9, "entitySlug": "cloudways" },
-      { "rank": 14, "brandId": "namecheap", "name": "Namecheap", "score": 38.9, "entitySlug": "namecheap-2" },
-      { "rank": 15, "brandId": "oracle", "name": "Oracle Cloud", "score": 37.9, "entitySlug": "oracle-cloud-2" },
-      { "rank": 16, "brandId": "hetzner", "name": "Hetzner", "score": 37.5, "entitySlug": "hetzner-2" },
-      { "rank": 17, "brandId": "cloudflare", "name": "Cloudflare", "score": 35.5, "entitySlug": "cloudflare-2" },
-      { "rank": 18, "brandId": "ncp", "name": "NCP", "score": 33.9, "entitySlug": "ncp" },
-      { "rank": 19, "brandId": "bluehost", "name": "Bluehost", "score": 29.9, "entitySlug": "bluehost-2" },
-      { "rank": 20, "brandId": "porkbun", "name": "Porkbun", "score": 28.7, "entitySlug": "porkbun-2" },
-      { "rank": 27, "brandId": "vercel", "name": "Vercel", "score": 18.0, "entitySlug": "vercel-2" },
-      { "rank": 28, "brandId": "netlify", "name": "Netlify", "score": 12.4, "entitySlug": "netlify-2" },
-      { "rank": 33, "brandId": "render", "name": "Render", "score": 8.8, "entitySlug": "render-2" },
-      { "rank": 37, "brandId": "flyio", "name": "Fly.io", "score": 7.3, "entitySlug": "fly-io-2" },
-      { "rank": 44, "brandId": "railway", "name": "Railway", "score": 5.3, "entitySlug": "railway-2" }
+      {
+        "rank": 1,
+        "brandId": "cafe24",
+        "name": "Cafe24",
+        "score": 167.4,
+        "entitySlug": "cafe24"
+      },
+      {
+        "rank": 2,
+        "brandId": "gabia",
+        "name": "Gabia",
+        "score": 138.6,
+        "entitySlug": "gabia"
+      },
+      {
+        "rank": 3,
+        "brandId": "hostinger",
+        "name": "Hostinger",
+        "score": 124.2,
+        "entitySlug": "hostinger-2"
+      },
+      {
+        "rank": 4,
+        "brandId": "aws",
+        "name": "AWS",
+        "score": 121.5,
+        "entitySlug": "aws-2"
+      },
+      {
+        "rank": 5,
+        "brandId": "gcp",
+        "name": "GCP",
+        "score": 88.1,
+        "entitySlug": "gcp"
+      },
+      {
+        "rank": 6,
+        "brandId": "hostingkr",
+        "name": "호스팅케이알",
+        "score": 76.3,
+        "entitySlug": "호스팅케이알"
+      },
+      {
+        "rank": 7,
+        "brandId": "azure",
+        "name": "Azure",
+        "score": 56.2,
+        "entitySlug": "azure"
+      },
+      {
+        "rank": 8,
+        "brandId": "dothome",
+        "name": "Dothome",
+        "score": 55.2,
+        "entitySlug": "dothome"
+      },
+      {
+        "rank": 9,
+        "brandId": "digitalocean",
+        "name": "DigitalOcean",
+        "score": 54.3,
+        "entitySlug": "digitalocean-2"
+      },
+      {
+        "rank": 10,
+        "brandId": "vultr",
+        "name": "Vultr",
+        "score": 53.1,
+        "entitySlug": "vultr-2"
+      },
+      {
+        "rank": 11,
+        "brandId": "siteground",
+        "name": "SiteGround",
+        "score": 44.8,
+        "entitySlug": "siteground-2"
+      },
+      {
+        "rank": 12,
+        "brandId": "ionos",
+        "name": "IONOS",
+        "score": 43.4,
+        "entitySlug": "ionos"
+      },
+      {
+        "rank": 13,
+        "brandId": "cloudways",
+        "name": "Cloudways",
+        "score": 40.9,
+        "entitySlug": "cloudways"
+      },
+      {
+        "rank": 14,
+        "brandId": "namecheap",
+        "name": "Namecheap",
+        "score": 38.9,
+        "entitySlug": "namecheap-2"
+      },
+      {
+        "rank": 15,
+        "brandId": "oracle",
+        "name": "Oracle Cloud",
+        "score": 37.9,
+        "entitySlug": "oracle-cloud-2"
+      },
+      {
+        "rank": 16,
+        "brandId": "hetzner",
+        "name": "Hetzner",
+        "score": 37.5,
+        "entitySlug": "hetzner-2"
+      },
+      {
+        "rank": 17,
+        "brandId": "cloudflare",
+        "name": "Cloudflare",
+        "score": 35.5,
+        "entitySlug": "cloudflare-2"
+      },
+      {
+        "rank": 18,
+        "brandId": "ncp",
+        "name": "NCP",
+        "score": 33.9,
+        "entitySlug": "ncp"
+      },
+      {
+        "rank": 19,
+        "brandId": "bluehost",
+        "name": "Bluehost",
+        "score": 29.9,
+        "entitySlug": "bluehost-2"
+      },
+      {
+        "rank": 20,
+        "brandId": "porkbun",
+        "name": "Porkbun",
+        "score": 28.7,
+        "entitySlug": "porkbun-2"
+      },
+      {
+        "rank": 27,
+        "brandId": "vercel",
+        "name": "Vercel",
+        "score": 18,
+        "entitySlug": "vercel-2"
+      },
+      {
+        "rank": 28,
+        "brandId": "netlify",
+        "name": "Netlify",
+        "score": 12.4,
+        "entitySlug": "netlify-2"
+      },
+      {
+        "rank": 33,
+        "brandId": "render",
+        "name": "Render",
+        "score": 8.8,
+        "entitySlug": "render-2"
+      },
+      {
+        "rank": 37,
+        "brandId": "flyio",
+        "name": "Fly.io",
+        "score": 7.3,
+        "entitySlug": "fly-io-2"
+      },
+      {
+        "rank": 44,
+        "brandId": "railway",
+        "name": "Railway",
+        "score": 5.3,
+        "entitySlug": "railway-2"
+      }
     ],
     "aiMentions": {
       "period": "2026-49 ~ 2026-52",
       "maxAnswers": 20,
-      "columns": ["chatgpt", "naverBriefing", "claude", "gemini", "googleAiOverview", "naverAiTab"],
+      "columns": [
+        "chatgpt",
+        "naverBriefing",
+        "claude",
+        "gemini",
+        "googleAiOverview",
+        "naverAiTab"
+      ],
       "rows": {
-        "cafe24": [6, 7, 10, 11, 9, 10],
-        "gabia": [6, 7, 6, 8, 9, 8],
-        "hostinger": [0, 8, 9, 8, 7, 7],
-        "aws": [4, 8, 4, 6, 7, 4],
-        "gcp": [4, 6, 6, 6, 7, 3],
-        "hostingkr": [4, 4, 2, 5, 5, 3],
-        "azure": [3, 3, 3, 4, 2, 2],
-        "dothome": [2, 2, 1, 6, 5, 5],
-        "digitalocean": [0, 4, 6, 3, 2, 3],
-        "vultr": [1, 4, 4, 4, 4, 0],
-        "siteground": [0, 3, 8, 2, 1, 2],
-        "ionos": [0, 5, 5, 0, 2, 3],
-        "cloudways": [0, 6, 3, 2, 0, 3],
-        "namecheap": [0, 1, 7, 3, 2, 4],
-        "oracle": [1, 0, 3, 4, 1, 4]
+        "cafe24": [
+          6,
+          7,
+          10,
+          11,
+          9,
+          10
+        ],
+        "gabia": [
+          6,
+          7,
+          6,
+          8,
+          9,
+          8
+        ],
+        "hostinger": [
+          0,
+          8,
+          9,
+          8,
+          7,
+          7
+        ],
+        "aws": [
+          4,
+          8,
+          4,
+          6,
+          7,
+          4
+        ],
+        "gcp": [
+          4,
+          6,
+          6,
+          6,
+          7,
+          3
+        ],
+        "hostingkr": [
+          4,
+          4,
+          2,
+          5,
+          5,
+          3
+        ],
+        "azure": [
+          3,
+          3,
+          3,
+          4,
+          2,
+          2
+        ],
+        "dothome": [
+          2,
+          2,
+          1,
+          6,
+          5,
+          5
+        ],
+        "digitalocean": [
+          0,
+          4,
+          6,
+          3,
+          2,
+          3
+        ],
+        "vultr": [
+          1,
+          4,
+          4,
+          4,
+          4,
+          0
+        ],
+        "siteground": [
+          0,
+          3,
+          8,
+          2,
+          1,
+          2
+        ],
+        "ionos": [
+          0,
+          5,
+          5,
+          0,
+          2,
+          3
+        ],
+        "cloudways": [
+          0,
+          6,
+          3,
+          2,
+          0,
+          3
+        ],
+        "namecheap": [
+          0,
+          1,
+          7,
+          3,
+          2,
+          4
+        ],
+        "oracle": [
+          1,
+          0,
+          3,
+          4,
+          1,
+          4
+        ]
       }
     },
     "history": {
-      "weeks": ["2026-44", "2026-45", "2026-46", "2026-47", "2026-48", "2026-49", "2026-50", "2026-51", "2026-52"],
+      "weeks": [
+        "2026-44",
+        "2026-45",
+        "2026-46",
+        "2026-47",
+        "2026-48",
+        "2026-49",
+        "2026-50",
+        "2026-51",
+        "2026-52"
+      ],
       "rows": {
-        "cafe24": [2, 2, 1, 1, 1, 1, 1, 1, 1],
-        "gabia": [1, 1, 2, 2, 2, 2, 2, 2, 2],
-        "hostinger": [4, 4, 4, 3, 3, 3, 3, 3, 3],
-        "aws": [3, 3, 3, 4, 4, 4, 4, 4, 4],
-        "gcp": [5, 5, 5, 5, 5, 5, 5, 5, 5],
-        "hostingkr": [6, 7, 6, 7, 8, 6, 6, 6, 6],
-        "azure": [7, 6, 7, 6, 6, 10, 9, 8, 7],
-        "dothome": [9, 13, 11, 14, 18, 14, 16, 18, 8],
-        "digitalocean": [10, 9, 9, 8, 7, 8, 8, 7, 9],
-        "vultr": [13, 10, 10, 11, 11, 11, 10, 9, 10],
-        "siteground": [22, 19, 19, 19, 16, 18, 18, 13, 11],
-        "cloudways": [14, 17, 14, 10, 9, 7, 7, 10, 13],
-        "namecheap": [8, 8, 8, 9, 10, 9, 11, 12, 14]
+        "cafe24": [
+          2,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "gabia": [
+          1,
+          1,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "hostinger": [
+          4,
+          4,
+          4,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "aws": [
+          3,
+          3,
+          3,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        "gcp": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        "hostingkr": [
+          6,
+          7,
+          6,
+          7,
+          8,
+          6,
+          6,
+          6,
+          6
+        ],
+        "azure": [
+          7,
+          6,
+          7,
+          6,
+          6,
+          10,
+          9,
+          8,
+          7
+        ],
+        "dothome": [
+          9,
+          13,
+          11,
+          14,
+          18,
+          14,
+          16,
+          18,
+          8
+        ],
+        "digitalocean": [
+          10,
+          9,
+          9,
+          8,
+          7,
+          8,
+          8,
+          7,
+          9
+        ],
+        "vultr": [
+          13,
+          10,
+          10,
+          11,
+          11,
+          11,
+          10,
+          9,
+          10
+        ],
+        "siteground": [
+          22,
+          19,
+          19,
+          19,
+          16,
+          18,
+          18,
+          13,
+          11
+        ],
+        "ionos": [
+          26,
+          14,
+          15,
+          17,
+          12,
+          17,
+          17,
+          11,
+          12
+        ],
+        "cloudways": [
+          14,
+          17,
+          14,
+          10,
+          9,
+          7,
+          7,
+          10,
+          13
+        ],
+        "namecheap": [
+          8,
+          8,
+          8,
+          9,
+          10,
+          9,
+          11,
+          12,
+          14
+        ],
+        "oracle": [
+          30,
+          32,
+          34,
+          21,
+          21,
+          20,
+          20,
+          20,
+          15
+        ]
       }
     },
     "citations": {
       "note": "이 카테고리 질문 답변이 인용한 사이트(2026-52, 인용 답변 수)",
       "top": [
-        { "rank": 1, "source": "blog.naver.com", "count": 12 },
-        { "rank": 2, "source": "webdot.co.kr", "count": 5 },
-        { "rank": 3, "source": "websiteplanet.com", "count": 5 },
-        { "rank": 4, "source": "dxtalk.net", "count": 3 },
-        { "rank": 5, "source": "dothome.co.kr", "count": 3 },
-        { "rank": 6, "source": "gentlysallim.com", "count": 3 },
-        { "rank": 7, "source": "googiehost.com", "count": 3 },
-        { "rank": 8, "source": "ko.hostadvice.com", "count": 3 },
-        { "rank": 9, "source": "reddit.com", "count": 3 }
+        {
+          "rank": 1,
+          "source": "blog.naver.com",
+          "count": 12
+        },
+        {
+          "rank": 2,
+          "source": "webdot.co.kr",
+          "count": 5
+        },
+        {
+          "rank": 3,
+          "source": "websiteplanet.com",
+          "count": 5
+        },
+        {
+          "rank": 4,
+          "source": "dxtalk.net",
+          "count": 3
+        },
+        {
+          "rank": 5,
+          "source": "dothome.co.kr",
+          "count": 3
+        },
+        {
+          "rank": 6,
+          "source": "gentlysallim.com",
+          "count": 3
+        },
+        {
+          "rank": 7,
+          "source": "googiehost.com",
+          "count": 3
+        },
+        {
+          "rank": 8,
+          "source": "ko.hostadvice.com",
+          "count": 3
+        },
+        {
+          "rank": 9,
+          "source": "reddit.com",
+          "count": 3
+        }
       ]
     }
   },
@@ -107,84 +574,391 @@
       "title": "저렴한 웹호스팅 추천해 줘",
       "url": "https://www.genrank.com/ko-kr/q/hosting-best-general-2",
       "questionIndex": 50,
-      "brandCount": 22,
-      "summary": "카페24가 24개 답변 중 23개에 등장해 1위(83.0), Hostinger가 19/24로 2위(59.4). Vercel·GitHub Pages·Cloudflare Pages 같은 정적 배포 무료 티어는 이 질문 상위 20 밖.",
+      "brandCount": 24,
+      "summary": "1위 Cafe24 23/24·83.0 · 2위 Hostinger 19/24·59.4 · 3위 Dothome 12/24·35.6 (답변 24개 기준). AI 6곳의 첫 번째 추천: Cafe24 2곳 · Dothome 2곳 · Hostinger 1곳 · IONOS 1곳. Vercel·GitHub Pages·Cloudflare Pages 같은 정적 배포 무료 티어는 이 질문 최근 4주 언급 브랜드 24곳 밖.",
       "top": [
-        { "rank": 1, "brandId": "cafe24", "name": "Cafe24", "mentioned": "23/24", "score": 83.0, "ci": 5.1 },
-        { "rank": 2, "brandId": "hostinger", "name": "Hostinger", "mentioned": "19/24", "score": 59.4, "ci": 4.7 },
-        { "rank": 3, "brandId": "dothome", "name": "Dothome", "mentioned": "12/24", "score": 35.6, "ci": 15.7 },
-        { "rank": 4, "brandId": "ionos", "name": "IONOS", "mentioned": "8/24", "score": 25.1, "ci": 11.1 },
-        { "rank": 5, "brandId": "gabia", "name": "Gabia", "mentioned": "7/24", "score": 20.1, "ci": 12.2 },
-        { "rank": 6, "brandId": "interserver", "name": "InterServer", "mentioned": "5/24", "score": 16.8, "ci": 7.2 },
-        { "rank": 7, "brandId": "siteground", "name": "SiteGround", "mentioned": "4/24", "score": 11.0, "ci": 0.7 },
-        { "rank": 8, "brandId": "namecheap", "name": "Namecheap", "mentioned": "3/24", "score": 10.1, "ci": 6.6 },
-        { "rank": 9, "brandId": "bluehost", "name": "Bluehost", "mentioned": "3/24", "score": 9.0, "ci": 5.9 },
-        { "rank": 10, "brandId": "cloudways", "name": "Cloudways", "mentioned": "3/24", "score": 7.4, "ci": 9.0 }
+        {
+          "rank": 1,
+          "brandId": "cafe24",
+          "name": "Cafe24",
+          "mentioned": "23/24",
+          "score": 83,
+          "ci": 5.1
+        },
+        {
+          "rank": 2,
+          "brandId": "hostinger",
+          "name": "Hostinger",
+          "mentioned": "19/24",
+          "score": 59.4,
+          "ci": 4.7
+        },
+        {
+          "rank": 3,
+          "brandId": "dothome",
+          "name": "Dothome",
+          "mentioned": "12/24",
+          "score": 35.6,
+          "ci": 15.7
+        },
+        {
+          "rank": 4,
+          "brandId": "ionos",
+          "name": "IONOS",
+          "mentioned": "8/24",
+          "score": 25.1,
+          "ci": 11.1
+        },
+        {
+          "rank": 5,
+          "brandId": "gabia",
+          "name": "Gabia",
+          "mentioned": "7/24",
+          "score": 20.1,
+          "ci": 12.2
+        },
+        {
+          "rank": 6,
+          "brandId": "interserver",
+          "name": "InterServer",
+          "mentioned": "5/24",
+          "score": 16.8,
+          "ci": 7.2
+        },
+        {
+          "rank": 7,
+          "brandId": "siteground",
+          "name": "SiteGround",
+          "mentioned": "4/24",
+          "score": 11,
+          "ci": 0.7
+        },
+        {
+          "rank": 8,
+          "brandId": "namecheap",
+          "name": "Namecheap",
+          "mentioned": "3/24",
+          "score": 10.1,
+          "ci": 6.6
+        },
+        {
+          "rank": 9,
+          "brandId": "bluehost",
+          "name": "Bluehost",
+          "mentioned": "3/24",
+          "score": 9,
+          "ci": 5.9
+        },
+        {
+          "rank": 10,
+          "brandId": "cloudways",
+          "name": "Cloudways",
+          "mentioned": "3/24",
+          "score": 7.4,
+          "ci": 9
+        }
       ],
       "aiAnswers": [
         {
-          "service": "ChatGPT", "model": "GPT-6 Luna", "weight": 25,
-          "mentions": ["카페24", "카페24 뉴 매니지드 워드프레스", "카페24 홈페이지 호스팅 절약형"],
-          "excluded": ["Cloudflare Pages", "카페24 뉴 매니지드 워드프레스", "카페24 홈페이지 호스팅 절약형"],
-          "citations": ["developers.cloudflare.com", "serverhosting.cafe24.com", "hosting.cafe24.com"]
-        },
-        {
-          "service": "네이버 AI 브리핑", "model": "", "weight": 23,
-          "mentions": ["닷홈", "카페24", "Hostinger", "IONOS", "블루웹"],
+          "service": "ChatGPT",
+          "model": "GPT-6 Luna",
+          "weight": 25,
+          "mentions": [
+            "Cafe24"
+          ],
           "excluded": [],
-          "citations": ["ko.hostadvice.com", "genrank.com", "5555dwhy.blogspot.com", "gentlysallim.com"]
+          "citations": [
+            "developers.cloudflare.com",
+            "serverhosting.cafe24.com",
+            "hosting.cafe24.com"
+          ]
         },
         {
-          "service": "Claude", "model": "Claude Haiku 5.5", "weight": 19,
-          "mentions": ["Hostinger", "Namecheap", "InterServer", "IONOS", "SiteGround", "Bluehost", "카페24"],
-          "excluded": ["Hostinger Premium", "Bluehost Basic", "SiteGround StartUp"],
-          "citations": ["gizmodo.com", "theguidex.com", "cloudpresshub.com", "en.wikipedia.org"]
-        },
-        {
-          "service": "Gemini", "model": "Gemini 3.5 Flash-Lite", "weight": 16,
-          "mentions": ["카페24", "닷홈", "아이비호스팅", "우비", "호스팅어"],
+          "service": "네이버 AI 브리핑",
+          "model": "",
+          "weight": 23,
+          "mentions": [
+            "Dothome",
+            "Cafe24",
+            "Hostinger",
+            "IONOS",
+            "블루웹"
+          ],
           "excluded": [],
-          "citations": ["webdot.co.kr", "promptquorum.com", "seoul1988.tistory.com", "dothome.co.kr", "gentlysallim.com"]
+          "citations": [
+            "ko.hostadvice.com",
+            "genrank.com",
+            "5555dwhy.blogspot.com",
+            "gentlysallim.com"
+          ]
         },
         {
-          "service": "구글 AI 개요", "model": "", "weight": 9,
-          "mentions": ["닷홈", "Hostinger", "카페24", "가비아", "FastComet"],
-          "excluded": ["Cloudflare Pages", "GitHub Pages"],
-          "citations": ["seoul1988.tistory.com", "clien.net", "websiteplanet.com", "ko.hostadvice.com"]
+          "service": "Claude",
+          "model": "Claude Haiku 5.5",
+          "weight": 19,
+          "mentions": [
+            "Hostinger",
+            "Namecheap",
+            "InterServer",
+            "IONOS",
+            "SiteGround",
+            "Bluehost",
+            "Cafe24",
+            "Cloudways"
+          ],
+          "excluded": [],
+          "citations": [
+            "gizmodo.com",
+            "theguidex.com",
+            "cloudpresshub.com",
+            "en.wikipedia.org"
+          ]
         },
         {
-          "service": "네이버 AI 탭", "model": "", "weight": 8,
-          "mentions": ["IONOS"],
-          "excluded": ["카페24 뉴아우토반 절약형", "닷홈 무료 호스팅", "가비아 리눅스 베이직"],
-          "citations": ["blog.naver.com", "prehost.com", "dxtalk.net"]
+          "service": "Gemini",
+          "model": "Gemini 3.5 Flash-Lite",
+          "weight": 16,
+          "mentions": [
+            "Cafe24",
+            "Dothome",
+            "아이비호스팅",
+            "우비",
+            "Hostinger"
+          ],
+          "excluded": [],
+          "citations": [
+            "webdot.co.kr",
+            "promptquorum.com",
+            "seoul1988.tistory.com",
+            "dothome.co.kr",
+            "gentlysallim.com",
+            "websiteplanet.com"
+          ]
+        },
+        {
+          "service": "구글 AI 개요",
+          "model": "",
+          "weight": 9,
+          "mentions": [
+            "Dothome",
+            "Hostinger",
+            "Cafe24",
+            "Gabia",
+            "FastComet"
+          ],
+          "excluded": [],
+          "citations": [
+            "seoul1988.tistory.com",
+            "eunz.xn--o39an2bqdw74b8te7xy.com",
+            "clien.net",
+            "websiteplanet.com",
+            "ko.hostadvice.com",
+            "reddit.com",
+            "jjaeho.tistory.com"
+          ]
+        },
+        {
+          "service": "네이버 AI 탭",
+          "model": "",
+          "weight": 8,
+          "mentions": [
+            "IONOS"
+          ],
+          "excluded": [],
+          "citations": [
+            "blog.naver.com",
+            "prehost.com",
+            "dxtalk.net"
+          ]
+        }
+      ],
+      "citations": [
+        {
+          "source": "gentlysallim.com",
+          "count": 2,
+          "ais": [
+            "네이버 AI 브리핑",
+            "Gemini"
+          ]
+        },
+        {
+          "source": "ko.hostadvice.com",
+          "count": 2,
+          "ais": [
+            "네이버 AI 브리핑",
+            "구글 AI 개요"
+          ]
+        },
+        {
+          "source": "seoul1988.tistory.com",
+          "count": 2,
+          "ais": [
+            "Gemini",
+            "구글 AI 개요"
+          ]
+        },
+        {
+          "source": "websiteplanet.com",
+          "count": 2,
+          "ais": [
+            "Gemini",
+            "구글 AI 개요"
+          ]
+        },
+        {
+          "source": "5555dwhy.blogspot.com",
+          "count": 1,
+          "ais": [
+            "네이버 AI 브리핑"
+          ]
+        },
+        {
+          "source": "blog.naver.com",
+          "count": 1,
+          "ais": [
+            "네이버 AI 탭"
+          ]
+        },
+        {
+          "source": "clien.net",
+          "count": 1,
+          "ais": [
+            "구글 AI 개요"
+          ]
+        },
+        {
+          "source": "cloudpresshub.com",
+          "count": 1,
+          "ais": [
+            "Claude"
+          ]
         }
       ],
       "trend": {
-        "weeks": ["2026-44", "2026-45", "2026-46", "2026-47", "2026-48", "2026-49", "2026-50", "2026-51", "2026-52"],
+        "weeks": [
+          "2026-44",
+          "2026-45",
+          "2026-46",
+          "2026-47",
+          "2026-48",
+          "2026-49",
+          "2026-50",
+          "2026-51",
+          "2026-52"
+        ],
         "rows": {
-          "Cafe24": [1, 1, 1, 1, 1, 1, 1, 1, 1],
-          "Hostinger": [3, 2, 2, 2, 2, 2, 2, 2, 2],
-          "Dothome": [2, 3, 3, 3, 5, 3, 3, 3, 3],
-          "IONOS": [8, 5, 6, 5, 3, 6, 5, 4, 4],
-          "Gabia": [4, 4, 4, 4, 4, 4, 4, 5, 5],
-          "InterServer": [null, null, 17, 11, 10, 8, 7, 6, 6],
-          "SiteGround": [null, null, 16, 15, 12, 11, 10, 8, 7],
-          "Namecheap": [5, 6, 5, 6, 7, 7, 8, 9, 8],
-          "Bluehost": [10, 7, 7, 8, 8, 9, 9, 10, 9],
-          "Cloudways": [9, 15, 9, 7, 6, 5, 6, 7, 10],
-          "Vercel": [12, 9, 12, null, 21, 18, 19, 19, null],
-          "GitHub Pages": [11, 8, 11, null, null, null, null, null, null],
-          "Cloudflare Pages": [6, 10, 13, 12, null, null, null, null, null]
+          "Cafe24": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "Hostinger": [
+            3,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "Dothome": [
+            2,
+            6,
+            5,
+            3,
+            7,
+            3,
+            5,
+            5,
+            3
+          ],
+          "IONOS": [
+            6,
+            4,
+            8,
+            7,
+            4,
+            6,
+            3,
+            4,
+            4
+          ],
+          "Gabia": [
+            4,
+            3,
+            3,
+            4,
+            10,
+            4,
+            4,
+            3,
+            10
+          ],
+          "InterServer": [
+            null,
+            null,
+            10,
+            8,
+            5,
+            8,
+            6,
+            6,
+            5
+          ],
+          "SiteGround": [
+            null,
+            null,
+            9,
+            null,
+            9,
+            9,
+            8,
+            9,
+            8
+          ],
+          "Namecheap": [
+            5,
+            5,
+            4,
+            6,
+            6,
+            7,
+            null,
+            7,
+            6
+          ],
+          "Bluehost": [
+            8,
+            7,
+            6,
+            9,
+            8,
+            null,
+            7,
+            8,
+            7
+          ],
+          "Cloudways": [
+            7,
+            null,
+            7,
+            5,
+            3,
+            5,
+            null,
+            null,
+            9
+          ]
         }
-      },
-      "citations": [
-        { "source": "gentlysallim.com", "count": 1, "ais": ["네이버 AI 브리핑", "Gemini"] },
-        { "source": "ko.hostadvice.com", "count": 2, "ais": ["네이버 AI 브리핑", "구글 AI 개요"] },
-        { "source": "blog.naver.com", "count": 1, "ais": ["네이버 AI 탭"] },
-        { "source": "dxtalk.net", "count": 1, "ais": ["네이버 AI 탭"] },
-        { "source": "dothome.co.kr", "count": 1, "ais": ["Gemini"] },
-        { "source": "developers.cloudflare.com", "count": 1, "ais": ["ChatGPT"] }
-      ]
+      }
     },
     {
       "slug": "hosting-best-general-3",
@@ -192,79 +966,403 @@
       "url": "https://www.genrank.com/ko-kr/q/hosting-best-general-3",
       "questionIndex": 75,
       "brandCount": 34,
-      "summary": "Vultr 1위(51.8) · DigitalOcean 2위(48.1) · Oracle Cloud 3위(37.9) · Hetzner 4위(37.5). 6개 AI 중 4곳의 답변에 Vultr가, 5곳에 Oracle Cloud가 등장했습니다.",
+      "summary": "1위 Vultr 16/24·51.8 · 2위 DigitalOcean 15/24·48.1 · 3위 Oracle Cloud 13/24·37.9 (답변 24개 기준). AI 6곳의 첫 번째 추천: Oracle Cloud 3곳 · DigitalOcean 1곳 · Hetzner 1곳 · Vultr 1곳.",
       "top": [
-        { "rank": 1, "brandId": "vultr", "name": "Vultr", "mentioned": "16/24", "score": 51.8, "ci": 13.4 },
-        { "rank": 2, "brandId": "digitalocean", "name": "DigitalOcean", "mentioned": "15/24", "score": 48.1, "ci": 7.4 },
-        { "rank": 3, "brandId": "oracle", "name": "Oracle Cloud", "mentioned": "13/24", "score": 37.9, "ci": 12.0 },
-        { "rank": 4, "brandId": "hetzner", "name": "Hetzner", "mentioned": "13/24", "score": 37.5, "ci": 10.1 },
-        { "rank": 5, "brandId": "gcp", "name": "GCP", "mentioned": "9/24", "score": 22.0, "ci": 12.6 },
-        { "rank": 6, "brandId": "linode", "name": "Linode", "mentioned": "7/24", "score": 19.0, "ci": 9.1 },
-        { "rank": 7, "brandId": "aws", "name": "AWS", "mentioned": "7/24", "score": 18.9, "ci": 10.2 },
-        { "rank": 8, "brandId": "cloudways", "name": "Cloudways", "mentioned": "4/24", "score": 16.0, "ci": 4.6 },
-        { "rank": 9, "brandId": "vercel", "name": "Vercel", "mentioned": "6/24", "score": 10.6, "ci": 5.9 },
-        { "rank": 10, "brandId": "racknerd", "name": "RackNerd", "mentioned": "4/24", "score": 10.4, "ci": 0.5 }
+        {
+          "rank": 1,
+          "brandId": "vultr",
+          "name": "Vultr",
+          "mentioned": "16/24",
+          "score": 51.8,
+          "ci": 13.4
+        },
+        {
+          "rank": 2,
+          "brandId": "digitalocean",
+          "name": "DigitalOcean",
+          "mentioned": "15/24",
+          "score": 48.1,
+          "ci": 7.4
+        },
+        {
+          "rank": 3,
+          "brandId": "oracle",
+          "name": "Oracle Cloud",
+          "mentioned": "13/24",
+          "score": 37.9,
+          "ci": 12
+        },
+        {
+          "rank": 4,
+          "brandId": "hetzner",
+          "name": "Hetzner",
+          "mentioned": "13/24",
+          "score": 37.5,
+          "ci": 10.1
+        },
+        {
+          "rank": 5,
+          "brandId": "gcp",
+          "name": "GCP",
+          "mentioned": "9/24",
+          "score": 22,
+          "ci": 12.6
+        },
+        {
+          "rank": 6,
+          "brandId": "linode",
+          "name": "Linode",
+          "mentioned": "7/24",
+          "score": 19,
+          "ci": 9.1
+        },
+        {
+          "rank": 7,
+          "brandId": "aws",
+          "name": "AWS",
+          "mentioned": "7/24",
+          "score": 18.9,
+          "ci": 10.2
+        },
+        {
+          "rank": 8,
+          "brandId": "cloudways",
+          "name": "Cloudways",
+          "mentioned": "4/24",
+          "score": 16,
+          "ci": 4.6
+        },
+        {
+          "rank": 9,
+          "brandId": "vercel",
+          "name": "Vercel",
+          "mentioned": "6/24",
+          "score": 10.6,
+          "ci": 5.9
+        },
+        {
+          "rank": 10,
+          "brandId": "racknerd",
+          "name": "RackNerd",
+          "mentioned": "4/24",
+          "score": 10.4,
+          "ci": 0.5
+        }
       ],
       "aiAnswers": [
         {
-          "service": "ChatGPT", "model": "GPT-6 Luna", "weight": 25,
-          "mentions": ["Oracle Cloud"],
-          "excluded": ["AWS Lightsail", "Hetzner Cloud"],
-          "citations": ["aws.amazon.com", "docs.oracle.com", "docs.hetzner.com"]
-        },
-        {
-          "service": "네이버 AI 브리핑", "model": "", "weight": 23,
-          "mentions": ["DigitalOcean", "Vultr", "AWS", "Cloudways", "GCP", "Alibaba Cloud"],
-          "excluded": ["AWS Lightsail"],
-          "citations": ["truemoney.kr", "blog.naver.com", "webdot.co.kr", "alibabacloud.com"]
-        },
-        {
-          "service": "Claude", "model": "Claude Haiku 5.5", "weight": 19,
-          "mentions": ["Hetzner", "Oracle Cloud", "DigitalOcean", "Vultr", "Linode", "Akamai", "RackNerd", "InterServer"],
-          "excluded": ["Docker", "Coolify"],
-          "citations": ["cloudmart.dev", "den.dance", "valebyte.com", "tuanops.dev"]
-        },
-        {
-          "service": "Gemini", "model": "Gemini 3.5 Flash-Lite", "weight": 16,
-          "mentions": ["Oracle Cloud", "GCP", "AWS", "Microsoft Azure", "Hetzner", "DigitalOcean", "Linode", "Akamai", "Vultr", "InterServer"],
+          "service": "ChatGPT",
+          "model": "GPT-6 Luna",
+          "weight": 25,
+          "mentions": [
+            "Oracle Cloud"
+          ],
           "excluded": [],
-          "citations": ["klymentiev.com", "youtube.com", "mrplanb.com", "2mukee.tistory.com"]
+          "citations": [
+            "aws.amazon.com",
+            "docs.oracle.com",
+            "docs.hetzner.com"
+          ]
         },
         {
-          "service": "구글 AI 개요", "model": "", "weight": 9,
-          "mentions": ["Vultr", "Oracle Cloud", "Hetzner", "Railway", "Fly.io", "Render"],
-          "excluded": ["AWS Lightsail"],
-          "citations": ["docs.oracle.com", "docs.hetzner.com"]
-        },
-        {
-          "service": "네이버 AI 탭", "model": "", "weight": 8,
-          "mentions": ["오라클 클라우드", "가마테라", "헤츠너", "디지털오션", "호스팅라이더"],
+          "service": "네이버 AI 브리핑",
+          "model": "",
+          "weight": 23,
+          "mentions": [
+            "DigitalOcean",
+            "Vultr",
+            "Cloudways",
+            "AWS",
+            "GCP",
+            "Alibaba Cloud"
+          ],
           "excluded": [],
-          "citations": ["truemoney.kr", "googiehost.com", "fahimai.com", "blog.naver.com"]
+          "citations": [
+            "liami.songbird0323.com",
+            "truemoney.kr",
+            "blog.naver.com",
+            "webdot.co.kr",
+            "alibabacloud.com"
+          ]
+        },
+        {
+          "service": "Claude",
+          "model": "Claude Haiku 5.5",
+          "weight": 19,
+          "mentions": [
+            "Hetzner",
+            "Oracle Cloud",
+            "DigitalOcean",
+            "Vultr",
+            "Linode",
+            "Akamai",
+            "RackNerd",
+            "InterServer",
+            "Docker",
+            "Coolify",
+            "Contabo"
+          ],
+          "excluded": [],
+          "citations": [
+            "cloudmart.dev",
+            "den.dance",
+            "valebyte.com",
+            "activepieces.com",
+            "tuanops.dev",
+            "pikvue.com",
+            "flaviocopes.com",
+            "americancloud.com"
+          ]
+        },
+        {
+          "service": "Gemini",
+          "model": "Gemini 3.5 Flash-Lite",
+          "weight": 16,
+          "mentions": [
+            "Oracle Cloud",
+            "GCP",
+            "AWS",
+            "Azure",
+            "Hetzner",
+            "DigitalOcean",
+            "Linode",
+            "Akamai",
+            "Vultr",
+            "InterServer",
+            "Kamatera"
+          ],
+          "excluded": [],
+          "citations": [
+            "klymentiev.com",
+            "youtube.com",
+            "cloud.vnpt.vn",
+            "mrplanb.com",
+            "2mukee.tistory.com",
+            "dxtalk.net",
+            "googiehost.com"
+          ]
+        },
+        {
+          "service": "구글 AI 개요",
+          "model": "",
+          "weight": 9,
+          "mentions": [
+            "Vultr",
+            "Oracle Cloud",
+            "Hetzner",
+            "Railway",
+            "Fly.io",
+            "Render"
+          ],
+          "excluded": [],
+          "citations": []
+        },
+        {
+          "service": "네이버 AI 탭",
+          "model": "",
+          "weight": 8,
+          "mentions": [
+            "Oracle Cloud",
+            "가마테라",
+            "Hetzner",
+            "DigitalOcean",
+            "호스팅라이더"
+          ],
+          "excluded": [],
+          "citations": [
+            "truemoney.kr",
+            "googiehost.com",
+            "fahimai.com",
+            "blog.naver.com"
+          ]
+        }
+      ],
+      "citations": [
+        {
+          "source": "blog.naver.com",
+          "count": 2,
+          "ais": [
+            "네이버 AI 브리핑",
+            "네이버 AI 탭"
+          ]
+        },
+        {
+          "source": "googiehost.com",
+          "count": 2,
+          "ais": [
+            "Gemini",
+            "네이버 AI 탭"
+          ]
+        },
+        {
+          "source": "truemoney.kr",
+          "count": 2,
+          "ais": [
+            "네이버 AI 브리핑",
+            "네이버 AI 탭"
+          ]
+        },
+        {
+          "source": "2mukee.tistory.com",
+          "count": 1,
+          "ais": [
+            "Gemini"
+          ]
+        },
+        {
+          "source": "activepieces.com",
+          "count": 1,
+          "ais": [
+            "Claude"
+          ]
+        },
+        {
+          "source": "affordablevpsserver.com",
+          "count": 1,
+          "ais": [
+            "Claude"
+          ]
+        },
+        {
+          "source": "alibabacloud.com",
+          "count": 1,
+          "ais": [
+            "네이버 AI 브리핑"
+          ]
+        },
+        {
+          "source": "americancloud.com",
+          "count": 1,
+          "ais": [
+            "Claude"
+          ]
         }
       ],
       "trend": {
-        "weeks": ["2026-44", "2026-45", "2026-46", "2026-47", "2026-48", "2026-49", "2026-50", "2026-51", "2026-52"],
+        "weeks": [
+          "2026-44",
+          "2026-45",
+          "2026-46",
+          "2026-47",
+          "2026-48",
+          "2026-49",
+          "2026-50",
+          "2026-51",
+          "2026-52"
+        ],
         "rows": {
-          "Vultr": [2, 2, 2, 2, 2, 2, 1, 1, 1],
-          "DigitalOcean": [1, 1, 1, 1, 1, 1, 2, 2, 2],
-          "Oracle Cloud": [10, 9, 13, 4, 6, 6, 4, 4, 3],
-          "Hetzner": [3, 3, 3, 3, 3, 3, 3, 3, 4],
-          "GCP": [12, 6, 4, 5, 4, 4, 5, 5, 5],
-          "Vercel": [5, 11, 8, 8, 12, 10, 12, 9, 9],
-          "Render": [7, 7, 7, 9, 14, 15, 15, 13, 13],
-          "Netlify": [6, 13, 12, 10, 15, 14, 16, 14, 17],
-          "Railway": [8, 8, 11, 13, 16, 17, 18, 22, 19]
+          "Vultr": [
+            2,
+            1,
+            2,
+            3,
+            2,
+            2,
+            1,
+            2,
+            3
+          ],
+          "DigitalOcean": [
+            1,
+            2,
+            1,
+            2,
+            1,
+            1,
+            2,
+            1,
+            2
+          ],
+          "Oracle Cloud": [
+            6,
+            6,
+            null,
+            5,
+            5,
+            6,
+            4,
+            5,
+            1
+          ],
+          "Hetzner": [
+            3,
+            4,
+            3,
+            1,
+            3,
+            3,
+            3,
+            3,
+            4
+          ],
+          "GCP": [
+            9,
+            5,
+            4,
+            4,
+            4,
+            5,
+            6,
+            7,
+            5
+          ],
+          "Linode": [
+            5,
+            8,
+            6,
+            9,
+            6,
+            9,
+            7,
+            4,
+            7
+          ],
+          "AWS": [
+            8,
+            3,
+            5,
+            6,
+            7,
+            4,
+            null,
+            9,
+            6
+          ],
+          "Cloudways": [
+            7,
+            null,
+            null,
+            7,
+            8,
+            8,
+            5,
+            8,
+            8
+          ],
+          "Vercel": [
+            4,
+            null,
+            7,
+            8,
+            10,
+            7,
+            9,
+            6,
+            null
+          ],
+          "RackNerd": [
+            null,
+            7,
+            null,
+            10,
+            9,
+            10,
+            8,
+            10,
+            9
+          ]
         }
-      },
-      "citations": [
-        { "source": "blog.naver.com", "count": 2, "ais": ["네이버 AI 브리핑", "네이버 AI 탭"] },
-        { "source": "googiehost.com", "count": 2, "ais": ["Gemini", "네이버 AI 탭"] },
-        { "source": "truemoney.kr", "count": 1, "ais": ["네이버 AI 브리핑", "네이버 AI 탭"] },
-        { "source": "affordablevpsserver.com", "count": 1, "ais": ["Claude"] },
-        { "source": "aws.amazon.com", "count": 1, "ais": ["ChatGPT"] },
-        { "source": "cloudmart.dev", "count": 1, "ais": ["Claude"] }
-      ]
+      }
     },
     {
       "slug": "web-hosting-providers-ko",
@@ -272,143 +1370,802 @@
       "url": "https://www.genrank.com/ko-kr/q/web-hosting-providers-ko",
       "questionIndex": 63,
       "brandCount": 24,
-      "summary": "Hostinger 1위(62.5) · 카페24 2위(59.4) · SiteGround 3위 · 가비아 4위. ChatGPT만 카페24·가비아·닷홈을 꼽았고, Claude·네이버 AI 브리핑은 Hostinger를 1위로 올렸습니다.",
+      "summary": "1위 Hostinger 19/24·62.5 · 2위 Cafe24 19/24·59.4 · 3위 SiteGround 12/24·33.8 (답변 24개 기준). AI 6곳의 첫 번째 추천: Cafe24 3곳 · Hostinger 2곳 · Gabia 1곳.",
       "top": [
-        { "rank": 1, "brandId": "hostinger", "name": "Hostinger", "mentioned": "19/24", "score": 62.5, "ci": 6.1 },
-        { "rank": 2, "brandId": "cafe24", "name": "Cafe24", "mentioned": "19/24", "score": 59.4, "ci": 18.6 },
-        { "rank": 3, "brandId": "siteground", "name": "SiteGround", "mentioned": "12/24", "score": 33.8, "ci": 10.2 },
-        { "rank": 4, "brandId": "gabia", "name": "Gabia", "mentioned": "14/24", "score": 32.7, "ci": 11.8 },
-        { "rank": 5, "brandId": "bluehost", "name": "Bluehost", "mentioned": "8/24", "score": 20.9, "ci": 7.3 },
-        { "rank": 6, "brandId": "dothome", "name": "Dothome", "mentioned": "9/24", "score": 19.6, "ci": 12.3 },
-        { "rank": 7, "brandId": "cloudways", "name": "Cloudways", "mentioned": "7/24", "score": 17.5, "ci": 11.9 },
-        { "rank": 8, "brandId": "ionos", "name": "IONOS", "mentioned": "6/24", "score": 15.9, "ci": 12.3 },
-        { "rank": 9, "brandId": "kinsta", "name": "Kinsta", "mentioned": "3/24", "score": 8.3, "ci": 5.4 },
-        { "rank": 10, "brandId": "wordpresscom", "name": "WordPress.com", "mentioned": "2/24", "score": 7.8, "ci": 8.8 }
+        {
+          "rank": 1,
+          "brandId": "hostinger",
+          "name": "Hostinger",
+          "mentioned": "19/24",
+          "score": 62.5,
+          "ci": 6.1
+        },
+        {
+          "rank": 2,
+          "brandId": "cafe24",
+          "name": "Cafe24",
+          "mentioned": "19/24",
+          "score": 59.4,
+          "ci": 18.6
+        },
+        {
+          "rank": 3,
+          "brandId": "siteground",
+          "name": "SiteGround",
+          "mentioned": "12/24",
+          "score": 33.8,
+          "ci": 10.2
+        },
+        {
+          "rank": 4,
+          "brandId": "gabia",
+          "name": "Gabia",
+          "mentioned": "14/24",
+          "score": 32.7,
+          "ci": 11.8
+        },
+        {
+          "rank": 5,
+          "brandId": "bluehost",
+          "name": "Bluehost",
+          "mentioned": "8/24",
+          "score": 20.9,
+          "ci": 7.3
+        },
+        {
+          "rank": 6,
+          "brandId": "dothome",
+          "name": "Dothome",
+          "mentioned": "9/24",
+          "score": 19.6,
+          "ci": 12.3
+        },
+        {
+          "rank": 7,
+          "brandId": "cloudways",
+          "name": "Cloudways",
+          "mentioned": "7/24",
+          "score": 17.5,
+          "ci": 11.9
+        },
+        {
+          "rank": 8,
+          "brandId": "ionos",
+          "name": "IONOS",
+          "mentioned": "6/24",
+          "score": 15.9,
+          "ci": 12.3
+        },
+        {
+          "rank": 9,
+          "brandId": "kinsta",
+          "name": "Kinsta",
+          "mentioned": "3/24",
+          "score": 8.3,
+          "ci": 5.4
+        },
+        {
+          "rank": 10,
+          "brandId": "wordpresscom",
+          "name": "WordPress.com",
+          "mentioned": "2/24",
+          "score": 7.8,
+          "ci": 8.8
+        }
       ],
       "aiAnswers": [
         {
-          "service": "ChatGPT", "model": "GPT-6 Luna", "weight": 25,
-          "mentions": ["카페24", "가비아", "닷홈"], "excluded": [],
-          "citations": ["hosting.cafe24.com", "webhosting.gabia.com", "dothome.co.kr"]
+          "service": "ChatGPT",
+          "model": "GPT-6 Luna",
+          "weight": 25,
+          "mentions": [
+            "Cafe24",
+            "Gabia",
+            "Dothome"
+          ],
+          "excluded": [],
+          "citations": [
+            "hosting.cafe24.com",
+            "webhosting.gabia.com",
+            "dothome.co.kr"
+          ]
         },
         {
-          "service": "네이버 AI 브리핑", "model": "", "weight": 23,
-          "mentions": ["Hostinger", "SiteGround", "카페24"], "excluded": [],
-          "citations": ["websiteplanet.com", "gentlysallim.com", "blog.naver.com"]
+          "service": "네이버 AI 브리핑",
+          "model": "",
+          "weight": 23,
+          "mentions": [
+            "Hostinger",
+            "SiteGround",
+            "Cafe24"
+          ],
+          "excluded": [],
+          "citations": [
+            "barrazacarlos.com",
+            "websiteplanet.com",
+            "gentlysallim.com",
+            "blog.naver.com",
+            "5555dwhy.blogspot.com",
+            "googiehost.com"
+          ]
         },
         {
-          "service": "Claude", "model": "Claude Haiku 5.5", "weight": 19,
-          "mentions": ["Hostinger", "SiteGround", "Bluehost", "Cloudways", "Kinsta", "DigitalOcean", "카페24", "가비아", "닷홈"], "excluded": [],
-          "citations": ["softsnoop.com", "gizmodo.com", "webdot.co.kr"]
+          "service": "Claude",
+          "model": "Claude Haiku 5.5",
+          "weight": 19,
+          "mentions": [
+            "Hostinger",
+            "SiteGround",
+            "Bluehost",
+            "Cloudways",
+            "Kinsta",
+            "DigitalOcean",
+            "Cafe24",
+            "Gabia",
+            "Dothome"
+          ],
+          "excluded": [],
+          "citations": [
+            "softsnoop.com",
+            "gizmodo.com",
+            "topsitehosters.com",
+            "news.ssbcrack.com",
+            "webdot.co.kr",
+            "henrypress.net",
+            "miraclespeaking.com"
+          ]
         },
         {
-          "service": "Gemini", "model": "Gemini 3.5 Flash-Lite", "weight": 16,
-          "mentions": ["카페24", "가비아", "닷홈", "호스팅어", "클라우드웨이즈", "사이트그라운드"], "excluded": [],
-          "citations": ["webdot.co.kr", "dothome.co.kr", "cybernews.com", "websiteplanet.com"]
+          "service": "Gemini",
+          "model": "Gemini 3.5 Flash-Lite",
+          "weight": 16,
+          "mentions": [
+            "Cafe24",
+            "Gabia",
+            "Dothome",
+            "Hostinger",
+            "Cloudways",
+            "SiteGround"
+          ],
+          "excluded": [],
+          "citations": [
+            "webdot.co.kr",
+            "dothome.co.kr",
+            "cybernews.com",
+            "youtube.com",
+            "websiteplanet.com",
+            "henrypress.net"
+          ]
         },
         {
-          "service": "구글 AI 개요", "model": "", "weight": 9,
-          "mentions": ["가비아", "카페24", "Hostinger", "SiteGround", "닷홈", "AWS", "DigitalOcean"],
-          "excluded": ["Cloudflare Pages", "Firebase"],
-          "citations": ["shopify.com", "blog.naver.com", "kin.naver.com"]
+          "service": "구글 AI 개요",
+          "model": "",
+          "weight": 9,
+          "mentions": [
+            "Gabia",
+            "Cafe24",
+            "Hostinger",
+            "SiteGround",
+            "Dothome",
+            "AWS",
+            "DigitalOcean"
+          ],
+          "excluded": [],
+          "citations": [
+            "shopify.com",
+            "althsus01.tistory.com",
+            "m.kin.naver.com",
+            "eunz.xn--o39an2bqdw74b8te7xy.com",
+            "m.blog.naver.com",
+            "temkit.kr",
+            "ko.hostadvice.com",
+            "jjaeho.tistory.com"
+          ]
         },
         {
-          "service": "네이버 AI 탭", "model": "", "weight": 8,
-          "mentions": ["카페24", "가비아", "닷홈", "클라우드웨이즈", "호스팅어"], "excluded": [],
-          "citations": ["webdot.co.kr", "blog.naver.com"]
+          "service": "네이버 AI 탭",
+          "model": "",
+          "weight": 8,
+          "mentions": [
+            "Cafe24",
+            "Gabia",
+            "Dothome",
+            "Cloudways",
+            "Hostinger"
+          ],
+          "excluded": [],
+          "citations": [
+            "webdot.co.kr",
+            "blog.naver.com"
+          ]
+        }
+      ],
+      "citations": [
+        {
+          "source": "webdot.co.kr",
+          "count": 3,
+          "ais": [
+            "Claude",
+            "Gemini",
+            "네이버 AI 탭"
+          ]
+        },
+        {
+          "source": "blog.naver.com",
+          "count": 2,
+          "ais": [
+            "네이버 AI 브리핑",
+            "네이버 AI 탭"
+          ]
+        },
+        {
+          "source": "dothome.co.kr",
+          "count": 2,
+          "ais": [
+            "ChatGPT",
+            "Gemini"
+          ]
+        },
+        {
+          "source": "henrypress.net",
+          "count": 2,
+          "ais": [
+            "Claude",
+            "Gemini"
+          ]
+        },
+        {
+          "source": "websiteplanet.com",
+          "count": 2,
+          "ais": [
+            "네이버 AI 브리핑",
+            "Gemini"
+          ]
+        },
+        {
+          "source": "5555dwhy.blogspot.com",
+          "count": 1,
+          "ais": [
+            "네이버 AI 브리핑"
+          ]
+        },
+        {
+          "source": "althsus01.tistory.com",
+          "count": 1,
+          "ais": [
+            "구글 AI 개요"
+          ]
+        },
+        {
+          "source": "barrazacarlos.com",
+          "count": 1,
+          "ais": [
+            "네이버 AI 브리핑"
+          ]
         }
       ],
       "trend": {
-        "weeks": ["2026-44", "2026-45", "2026-46", "2026-47", "2026-48", "2026-49", "2026-50", "2026-51", "2026-52"],
+        "weeks": [
+          "2026-44",
+          "2026-45",
+          "2026-46",
+          "2026-47",
+          "2026-48",
+          "2026-49",
+          "2026-50",
+          "2026-51",
+          "2026-52"
+        ],
         "rows": {
-          "Hostinger": [2, 1, 1, 2, 2, 2, 2, 1, 1],
-          "Cafe24": [1, 2, 2, 1, 1, 1, 1, 2, 2],
-          "SiteGround": [6, 4, 4, 5, 5, 5, 5, 4, 3],
-          "Gabia": [3, 3, 3, 3, 3, 3, 3, 3, 4],
-          "Bluehost": [4, 5, 6, 6, 8, 8, 6, 5, 5],
-          "Dothome": [18, 15, 10, 10, 11, 10, 13, 13, 6],
-          "Vercel": [null, 16, 21, 25, 20, 21, 10, 10, 11]
+          "Hostinger": [
+            2,
+            1,
+            2,
+            2,
+            2,
+            2,
+            1,
+            1,
+            2
+          ],
+          "Cafe24": [
+            1,
+            2,
+            1,
+            1,
+            1,
+            1,
+            3,
+            2,
+            1
+          ],
+          "SiteGround": [
+            5,
+            3,
+            5,
+            5,
+            5,
+            3,
+            4,
+            3,
+            5
+          ],
+          "Gabia": [
+            3,
+            5,
+            3,
+            3,
+            3,
+            4,
+            6,
+            6,
+            3
+          ],
+          "Bluehost": [
+            4,
+            6,
+            7,
+            6,
+            7,
+            7,
+            2,
+            4,
+            7
+          ],
+          "Dothome": [
+            8,
+            10,
+            6,
+            7,
+            null,
+            8,
+            null,
+            7,
+            4
+          ],
+          "Cloudways": [
+            6,
+            8,
+            4,
+            4,
+            4,
+            5,
+            9,
+            10,
+            6
+          ],
+          "IONOS": [
+            null,
+            4,
+            null,
+            null,
+            8,
+            6,
+            5,
+            5,
+            null
+          ],
+          "Kinsta": [
+            7,
+            7,
+            null,
+            null,
+            6,
+            null,
+            8,
+            9,
+            8
+          ],
+          "WordPress.com": [
+            null,
+            9,
+            null,
+            null,
+            null,
+            null,
+            7,
+            8,
+            null
+          ]
         }
-      },
-      "citations": [
-        { "source": "blog.naver.com", "count": 2, "ais": ["네이버 AI 브리핑", "구글 AI 개요", "네이버 AI 탭"] },
-        { "source": "webdot.co.kr", "count": 2, "ais": ["Claude", "Gemini", "네이버 AI 탭"] },
-        { "source": "dothome.co.kr", "count": 1, "ais": ["ChatGPT", "Gemini"] },
-        { "source": "websiteplanet.com", "count": 2, "ais": ["네이버 AI 브리핑", "Gemini"] },
-        { "source": "cybernews.com", "count": 2, "ais": ["Gemini"] },
-        { "source": "clien.net", "count": 1, "ais": ["구글 AI 개요"] }
-      ]
+      }
     },
     {
       "slug": "hosting-choose-general",
       "title": "도메인 등록 어디서 하는 게 좋아?",
       "url": "https://www.genrank.com/ko-kr/q/hosting-choose-general",
       "questionIndex": 100,
-      "brandCount": 18,
-      "summary": "가비아 1위(84.6, 22/24) · 호스팅케이알 2위(71.9, 21/24) · Cloudflare 3위. 6개 AI 중 5곳이 가비아를 1위로 꼽았습니다.",
+      "brandCount": 25,
+      "summary": "1위 Gabia 22/24·84.6 · 2위 호스팅케이알 21/24·71.9 · 3위 Cloudflare 14/24·34.2 (답변 24개 기준). AI 6곳의 첫 번째 추천: Gabia 4곳 · 비아웹 1곳 · 호스팅케이알 1곳.",
       "top": [
-        { "rank": 1, "brandId": "gabia", "name": "Gabia", "mentioned": "22/24", "score": 84.6, "ci": 6.5 },
-        { "rank": 2, "brandId": "hostingkr", "name": "호스팅케이알", "mentioned": "21/24", "score": 71.9, "ci": 10.3 },
-        { "rank": 3, "brandId": "cloudflare", "name": "Cloudflare", "mentioned": "14/24", "score": 34.2, "ci": 14.1 },
-        { "rank": 4, "brandId": "namecheap", "name": "Namecheap", "mentioned": "14/24", "score": 28.8, "ci": 9.5 },
-        { "rank": 5, "brandId": "porkbun", "name": "Porkbun", "mentioned": "12/24", "score": 28.7, "ci": 9.3 },
-        { "rank": 6, "brandId": "cafe24", "name": "Cafe24", "mentioned": "10/24", "score": 23.7, "ci": 11.3 },
-        { "rank": 7, "brandId": "whois", "name": "후이즈", "mentioned": "8/24", "score": 21.1, "ci": 12.5 },
-        { "rank": 8, "brandId": "viaweb", "name": "비아웹", "mentioned": "2/24", "score": 9.5, "ci": 10.8 },
-        { "rank": 9, "brandId": "itgi", "name": "아이티이지", "mentioned": "2/24", "score": 7.3, "ci": 8.3 },
-        { "rank": 10, "brandId": "godaddy", "name": "GoDaddy", "mentioned": "4/24", "score": 7.2, "ci": 6.1 }
+        {
+          "rank": 1,
+          "brandId": "gabia",
+          "name": "Gabia",
+          "mentioned": "22/24",
+          "score": 84.6,
+          "ci": 6.5
+        },
+        {
+          "rank": 2,
+          "brandId": "hostingkr",
+          "name": "호스팅케이알",
+          "mentioned": "21/24",
+          "score": 71.9,
+          "ci": 10.3
+        },
+        {
+          "rank": 3,
+          "brandId": "cloudflare",
+          "name": "Cloudflare",
+          "mentioned": "14/24",
+          "score": 34.2,
+          "ci": 14.1
+        },
+        {
+          "rank": 4,
+          "brandId": "namecheap",
+          "name": "Namecheap",
+          "mentioned": "14/24",
+          "score": 28.8,
+          "ci": 9.5
+        },
+        {
+          "rank": 5,
+          "brandId": "porkbun",
+          "name": "Porkbun",
+          "mentioned": "12/24",
+          "score": 28.7,
+          "ci": 9.3
+        },
+        {
+          "rank": 6,
+          "brandId": "cafe24",
+          "name": "Cafe24",
+          "mentioned": "10/24",
+          "score": 23.7,
+          "ci": 11.3
+        },
+        {
+          "rank": 7,
+          "brandId": "whois",
+          "name": "후이즈",
+          "mentioned": "8/24",
+          "score": 21.1,
+          "ci": 12.5
+        },
+        {
+          "rank": 8,
+          "brandId": "viaweb",
+          "name": "비아웹",
+          "mentioned": "2/24",
+          "score": 9.5,
+          "ci": 10.8
+        },
+        {
+          "rank": 9,
+          "brandId": "itgi",
+          "name": "아이티이지",
+          "mentioned": "2/24",
+          "score": 7.3,
+          "ci": 8.3
+        },
+        {
+          "rank": 10,
+          "brandId": "godaddy",
+          "name": "GoDaddy",
+          "mentioned": "4/24",
+          "score": 7.2,
+          "ci": 6.1
+        }
       ],
       "aiAnswers": [
         {
-          "service": "ChatGPT", "model": "GPT-6 Luna", "weight": 25,
-          "mentions": ["호스팅케이알", "가비아"], "excluded": [],
-          "citations": ["hosting.kr", "domain.gabia.com"]
+          "service": "ChatGPT",
+          "model": "GPT-6 Luna",
+          "weight": 25,
+          "mentions": [
+            "호스팅케이알",
+            "Gabia"
+          ],
+          "excluded": [],
+          "citations": [
+            "hosting.kr",
+            "domain.gabia.com"
+          ]
         },
         {
-          "service": "네이버 AI 브리핑", "model": "", "weight": 23,
-          "mentions": ["가비아", "호스팅케이알", "후이즈", "Cloudflare"], "excluded": [],
-          "citations": ["itdaweb.com", "blog.naver.com", "wikidocs.net", "library.gabia.com"]
+          "service": "네이버 AI 브리핑",
+          "model": "",
+          "weight": 23,
+          "mentions": [
+            "Gabia",
+            "호스팅케이알",
+            "후이즈",
+            "Cloudflare"
+          ],
+          "excluded": [],
+          "citations": [
+            "itdaweb.com",
+            "blog.naver.com",
+            "wikidocs.net",
+            "library.gabia.com"
+          ]
         },
         {
-          "service": "Claude", "model": "Claude Haiku 5.5", "weight": 19,
-          "mentions": ["비아웹", "아이티이지", "가비아", "후이즈", "카페24", "Cloudflare Registrar", "Porkbun", "Namecheap", "Spaceship"], "excluded": [],
-          "citations": ["futureinfra.ai", "webzero.kr", "moscocrm.com", "instantdomainsearch.com"]
+          "service": "Claude",
+          "model": "Claude Haiku 5.5",
+          "weight": 19,
+          "mentions": [
+            "비아웹",
+            "아이티이지",
+            "Gabia",
+            "후이즈",
+            "Cafe24",
+            "Cloudflare Registrar",
+            "Porkbun",
+            "Namecheap",
+            "Spaceship"
+          ],
+          "excluded": [],
+          "citations": [
+            "futureinfra.ai",
+            "webzero.kr",
+            "moscocrm.com",
+            "instantdomainsearch.com"
+          ]
         },
         {
-          "service": "Gemini", "model": "Gemini 3.5 Flash-Lite", "weight": 16,
-          "mentions": ["가비아", "호스팅케이알", "후이즈", "카페24", "클라우드플레어", "포크번", "네임칩"], "excluded": [],
-          "citations": ["coindomainkr.com", "futureinfra.ai", "tlog.kr", "websiteplanet.com", "reddit.com"]
+          "service": "Gemini",
+          "model": "Gemini 3.5 Flash-Lite",
+          "weight": 16,
+          "mentions": [
+            "Gabia",
+            "호스팅케이알",
+            "후이즈",
+            "Cafe24",
+            "Cloudflare",
+            "Porkbun",
+            "Namecheap"
+          ],
+          "excluded": [],
+          "citations": [
+            "coindomainkr.com",
+            "futureinfra.ai",
+            "tlog.kr",
+            "websiteplanet.com",
+            "reddit.com"
+          ]
         },
         {
-          "service": "구글 AI 개요", "model": "", "weight": 9,
-          "mentions": ["가비아", "후이즈", "호스팅케이알", "Cloudflare Registrar", "Namecheap"], "excluded": [],
-          "citations": ["hosting.kr", "jsworx.com", "ko.wix.com"]
+          "service": "구글 AI 개요",
+          "model": "",
+          "weight": 9,
+          "mentions": [
+            "Gabia",
+            "후이즈",
+            "호스팅케이알",
+            "Cloudflare Registrar",
+            "Namecheap"
+          ],
+          "excluded": [],
+          "citations": [
+            "hosting.kr",
+            "rkdtmdqja98.tistory.com",
+            "jun7222.tistory.com",
+            "jsworx.com",
+            "ko.wix.com",
+            "m.blog.naver.com",
+            "reddit.com",
+            "aiapp.help"
+          ]
         },
         {
-          "service": "네이버 AI 탭", "model": "", "weight": 8,
-          "mentions": ["가비아", "카페24", "호스팅케이알", "클라우드플레어", "네임칩", "고대디"], "excluded": [],
-          "citations": ["blog.naver.com", "thehandnc.com"]
+          "service": "네이버 AI 탭",
+          "model": "",
+          "weight": 8,
+          "mentions": [
+            "Gabia",
+            "Cafe24",
+            "호스팅케이알",
+            "Cloudflare",
+            "Namecheap",
+            "GoDaddy"
+          ],
+          "excluded": [],
+          "citations": [
+            "blog.naver.com",
+            "thehandnc.com"
+          ]
+        }
+      ],
+      "citations": [
+        {
+          "source": "blog.naver.com",
+          "count": 2,
+          "ais": [
+            "네이버 AI 브리핑",
+            "네이버 AI 탭"
+          ]
+        },
+        {
+          "source": "futureinfra.ai",
+          "count": 2,
+          "ais": [
+            "Claude",
+            "Gemini"
+          ]
+        },
+        {
+          "source": "hosting.kr",
+          "count": 2,
+          "ais": [
+            "ChatGPT",
+            "구글 AI 개요"
+          ]
+        },
+        {
+          "source": "reddit.com",
+          "count": 2,
+          "ais": [
+            "Gemini",
+            "구글 AI 개요"
+          ]
+        },
+        {
+          "source": "aiapp.help",
+          "count": 1,
+          "ais": [
+            "구글 AI 개요"
+          ]
+        },
+        {
+          "source": "coindomainkr.com",
+          "count": 1,
+          "ais": [
+            "Gemini"
+          ]
+        },
+        {
+          "source": "domain.gabia.com",
+          "count": 1,
+          "ais": [
+            "ChatGPT"
+          ]
+        },
+        {
+          "source": "instantdomainsearch.com",
+          "count": 1,
+          "ais": [
+            "Claude"
+          ]
         }
       ],
       "trend": {
-        "weeks": ["2026-44", "2026-45", "2026-46", "2026-47", "2026-48", "2026-49", "2026-50", "2026-51", "2026-52"],
+        "weeks": [
+          "2026-44",
+          "2026-45",
+          "2026-46",
+          "2026-47",
+          "2026-48",
+          "2026-49",
+          "2026-50",
+          "2026-51",
+          "2026-52"
+        ],
         "rows": {
-          "Gabia": [1, 1, 1, 1, 1, 1, 1, 1, 1],
-          "호스팅케이알": [2, 2, 2, 2, 2, 2, 2, 2, 2],
-          "Cloudflare": [null, 6, 5, 5, 4, 5, 4, 4, 3],
-          "Namecheap": [5, 3, 3, 4, 5, 4, 5, 5, 4],
-          "Porkbun": [3, 4, 4, 3, 3, 3, 3, 3, 5],
-          "Cafe24": [7, 7, 7, 6, 6, 6, 6, 6, 6]
+          "Gabia": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "호스팅케이알": [
+            2,
+            2,
+            2,
+            2,
+            3,
+            2,
+            2,
+            2,
+            2
+          ],
+          "Cloudflare": [
+            null,
+            3,
+            3,
+            4,
+            7,
+            4,
+            3,
+            5,
+            5
+          ],
+          "Namecheap": [
+            4,
+            4,
+            4,
+            5,
+            5,
+            3,
+            5,
+            6,
+            4
+          ],
+          "Porkbun": [
+            3,
+            7,
+            5,
+            3,
+            2,
+            5,
+            4,
+            3,
+            7
+          ],
+          "Cafe24": [
+            6,
+            6,
+            7,
+            7,
+            4,
+            6,
+            6,
+            4,
+            6
+          ],
+          "후이즈": [
+            7,
+            8,
+            8,
+            6,
+            8,
+            7,
+            7,
+            8,
+            3
+          ],
+          "비아웹": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            7,
+            8
+          ],
+          "아이티이지": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            9,
+            9
+          ],
+          "GoDaddy": [
+            5,
+            5,
+            6,
+            8,
+            6,
+            null,
+            8,
+            10,
+            10
+          ]
         }
-      },
-      "citations": [
-        { "source": "blog.naver.com", "count": 3, "ais": ["네이버 AI 브리핑", "구글 AI 개요", "네이버 AI 탭"] },
-        { "source": "futureinfra.ai", "count": 1, "ais": ["Claude", "Gemini"] },
-        { "source": "hosting.kr", "count": 1, "ais": ["ChatGPT", "구글 AI 개요"] },
-        { "source": "reddit.com", "count": 1, "ais": ["Gemini", "구글 AI 개요"] },
-        { "source": "domain.gabia.com", "count": 1, "ais": ["ChatGPT"] },
-        { "source": "itdaweb.com", "count": 1, "ais": ["네이버 AI 브리핑"] }
-      ]
+      }
     },
     {
       "slug": "hosting-best-general",
@@ -416,71 +2173,389 @@
       "url": "https://www.genrank.com/ko-kr/q/hosting-best-general",
       "questionIndex": 0,
       "brandCount": 17,
-      "summary": "AWS 1위(94.1, 22/24) · GCP 2위(64.7) · Azure 3위(53.7). 6개 AI 모두 AWS를 1위로 답했습니다.",
+      "summary": "1위 AWS 22/24·94.1 · 2위 GCP 22/24·64.7 · 3위 Azure 16/24·53.7 (답변 24개 기준). AI 6곳의 첫 번째 추천: AWS 6곳.",
       "top": [
-        { "rank": 1, "brandId": "aws", "name": "AWS", "mentioned": "22/24", "score": 94.1, "ci": 5.6 },
-        { "rank": 2, "brandId": "gcp", "name": "GCP", "mentioned": "22/24", "score": 64.7, "ci": 3.0 },
-        { "rank": 3, "brandId": "azure", "name": "Azure", "mentioned": "16/24", "score": 53.7, "ci": 16.6 },
-        { "rank": 4, "brandId": "ktcloud", "name": "KT Cloud", "mentioned": "10/24", "score": 27.5, "ci": 12.2 },
-        { "rank": 5, "brandId": "ncp", "name": "NCP", "mentioned": "9/24", "score": 27.2, "ci": 15.1 },
-        { "rank": 6, "brandId": "navercloud", "name": "네이버클라우드", "mentioned": "7/24", "score": 20.7, "ci": 13.7 },
-        { "rank": 7, "brandId": "nhncloud", "name": "NHN Cloud", "mentioned": "7/24", "score": 17.1, "ci": 10.7 },
-        { "rank": 8, "brandId": "samsungsds", "name": "Samsung SDS", "mentioned": "3/24", "score": 6.7, "ci": 6.6 },
-        { "rank": 9, "brandId": "cloudike", "name": "Cloudike", "mentioned": "4/24", "score": 5.6, "ci": 4.6 },
-        { "rank": 10, "brandId": "dropbox", "name": "드롭박스", "mentioned": "2/24", "score": 2.9, "ci": 4.1 }
+        {
+          "rank": 1,
+          "brandId": "aws",
+          "name": "AWS",
+          "mentioned": "22/24",
+          "score": 94.1,
+          "ci": 5.6
+        },
+        {
+          "rank": 2,
+          "brandId": "gcp",
+          "name": "GCP",
+          "mentioned": "22/24",
+          "score": 64.7,
+          "ci": 3
+        },
+        {
+          "rank": 3,
+          "brandId": "azure",
+          "name": "Azure",
+          "mentioned": "16/24",
+          "score": 53.7,
+          "ci": 16.6
+        },
+        {
+          "rank": 4,
+          "brandId": "ktcloud",
+          "name": "KT Cloud",
+          "mentioned": "10/24",
+          "score": 27.5,
+          "ci": 12.2
+        },
+        {
+          "rank": 5,
+          "brandId": "ncp",
+          "name": "NCP",
+          "mentioned": "9/24",
+          "score": 27.2,
+          "ci": 15.1
+        },
+        {
+          "rank": 6,
+          "brandId": "navercloud",
+          "name": "네이버클라우드",
+          "mentioned": "7/24",
+          "score": 20.7,
+          "ci": 13.7
+        },
+        {
+          "rank": 7,
+          "brandId": "nhncloud",
+          "name": "NHN Cloud",
+          "mentioned": "7/24",
+          "score": 17.1,
+          "ci": 10.7
+        },
+        {
+          "rank": 8,
+          "brandId": "samsungsds",
+          "name": "Samsung SDS",
+          "mentioned": "3/24",
+          "score": 6.7,
+          "ci": 6.6
+        },
+        {
+          "rank": 9,
+          "brandId": "cloudike",
+          "name": "Cloudike",
+          "mentioned": "4/24",
+          "score": 5.6,
+          "ci": 4.6
+        },
+        {
+          "rank": 10,
+          "brandId": "dropbox",
+          "name": "드롭박스",
+          "mentioned": "2/24",
+          "score": 2.9,
+          "ci": 4.1
+        }
       ],
       "aiAnswers": [
         {
-          "service": "ChatGPT", "model": "GPT-6 Luna", "weight": 25,
-          "mentions": ["AWS", "Azure", "Google Cloud", "네이버클라우드", "NHN Cloud", "KT Cloud"],
-          "excluded": ["Microsoft 365", "Google Workspace"],
-          "citations": ["aws.amazon.com", "azure.microsoft.com", "cloud.google.com", "ncloud.com"]
+          "service": "ChatGPT",
+          "model": "GPT-6 Luna",
+          "weight": 25,
+          "mentions": [
+            "AWS",
+            "Azure",
+            "GCP",
+            "NCP",
+            "NHN Cloud",
+            "KT Cloud"
+          ],
+          "excluded": [],
+          "citations": [
+            "aws.amazon.com",
+            "azure.microsoft.com",
+            "cloud.google.com",
+            "ncloud.com"
+          ]
         },
         {
-          "service": "네이버 AI 브리핑", "model": "", "weight": 23,
-          "mentions": ["AWS", "Microsoft Azure", "Google Cloud", "네이버클라우드"], "excluded": [],
-          "citations": ["genrank.com", "blog.naver.com", "it-server-room.com", "cloudike.kr"]
+          "service": "네이버 AI 브리핑",
+          "model": "",
+          "weight": 23,
+          "mentions": [
+            "AWS",
+            "Azure",
+            "GCP",
+            "NCP"
+          ],
+          "excluded": [],
+          "citations": [
+            "genrank.com",
+            "blog.naver.com",
+            "it-server-room.com",
+            "cloudike.kr"
+          ]
         },
         {
-          "service": "Claude", "model": "Claude Haiku 5.5", "weight": 19,
-          "mentions": ["AWS", "Azure", "Google Cloud", "네이버클라우드", "NHN클라우드", "KT클라우드", "삼성SDS"], "excluded": [],
-          "citations": ["cloudzero.com", "16idc.com", "tilnote.io", "blog.tibero.com"]
+          "service": "Claude",
+          "model": "Claude Haiku 5.5",
+          "weight": 19,
+          "mentions": [
+            "AWS",
+            "Azure",
+            "GCP",
+            "NCP",
+            "NHN Cloud",
+            "KT Cloud",
+            "Samsung SDS"
+          ],
+          "excluded": [],
+          "citations": [
+            "cloudzero.com",
+            "16idc.com",
+            "tilnote.io",
+            "blog.tibero.com",
+            "speedykorea.com"
+          ]
         },
         {
-          "service": "Gemini", "model": "Gemini 3.5 Flash-Lite", "weight": 16,
-          "mentions": ["AWS", "Microsoft Azure", "GCP", "KT Cloud", "네이버클라우드", "NHN Cloud"], "excluded": [],
-          "citations": ["blog.bsgglobal.com", "cio.com", "eozppm.tistory.com", "weevolveit.com"]
+          "service": "Gemini",
+          "model": "Gemini 3.5 Flash-Lite",
+          "weight": 16,
+          "mentions": [
+            "AWS",
+            "Azure",
+            "GCP",
+            "KT Cloud",
+            "NCP",
+            "NHN Cloud",
+            "Slack"
+          ],
+          "excluded": [],
+          "citations": [
+            "blog.bsgglobal.com",
+            "cio.com",
+            "eozppm.tistory.com",
+            "weevolveit.com"
+          ]
         },
         {
-          "service": "구글 AI 개요", "model": "", "weight": 9,
-          "mentions": ["AWS", "GCP"], "excluded": [],
-          "citations": ["blog.naver.com", "do-it-ai.com", "dev-sungjun.tistory.com", "kin.naver.com"]
+          "service": "구글 AI 개요",
+          "model": "",
+          "weight": 9,
+          "mentions": [
+            "AWS",
+            "GCP"
+          ],
+          "excluded": [],
+          "citations": [
+            "blog.naver.com",
+            "do-it-ai.com",
+            "dev-sungjun.tistory.com",
+            "m.kin.naver.com",
+            "m.blog.naver.com"
+          ]
         },
         {
-          "service": "네이버 AI 탭", "model": "", "weight": 8,
-          "mentions": ["AWS", "Azure", "GCP"],
-          "excluded": ["BigQuery", "Vertex AI"],
-          "citations": ["dxtalk.net", "blog.naver.com"]
+          "service": "네이버 AI 탭",
+          "model": "",
+          "weight": 8,
+          "mentions": [
+            "AWS",
+            "Azure",
+            "GCP"
+          ],
+          "excluded": [],
+          "citations": [
+            "dxtalk.net",
+            "blog.naver.com"
+          ]
+        }
+      ],
+      "citations": [
+        {
+          "source": "blog.naver.com",
+          "count": 3,
+          "ais": [
+            "네이버 AI 브리핑",
+            "구글 AI 개요",
+            "네이버 AI 탭"
+          ]
+        },
+        {
+          "source": "16idc.com",
+          "count": 1,
+          "ais": [
+            "Claude"
+          ]
+        },
+        {
+          "source": "aws.amazon.com",
+          "count": 1,
+          "ais": [
+            "ChatGPT"
+          ]
+        },
+        {
+          "source": "azure.microsoft.com",
+          "count": 1,
+          "ais": [
+            "ChatGPT"
+          ]
+        },
+        {
+          "source": "blog.bsgglobal.com",
+          "count": 1,
+          "ais": [
+            "Gemini"
+          ]
+        },
+        {
+          "source": "blog.tibero.com",
+          "count": 1,
+          "ais": [
+            "Claude"
+          ]
+        },
+        {
+          "source": "cio.com",
+          "count": 1,
+          "ais": [
+            "Gemini"
+          ]
+        },
+        {
+          "source": "cloud.google.com",
+          "count": 1,
+          "ais": [
+            "ChatGPT"
+          ]
         }
       ],
       "trend": {
-        "weeks": ["2026-44", "2026-45", "2026-46", "2026-47", "2026-48", "2026-49", "2026-50", "2026-51", "2026-52"],
+        "weeks": [
+          "2026-44",
+          "2026-45",
+          "2026-46",
+          "2026-47",
+          "2026-48",
+          "2026-49",
+          "2026-50",
+          "2026-51",
+          "2026-52"
+        ],
         "rows": {
-          "AWS": [1, 1, 1, 1, 1, 1, 1, 1, 1],
-          "GCP": [3, 3, 3, 3, 3, 2, 2, 2, 2],
-          "Azure": [2, 2, 2, 2, 2, 3, 3, 3, 3],
-          "KT Cloud": [5, 5, 5, 7, 11, 15, 11, 6, 4],
-          "NCP": [null, null, null, null, 5, 4, 4, 4, 5]
+          "AWS": [
+            1,
+            1,
+            1,
+            3,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "GCP": [
+            3,
+            3,
+            3,
+            2,
+            3,
+            2,
+            3,
+            3,
+            3
+          ],
+          "Azure": [
+            2,
+            2,
+            2,
+            1,
+            2,
+            null,
+            2,
+            2,
+            2
+          ],
+          "KT Cloud": [
+            5,
+            5,
+            null,
+            null,
+            null,
+            null,
+            5,
+            5,
+            6
+          ],
+          "NCP": [
+            null,
+            null,
+            null,
+            null,
+            4,
+            3,
+            null,
+            null,
+            4
+          ],
+          "네이버클라우드": [
+            4,
+            4,
+            4,
+            4,
+            null,
+            null,
+            4,
+            4,
+            null
+          ],
+          "NHN Cloud": [
+            null,
+            7,
+            5,
+            7,
+            null,
+            null,
+            6,
+            6,
+            5
+          ],
+          "Samsung SDS": [
+            null,
+            6,
+            null,
+            6,
+            null,
+            4,
+            9,
+            null,
+            7
+          ],
+          "Cloudike": [
+            6,
+            8,
+            null,
+            5,
+            5,
+            5,
+            8,
+            7,
+            null
+          ],
+          "드롭박스": [
+            null,
+            null,
+            null,
+            8,
+            null,
+            null,
+            7,
+            8,
+            null
+          ]
         }
-      },
-      "citations": [
-        { "source": "blog.naver.com", "count": 3, "ais": ["네이버 AI 브리핑", "구글 AI 개요", "네이버 AI 탭"] },
-        { "source": "cloudike.kr", "count": 4, "ais": ["네이버 AI 브리핑"] },
-        { "source": "aws.amazon.com", "count": 1, "ais": ["ChatGPT"] },
-        { "source": "azure.microsoft.com", "count": 1, "ais": ["ChatGPT"] },
-        { "source": "cloud.google.com", "count": 1, "ais": ["ChatGPT"] },
-        { "source": "cloudzero.com", "count": 1, "ais": ["Claude"] }
-      ]
+      }
     }
   ]
 }
