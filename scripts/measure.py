@@ -3,7 +3,7 @@
 로컬 dist/ 실측 + 스크린샷 캡처 (Playwright Chromium, Python)
 
 - 폭 320·360·390·412·430·1440px × 전체 정적 페이지: 가로 넘침 0·최소 글꼴·44px 미만 터치 대상·콘솔/페이지 오류
-- 390×844(모바일) · 1440×900(데스크톱) 주요 페이지 스크린샷 → downloads/deploy_bill_v3_*.png
+- 390×844(모바일) · 1440×900(데스크톱) 주요 페이지 스크린샷 → downloads/deploy_bill_v4_*.png
 - /design/ 갤러리용 스크린샷 → public/screens/ · docs/screens/
 - 실측 결과 → src/data/design-metrics.json
 
@@ -254,7 +254,7 @@ def main():
 
         mctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=1)
         mp = mctx.new_page()
-        save_shot(mp, "/", "mobile-390-home.png", "모바일 390×844 · 홈 상단 — 전표·발견 00~04")
+        save_shot(mp, "/", "mobile-390-home.png", "모바일 390×844 · 홈 상단 — 첫 화면 실측 보드(AI 30편·주간·반전)+전표")
         save_shot(mp, "/", "mobile-390-home-full.png", "모바일 390×844 · 홈 전체(첫 화면부터 FAQ까지)", full=True, wide=True)
         save_shot(mp, "/calc/", "mobile-390-calc.png", "모바일 390×844 · 계산기 — 전표·슬라이더·KPI·상태 체험")
         save_shot(mp, "/calc/", "mobile-390-ledger.png", "모바일 390×844 · 원장 상위 8행 + '전체 55개 플랜 보기' 토글", clip_sel="[data-ledger-wrap]")
@@ -280,26 +280,26 @@ def main():
             print(f"  shot {name}")
             cctx.close()
 
-        # ---- 주요 신규 페이지 390×844 · 1440×900 스크린샷 → downloads/deploy_bill_v3_*.png ----
+        # ---- 주요 신규 페이지 390×844 · 1440×900 스크린샷 → downloads/deploy_bill_v4_*.png ----
         for w, h, prefix in [(390, 844, "m390"), (1440, 900, "d1440")]:
             dctx = browser.new_context(viewport={"width": w, "height": h}, device_scale_factor=1)
             dp = dctx.new_page()
             for name, route in NEW_PAGES:
                 dp.goto(base_url + route.lstrip("/"), wait_until="load")
                 dp.wait_for_timeout(150)
-                out = OUT_DOWNLOADS / f"deploy_bill_v3_{prefix}_{name}.png"
+                out = OUT_DOWNLOADS / f"deploy_bill_v4_{prefix}_{name}.png"
                 out.write_bytes(dp.screenshot())
                 print(f"  downloads {out.name}")
             if prefix == "m390":
                 dp.goto(base_url, wait_until="load")
                 dp.wait_for_timeout(150)
-                out = OUT_DOWNLOADS / "deploy_bill_v3_m390_home.png"
+                out = OUT_DOWNLOADS / "deploy_bill_v4_m390_home.png"
                 out.write_bytes(dp.screenshot())
                 print(f"  downloads {out.name}")
             else:
                 dp.goto(base_url, wait_until="load")
                 dp.wait_for_timeout(150)
-                out = OUT_DOWNLOADS / "deploy_bill_v3_d1440_home.png"
+                out = OUT_DOWNLOADS / "deploy_bill_v4_d1440_home.png"
                 out.write_bytes(dp.screenshot())
                 print(f"  downloads {out.name}")
             dctx.close()

@@ -8,6 +8,21 @@ const unverifiedCount = hosts.filter((h) => h.pricingStatus === 'unverified' || 
 const title = '출처와 기준일 — GenRank.com 스냅샷·공개 요금표·환율 | 배포 전 청구서';
 const description = `이 사이트의 모든 숫자 출처: GenRank.com ${meta.edition}주(${meta.measuredAt} 측정·방법론 ${meta.methodology}) 호스팅 카테고리와 질문 5개, 2026-12-24~25 확인한 호스팅 공개 요금표 ${hosts.filter((h) => h.pricingStatus === 'verified').length}곳(최저가만 확인 ${hosts.filter((h) => h.pricingStatus === 'partial').length}곳), 환율 1 USD=${fx.usdKrw}원(${fx.fetchedAtKst}). API 키는 저장소·화면에 없습니다.`;
 
+// scripts/fetch_genrank.mjs 코드에서 실제로 호출하는 GenRank API v2 경로 (키 값은 적지 않음)
+const apiRows = [
+  { path: '/runs?weeks=8', params: 'weeks=8', use: '완료된 최신 측정 주차(week_start) 확인 → 에디션 라벨' },
+  { path: '/methodology', params: '—', use: '현재 방법론 버전' },
+  { path: '/models', params: '—', use: 'AI 패널(가중치·이름)' },
+  { path: '/categories/services-hosting', params: '—', use: '카테고리 이름·브랜드 수' },
+  { path: '/categories/services-hosting/questions?limit=100', params: 'limit=100', use: '질문별 우선순위 점수' },
+  { path: '/categories/services-hosting/rankings?limit=100', params: 'limit=100', use: '카테고리 순위·점수·이전 주 순위' },
+  { path: '/categories/services-hosting/history?weeks=9&top=15', params: 'weeks=9&top=15', use: '9주 카테고리 순위 추이(주간 변동 보드)' },
+  { path: '/categories/services-hosting/matrix?limit=50', params: 'limit=50', use: 'AI 서비스별 언급 수(최근 4주)' },
+  { path: '/categories/services-hosting/citations?limit=20&urls=3', params: 'limit=20&urls=3', use: '카테고리 답변이 인용한 출처' },
+  { path: '/questions/{slug}/results', params: '질문 5개 · language=ko', use: '질문별 AI 답변 원문 → answerAudit(파생 카운트·≤100자 인용)' },
+  { path: '/questions/{slug}/history?weeks=9', params: '질문 5개 · weeks=9', use: '질문 주별·모델별 언급·순위 → 질문 점수·신뢰구간' },
+];
+
 const jsonLd = [
   datasetLd('배포 전 청구서 출처·기준일', description, '/sources/', meta.measuredAt),
   breadcrumbLd([
@@ -74,6 +89,37 @@ const jsonLd = [
       수집 방법: {meta.apiSynced ? <>GenRank.com 공식 API v2(<code class="mono">https://www.genrank.com/api/v2</code>)를 <code class="mono">scripts/fetch_genrank.mjs</code>로 호출해 저장한 스냅샷입니다(현재 API 동기화됨 · fetchedVia={meta.fetchedVia}). 질문 점수·신뢰구간은 API의 주별 모델별 원시값에 GenRank 공개 산식을 적용해 계산했습니다.</> : <>공개 페이지(HTML) 열람. 공식 API v2(<code class="mono">https://www.genrank.com/api/v2</code>) 응답 스냅샷은 API 키 발급 후 <code class="mono">scripts/fetch_genrank.mjs</code>로 주간 갱신 예정입니다(현재 apiSynced=false, fetchedVia=public-pages).</>}
       GenRank.com 이용약관에 따라 지수 전체를 재배포하지 않고 질문 5개·상위 브랜드·파생 계산 결과만 보여 줍니다.
       질문 5개 응답 원문 {snapshot.answerAudit.totalAnswers}편의 파생 카운트(answerAudit, 규칙 {snapshot.answerAudit.ruleVersion})는 원문을 저장하지 않고 100자 이내 근거 인용만 남겼으며 <a href={url('/audit/')}>AI 답변 30편 해부</a>에서 볼 수 있습니다.
+    </p>
+
+    <h3 style="font-size:16px;margin:18px 0 4px">GenRank API v2 호출 경로 — scripts/fetch_genrank.mjs 코드 기준</h3>
+    <p class="small">
+      기본 URL <code class="mono">https://www.genrank.com/api/v2</code> · 모든 요청에 <code class="mono">language=ko</code>를 자동으로 붙입니다.
+      인증 헤더는 <code class="mono">Authorization: Bearer &lt;GENRANK_API_KEY&gt;</code> (<code class="mono">X-API-Key</code>가 아닙니다)이고,
+      <code class="mono">Accept: application/json</code>과 전용 <code class="mono">User-Agent</code>를 함께 보냅니다. 키 값은 환경변수·로컬 <code class="mono">.env</code>·GitHub Actions Secret에서만 읽고 저장소·화면·README에 적지 않습니다.
+      요청 사이 2초 간격, 429는 <code class="mono">Retry-After</code>초 대기 후 최대 3회 재시도합니다.
+    </p>
+    <div class="ledger-wrap">
+      <table class="ledger">
+        <thead>
+          <tr>
+            <th scope="col">경로 (GET …/api/v2에 이어 붙임)</th>
+            <th scope="col" class="hide-sm">파라미터</th>
+            <th scope="col">쓰임</th>
+          </tr>
+        </thead>
+        <tbody>
+          {apiRows.map((r) => (
+            <tr>
+              <td class="small"><code class="mono api-path">{r.path}</code></td>
+              <td class="hide-sm small mono">{r.params}</td>
+              <td class="small">{r.use}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="tiny">
+      위 11개 경로가 이 스냅샷을 만들 때 실제로 호출한 전부입니다(2026-12-26 호출, HTTP 200). 브라우저에서는 CORS 헤더가 없어 호출하지 않고 빌드 타임 스크립트에서만 호출합니다.
     </p>
   </section>
 

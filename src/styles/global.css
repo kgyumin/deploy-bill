@@ -1269,7 +1269,9 @@ input[type='range'] {
 .footer-links a {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   min-height: 44px;
+  min-width: 44px;
 }
 
 .footer-disclaimer {
@@ -1658,5 +1660,304 @@ input[type='range'] {
   }
   body {
     background: #fff;
+  }
+}
+
+/* ---------------------------------------------------------------- */
+/* v4 첫 화면 실측 보드 — AI 30편 해부 · 주간 변동 · 반전 지수          */
+/* ---------------------------------------------------------------- */
+
+.proof-board {
+  border: 2px solid var(--rule);
+  background: var(--paper);
+  margin: 0 0 18px;
+}
+
+.proof-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 10px 14px;
+  border-bottom: 2px solid var(--rule);
+}
+
+.proof-top h2 {
+  font-size: clamp(16px, 2.6vw, 19px);
+  letter-spacing: -0.02em;
+}
+
+.proof-meta {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink-2);
+}
+
+.proof-block {
+  padding: 12px 14px 10px;
+}
+
+.proof-cols {
+  display: grid;
+  grid-template-columns: 1fr;
+  border-top: 1px solid var(--rule);
+}
+
+.proof-col {
+  padding: 12px 14px 8px;
+}
+
+.proof-col + .proof-col {
+  border-top: 1px solid var(--rule);
+}
+
+@media (min-width: 760px) {
+  .proof-cols {
+    grid-template-columns: 1.12fr 1fr;
+  }
+  .proof-col + .proof-col {
+    border-top: 0;
+    border-left: 1px solid var(--rule);
+  }
+}
+
+.proof-kicker {
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+  color: var(--ink-2);
+  margin: 0 0 8px;
+}
+
+.proof-flow {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 6px 16px;
+}
+
+.proof-step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 62px;
+  min-width: 62px;
+  border-bottom: 1px solid var(--rule-soft);
+  padding: 2px 0 3px;
+}
+
+.proof-step::before {
+  content: '→';
+  position: absolute;
+  left: -15px;
+  bottom: 9px;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1;
+  color: var(--ink-3);
+}
+
+.proof-step.is-lead::before {
+  content: none;
+}
+
+.proof-lab {
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.proof-count {
+  display: flex;
+  align-items: baseline;
+  gap: 1px;
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.proof-num {
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+}
+
+.proof-step.is-lead .proof-num {
+  color: var(--deposit);
+}
+
+.proof-den {
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.proof-quotes {
+  list-style: none;
+  margin: 0 0 6px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px 16px;
+}
+
+@media (min-width: 760px) {
+  .proof-quotes {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.proof-quotes blockquote {
+  margin: 0;
+  padding: 3px 0 3px 10px;
+  border-left: 2px solid var(--deposit);
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ink);
+}
+
+.proof-qmeta {
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--ink-3);
+  margin: 4px 0 0;
+}
+
+.proof-qmeta a {
+  color: var(--ink-2);
+}
+
+.proof-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 14px;
+  margin: 0;
+}
+
+.proof-go {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.move-list {
+  list-style: none;
+  margin: 0 0 2px;
+  padding: 0;
+}
+
+.move-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 10px;
+  border-bottom: 1px solid var(--rule-soft);
+  padding: 6px 0;
+}
+
+.move-who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.move-name {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.move-scope {
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--ink-3);
+}
+
+.rev-groups {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin: 0 0 8px;
+}
+
+.rev-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.rev-vs {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink-3);
+  letter-spacing: 0.02em;
+}
+
+.rev-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  border: 1px solid var(--rule-soft);
+  padding: 3px 7px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.rev-chip b {
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.rev-chip.up b {
+  color: var(--deposit);
+}
+
+.rev-chip.down b {
+  color: var(--stamp);
+}
+
+/* 첫 증거 단계의 화살표 위치 보정: 첫 li 왼쪽 여백 없음 */
+.proof-step:first-child {
+  margin-left: 0;
+}
+
+@media (max-width: 380px) {
+  .proof-flow {
+    gap: 6px 14px;
+  }
+  .proof-step {
+    flex-basis: 52px;
+    min-width: 52px;
+  }
+  .proof-step::before {
+    left: -12px;
+  }
+}
+
+/* 출처 페이지 GenRank API 경로 표 — 모바일은 줄바꿈, 넓은 화면은 한 줄 */
+.api-path {
+  word-break: break-all;
+}
+
+@media (min-width: 760px) {
+  .api-path {
+    word-break: normal;
+    white-space: nowrap;
   }
 }

@@ -67,7 +67,8 @@ if (fs.existsSync(robots)) {
 // 핵심 페이지 첫 HTML 검사 (fetch 없이 파일 그대로)
 console.log('\n[2] 첫 HTML(JS 없이) 핵심 숫자·출처 표기');
 const contentChecks = [
-  ['index.html', ['출처: GenRank.com', '2026-52', '카페24', '167.4', 'Vercel', '0원', '보안', '2026-12-20 측정']],
+  ['index.html', ['출처: GenRank.com', '2026-52', '카페24', '167.4', 'Vercel', '0원', '보안', '2026-12-20 측정', '첫 화면 실측', 'AI 답변 30편 해부', '19', '8', '2', '1', '18→8위 (+10)', '20→15위 (+5)', '3→10위 (-7)', '6위→밖', 'GitHub Pages', '+47', '−17', '매주 월 07:00 .ics', '/audit/', '/weekly/', '/reversal/']],
+  ['sources/index.html', ['Authorization: Bearer', 'X-API-Key', '/categories/services-hosting/history?weeks=9&amp;top=15', '/questions/{slug}/results', 'language=ko']], 
   ['calc/index.html', ['월 청구액', 'Dothome', 'Vercel', '보안']],
   ['c/services-hosting/index.html', ['출처: GenRank.com', '167.4', '53.1', '18.0', '2026-12-20 측정']],
   ['q/hosting-best-general-2/index.html', ['Cafe24', '83.0', '23/24', '출처: GenRank.com', '저렴한 웹호스팅 추천해 줘']],
@@ -85,7 +86,7 @@ const contentChecks = [
   ['host/flyio/index.html', ['Machine', '2.19', '0.04']],
   ['vs/vercel-vs-cloudflare-pages/index.html', ['Cloudflare Pages', 'Vercel', '100GB']],
   ['ops/index.html', ['보안', 'TLS', '비밀값', '12항목']],
-  ['sources/index.html', ['출처와 기준일', 'genrank.com', '1338.19']],
+  ['sources/index.html', ['출처와 기준일', 'genrank.com', '1338.19', 'Authorization: Bearer']],
   ['method/index.html', ['1024', '10%', '부가세']],
   ['week/2026-52/index.html', ['2026-52', '출처: GenRank.com', '측정 스냅샷']],
   ['states/empty/index.html', ['빈 결과']],

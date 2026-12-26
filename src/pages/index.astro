@@ -25,6 +25,9 @@ import {
   bandwidthGB,
 } from '../lib/settle';
 import { absoluteUrl, breadcrumbLd, faqLd, webAppLd } from '../lib/seo';
+import { computeWeeklyMoves } from '../lib/weekly';
+import { computeReversal } from '../lib/reversal';
+import { auditFunnel, auditQuotes, homeWeeklyRows, homeReversalChips } from '../lib/home-proof';
 
 const meta = snapshot.meta;
 const s = baseScenario;
@@ -55,6 +58,16 @@ const ghBurnPct = (bw / 100) * 100;
 const audit = answerAudit;
 const am = (id: string) => audit.metrics[id];
 
+// v4 첫 화면 실측 요약 — AI 답변 30편 해부 · 주간 변동 미니 보드 · 반전 지수 요약 바
+const weeklyMoves = computeWeeklyMoves(snapshot);
+const reversalBoard = computeReversal(hosts, s, snapshot);
+const proofSteps = auditFunnel(audit);
+const proofQuotes = auditQuotes(audit, snapshot.questions);
+const proofMoves = homeWeeklyRows(weeklyMoves);
+const proofChips = homeReversalChips(reversalBoard);
+const proofUnder = proofChips.filter((c) => c.group === 'under');
+const proofOver = proofChips.filter((c) => c.group === 'over');
+
 const qCheap = questionBySlug('hosting-best-general-2')!;
 const qVps = questionBySlug('hosting-best-general-3')!;
 const cafe24 = brandByBrandId('cafe24')!;
@@ -67,7 +80,7 @@ const partialHosts = hosts.filter((h) => h.pricingStatus === 'partial');
 const unverifiedHosts = hosts.filter((h) => h.pricingStatus === 'unverified' || h.plans.length === 0);
 
 const title = "배포 전 청구서 — AI가 꼽은 저렴한 호스팅의 실제 월 청구액·무료 한도·보안 12항목";
-const description = `2026-52 GenRank 1위 카페24(${cafe24.score}) vs 27위 Vercel(${vercel.score}). 월 방문 ${formatNumber(s.visitsPerMonth)}회·${s.mbPerVisit}MB(약 ${bw.toFixed(1)}GB)면 GitHub Pages·Vercel Hobby 100GB 한도선. 닷홈 무료 15GB는 ${formatNumber(dothomeFreeCeiling)}뷰에서 끝나고, 호스팅 유형별로 직접 해야 할 보안 항목은 9~12개. 출처: GenRank.com`;
+const description = `2026-52 GenRank 1위 카페24(${cafe24.score}) vs 27위 Vercel(${vercel.score}). 첫 화면 실측: AI 답변 30편 중 '무료' ${am('free').total}편 → GB 숫자 ${am('freeAndGb').total}편 → 초과기준 ${am('gbWithOverage').total}편 → 운영보안 ${am('opsSecurity').total}편 · 주간 변동 닷홈 18→8(+10) · 반전 지수 GitHub Pages +47 vs Gabia −17. 월 방문 ${formatNumber(s.visitsPerMonth)}회·${s.mbPerVisit}MB(약 ${bw.toFixed(1)}GB)면 GitHub Pages·Vercel Hobby 100GB 한도선. 출처: GenRank.com`;
 
 const faqs = [
   {
@@ -110,6 +123,84 @@ const jsonLd = [
     Vercel·GitHub Pages·Cloudflare Pages의 '무료'는 어디까지 무료이고, 넘으면 얼마가 나오나. 국내 공유호스팅의 450원~55,000원, VPS의 $2.50~$6, 그리고
     <strong>호스팅을 바꾸면 달라지는 '내가 직접 해야 할 보안 12항목 수'</strong>까지 한 화면에서 계산합니다.
   </p>
+
+  <section class="proof-board" aria-labelledby="proof-title">
+    <div class="proof-top">
+      <h2 id="proof-title">첫 화면 실측 — AI 답변 30편 해부 · 주간 순위 변동 · 반전 지수</h2>
+      <span class="proof-meta">{meta.edition}주 · {meta.measuredAt} 측정 · 출처: GenRank.com</span>
+    </div>
+
+    <div class="proof-block">
+      <p class="proof-kicker">00 · AI 답변 30편 해부 <span class="tag ok">실측</span> — GenRank API v2 응답 원문 {audit.totalAnswers}편 빌드 타임 키워드 카운트</p>
+      <ol class="proof-flow" aria-label={`AI 답변 ${audit.totalAnswers}편 중 '무료' ${proofSteps[0].total}편, GB 숫자 ${proofSteps[1].total}편, 초과 기준 ${proofSteps[2].total}편, 운영 보안 ${proofSteps[3].total}편`}>
+        {proofSteps.map((step, i) => (
+          <li class:list={['proof-step', { 'is-lead': i === 0 }]}>
+            <span class="proof-lab">{step.label}</span>
+            <span class="proof-count"><b class="proof-num">{step.total}</b><span class="proof-den">/{step.denom}</span></span>
+          </li>
+        ))}
+      </ol>
+      <ul class="proof-quotes">
+        {proofQuotes.map((q) => (
+          <li>
+            <blockquote>“{q.excerpt}”</blockquote>
+            <p class="proof-qmeta">
+              {q.metricLabel} · {q.service}{q.model ? ` (${q.model})` : ''} ·{' '}
+              <a href={url(`/q/${q.questionSlug}/`)}>{q.questionTitle}</a>
+            </p>
+          </li>
+        ))}
+      </ul>
+      <div class="proof-links">
+        <a class="proof-go" href={url('/audit/')}>AI 답변 {audit.totalAnswers}편 해부 전체 보기 → /audit/</a>
+        <span class="tiny">문맥 미검증 · 100자 이내 인용 2개 · 원문 30편은 저장하지 않음</span>
+      </div>
+    </div>
+
+    <div class="proof-cols">
+      <div class="proof-col">
+        <p class="proof-kicker">01 · 주간 순위 변동 {weeklyMoves.prevWeek} → {weeklyMoves.curWeek}</p>
+        <ul class="move-list">
+          {proofMoves.map((m) => (
+            <li>
+              <span class="move-who">
+                <span class="move-name">{m.name}</span>
+                <span class="move-scope">{m.scope}</span>
+              </span>
+              <span class:list={['delta', m.direction]}>{m.label}</span>
+            </li>
+          ))}
+        </ul>
+        <div class="proof-links">
+          <a class="proof-go" href={url('/weekly/')}>주간 변동 보드 → /weekly/</a>
+          <a class="proof-go" href={url('/downloads/genrank-weekly-reminder.ics')} download>매주 월 07:00 .ics</a>
+        </div>
+      </div>
+
+      <div class="proof-col">
+        <p class="proof-kicker">02 · 반전 지수 TOP/BOTTOM 4곳 — AI 순위 − 월 청구액 순위</p>
+        <div class="rev-groups" aria-label="반전 지수 요약">
+          <div class="rev-group">
+            <span class="rev-vs">저평가</span>
+            {proofUnder.map((c) => (
+              <span class="rev-chip up"><span>{c.name}</span><b>{c.label}</b></span>
+            ))}
+          </div>
+          <span class="rev-vs" aria-hidden="true">vs</span>
+          <div class="rev-group">
+            <span class="rev-vs">과대평가</span>
+            {proofOver.map((c) => (
+              <span class="rev-chip down"><span>{c.name}</span><b>{c.label}</b></span>
+            ))}
+          </div>
+        </div>
+        <p class="tiny" style="margin:0 0 2px">기본 조건 · 본 사이트 20곳 중 가장 싼 적합 플랜 · 양수 = AI보다 내 지갑에 싸다</p>
+        <div class="proof-links">
+          <a class="proof-go" href={url('/reversal/')}>반전 지수 전체 보기 → /reversal/</a>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <Calculator scenario={s} showReceipt showPresets persist={false} headingId="home-calc-title" />
 
