@@ -1,5 +1,5 @@
 {
-  "measuredAt": "2026-12-27",
+  "measuredAt": "2026-12-28",
   "tool": "Playwright Chromium · 로컬 dist/ 프리뷰 (BASE_PATH=/deploy-bill)",
   "viewports": [
     {
@@ -72,12 +72,12 @@
   "shots": [
     {
       "file": "mobile-390-home.png",
-      "caption": "모바일 390×844 · 홈 첫 화면 — 히어로 바로 아래 전표·프리셋·방문 슬라이더",
+      "caption": "모바일 390×844 · 홈 첫 화면 — 대상·시점 히어로 → 월 청구액 전표·빠른 프리셋",
       "wide": false
     },
     {
       "file": "mobile-390-home-full.png",
-      "caption": "모바일 390×844 · 홈 전체(계산기·배포 전 발견·실측 보드·FAQ까지)",
+      "caption": "모바일 390×844 · 홈 전체(계산기·저장함·배포 전 발견·실측 보드·FAQ까지)",
       "wide": true
     },
     {
@@ -134,6 +134,10 @@
       "file": "mobile-390-design.png",
       "caption": "모바일 390×844 · 디자인·실측",
       "wide": false
+    },
+    {
+      "file": "mobile-390-saved.png",
+      "caption": "모바일 390×844 · 내 조건·청구서 저장함 — 닷홈 무료 5,455원 → 바이럴 11,901원 차액(+6,446원)과 분기별 요금 점검 .ics"
     }
   ],
   "comparison": [

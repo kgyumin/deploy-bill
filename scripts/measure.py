@@ -3,7 +3,8 @@
 로컬 dist/ 실측 + 스크린샷 캡처 (Playwright Chromium, Python)
 
 - 폭 320·360·390·412·430·1440px × 전체 정적 페이지: 가로 넘침 0·최소 글꼴·44px 미만 터치 대상·콘솔/페이지 오류
-- 390×844(모바일) · 1440×900(데스크톱) 주요 페이지 스크린샷 → downloads/deploy_bill_v5_*.png
+- 390×844(모바일) · 1440×900(데스크톱) 주요 페이지 스크린샷 → downloads/deploy_bill_v6_*.png
+- v6 저장함 실동작 검증: 저장 2개(닷홈 무료 5,455원 → 바이럴 11,901원) → 새로고침 유지 → 차액 +6,446원 → .ics 내려받기 → 1개 삭제 → 모두 삭제
 - /design/ 갤러리용 스크린샷 → public/screens/ · docs/screens/
 - 실측 결과 → src/data/design-metrics.json
 
@@ -255,8 +256,8 @@ def main():
 
         mctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=1)
         mp = mctx.new_page()
-        save_shot(mp, "/", "mobile-390-home.png", "모바일 390×844 · 홈 첫 화면 — 히어로 바로 아래 전표·프리셋·방문 슬라이더")
-        save_shot(mp, "/", "mobile-390-home-full.png", "모바일 390×844 · 홈 전체(계산기·배포 전 발견·실측 보드·FAQ까지)", full=True, wide=True)
+        save_shot(mp, "/", "mobile-390-home.png", "모바일 390×844 · 홈 첫 화면 — 대상·시점 히어로 → 월 청구액 전표·빠른 프리셋")
+        save_shot(mp, "/", "mobile-390-home-full.png", "모바일 390×844 · 홈 전체(계산기·저장함·배포 전 발견·실측 보드·FAQ까지)", full=True, wide=True)
         save_shot(mp, "/", "mobile-390-discovery.png", "모바일 390×844 · '배포 전 발견' — 실제 청구액 격차 요약 카드", clip_sel="[aria-labelledby='discovery-title']")
         save_shot(mp, "/calc/", "mobile-390-calc.png", "모바일 390×844 · 계산기 — 전표·프리셋·슬라이더·KPI·상태 체험")
         save_shot(mp, "/calc/", "mobile-390-ledger.png", "모바일 390×844 · 원장 상위 8행 + '전체 55개 플랜 보기' 토글", clip_sel="[data-ledger-wrap]")
@@ -269,6 +270,73 @@ def main():
         save_shot(mp, "/sources/", "mobile-390-sources.png", "모바일 390×844 · 출처·기준일 — GenRank API 경로 11종 표")
         save_shot(mp, "/design/", "mobile-390-design.png", "모바일 390×844 · 디자인·실측")
         mctx.close()
+
+        # ---- v6 저장함·차액 비교·분기 점검 .ics 실동작 검증 (390×844) ----
+        fctx = browser.new_context(viewport={"width": 390, "height": 844}, accept_downloads=True)
+        fp = fctx.new_page()
+        ferrors = []
+        fp.on("console", lambda m: ferrors.append(f"console: {m.text}") if m.type == "error" else None)
+        fp.on("pageerror", lambda e: ferrors.append(f"pageerror: {e}"))
+        fp.goto(base_url + "calc/", wait_until="load")
+        fp.evaluate("localStorage.clear()")
+        fp.reload(wait_until="load")
+        fp.wait_for_timeout(120)
+        assert fp.locator("#saved-bills").is_hidden(), "저장본 없음 상태가 숨겨져야 함"
+        assert fp.locator("[data-save-plan] option").count() >= 20, "플랜 선택지가 있어야 함"
+        fp.select_option("[data-save-plan]", "dothome-free")
+        fp.click("#save-bill")
+        fp.wait_for_timeout(80)
+        assert fp.locator(".saved-item").count() == 1, "첫 저장본"
+        assert "첫 저장본" in fp.locator(".saved-delta").first.inner_text()
+        fp.locator(".calc-quick [data-preset]", has_text="바이럴 하루 5만 명").click()
+        fp.wait_for_timeout(120)
+        compare_text = fp.locator("#save-compare").inner_text()
+        assert "+6,446원" in compare_text and "0곳 → 3곳" in compare_text, compare_text
+        fp.click("#save-bill")
+        fp.wait_for_timeout(80)
+        assert fp.locator(".saved-item").count() == 2, "두 번째 저장본"
+        assert fp.locator(".saved-delta").first.inner_text() == "직전 저장본 대비 +6,446원", fp.locator(".saved-delta").all_inner_texts()
+        assert fp.locator(".saved-amount").all_inner_texts() == ["11,901원", "5,455원"], fp.locator(".saved-amount").all_inner_texts()
+        fp.locator("[data-bill-save]").scroll_into_view_if_needed()
+        fp.wait_for_timeout(80)
+        saved_shot = fp.locator("[data-bill-save]").screenshot()
+        (OUT_SHOTS / "mobile-390-saved.png").write_bytes(saved_shot)
+        (OUT_DOCS / "mobile-390-saved.png").write_bytes(saved_shot)
+        (OUT_DOWNLOADS / "deploy_bill_v6_m390_saved.png").write_bytes(saved_shot)
+        shots.append({"file": "mobile-390-saved.png", "caption": "모바일 390×844 · 내 조건·청구서 저장함 — 닷홈 무료 5,455원 → 바이럴 11,901원 차액(+6,446원)과 분기별 요금 점검 .ics"})
+        fp.reload(wait_until="load")
+        fp.wait_for_timeout(120)
+        assert fp.locator(".saved-item").count() == 2, "새로고침 뒤에도 저장본 2개 유지"
+        assert "저장본 2개" in fp.locator("#save-feedback").inner_text(), fp.locator("#save-feedback").inner_text()
+        with fp.expect_download() as dl:
+            fp.click("#download-ics")
+        d = dl.value
+        ics_text = Path(d.path()).read_bytes().decode("utf-8")  # CRLF 보존(유니버설 개행 변환 금지)
+        assert d.suggested_filename == "deploy-bill-quarterly-reminder.ics", d.suggested_filename
+        unfolded = ics_text.replace("\r\n ", "")
+        for needle in [
+            "BEGIN:VCALENDAR",
+            "RRULE:FREQ=MONTHLY;INTERVAL=3;BYDAY=1MO",
+            "DTSTART;TZID=Asia/Seoul:",
+            "11\\,901원",
+            "Dothome 무료 호스팅",
+            "출처: GenRank.com",
+            "END:VCALENDAR",
+        ]:
+            assert needle in unfolded, needle
+        for line in ics_text.split("\r\n"):
+            if line:
+                assert len(line.encode("utf-8")) <= 75, f"ICS 줄이 75옥텟 초과: {line}"
+        (OUT_DOWNLOADS / "deploy_bill_v6_quarterly_reminder_sample.ics").write_bytes(ics_text.encode("utf-8"))
+        fp.locator("[data-delete-bill]").first.click()
+        fp.wait_for_timeout(80)
+        assert fp.locator(".saved-item").count() == 1, "1개 삭제"
+        fp.click("#clear-bills")
+        fp.wait_for_timeout(80)
+        assert fp.locator(".saved-item").count() == 0 and fp.locator("#saved-bills").is_hidden(), "모두 삭제"
+        assert not ferrors, ferrors
+        print(f"  v6 기능 검증 PASS — 저장 2개·새로고침 유지·차액 +6,446원·.ics {len(ics_text)}B·삭제·모두 삭제, 콘솔 오류 0")
+        fctx.close()
 
         comparison = []
         for w, h, name, cap in [(320, 800, "mobile-320-home.png", "320px · 홈 상단"), (430, 932, "mobile-430-home.png", "430px · 홈 상단")]:
@@ -283,27 +351,38 @@ def main():
             print(f"  shot {name}")
             cctx.close()
 
-        # ---- 주요 신규 페이지 390×844 · 1440×900 스크린샷 → downloads/deploy_bill_v5_*.png ----
+        # ---- 주요 신규 페이지 390×844 · 1440×900 스크린샷 → downloads/deploy_bill_v6_*.png ----
         for w, h, prefix in [(390, 844, "m390"), (1440, 900, "d1440")]:
-            dctx = browser.new_context(viewport={"width": w, "height": h}, device_scale_factor=1)
+            dctx = browser.new_context(viewport={"width": w, "height": h}, accept_downloads=True)
             dp = dctx.new_page()
             for name, route in NEW_PAGES:
                 dp.goto(base_url + route.lstrip("/"), wait_until="load")
                 dp.wait_for_timeout(150)
-                out = OUT_DOWNLOADS / f"deploy_bill_v5_{prefix}_{name}.png"
+                out = OUT_DOWNLOADS / f"deploy_bill_v6_{prefix}_{name}.png"
                 out.write_bytes(dp.screenshot())
                 print(f"  downloads {out.name}")
-            if prefix == "m390":
-                dp.goto(base_url, wait_until="load")
-                dp.wait_for_timeout(150)
-                out = OUT_DOWNLOADS / "deploy_bill_v5_m390_home.png"
-                out.write_bytes(dp.screenshot())
-                print(f"  downloads {out.name}")
-            else:
-                dp.goto(base_url, wait_until="load")
-                dp.wait_for_timeout(150)
-                out = OUT_DOWNLOADS / "deploy_bill_v5_d1440_home.png"
-                out.write_bytes(dp.screenshot())
+            dp.goto(base_url, wait_until="load")
+            dp.wait_for_timeout(150)
+            out = OUT_DOWNLOADS / f"deploy_bill_v6_{prefix}_home.png"
+            out.write_bytes(dp.screenshot())
+            print(f"  downloads {out.name}")
+            if prefix == "d1440":
+                # 데스크톱 저장함 스크린샷 — 같은 2회 저장 흐름
+                dp.goto(base_url + "calc/", wait_until="load")
+                dp.evaluate("localStorage.clear()")
+                dp.reload(wait_until="load")
+                dp.wait_for_timeout(120)
+                dp.select_option("[data-save-plan]", "dothome-free")
+                dp.click("#save-bill")
+                dp.wait_for_timeout(80)
+                dp.locator(".calc-quick [data-preset]", has_text="바이럴 하루 5만 명").click()
+                dp.wait_for_timeout(120)
+                dp.click("#save-bill")
+                dp.wait_for_timeout(80)
+                dp.locator("[data-bill-save]").scroll_into_view_if_needed()
+                dp.wait_for_timeout(80)
+                out = OUT_DOWNLOADS / "deploy_bill_v6_d1440_saved.png"
+                out.write_bytes(dp.locator("[data-bill-save]").screenshot())
                 print(f"  downloads {out.name}")
             dctx.close()
         browser.close()

@@ -67,9 +67,9 @@ if (fs.existsSync(robots)) {
 // 핵심 페이지 첫 HTML 검사 (fetch 없이 파일 그대로)
 console.log('\n[2] 첫 HTML(JS 없이) 핵심 숫자·출처 표기');
 const contentChecks = [
-  ['index.html', ['출처: GenRank.com', '2026-52', '카페24', '167.4', 'Vercel', '0원', '보안', '2026-12-20 측정', '첫 화면 실측', 'AI 답변 30편 해부', '19', '8', '2', '1', '18→8위 (+10)', '20→15위 (+5)', '3→10위 (-7)', '6위→밖', 'GitHub Pages', '+47', '−17', '매주 월 07:00 .ics', '/audit/', '/weekly/', '/reversal/']],
+  ['index.html', ['출처: GenRank.com', '2026-52', '카페24', '167.4', 'Vercel', '0원', '보안', '2026-12-20 측정', '첫 화면 실측', 'AI 답변 30편 해부', '19', '8', '2', '1', '18→8위 (+10)', '20→15위 (+5)', '3→10위 (-7)', '6위→밖', 'GitHub Pages', '+47', '−17', '매주 월 07:00 .ics', '/audit/', '/weekly/', '/reversal/', '1인 개발자·예비 창업자', '바이럴 스트레스 테스트', '내 조건·청구서 저장함', '분기별 요금 점검 .ics', 'data-bill-save']],
   ['sources/index.html', ['Authorization: Bearer', 'X-API-Key', '/categories/services-hosting/history?weeks=9&amp;top=15', '/questions/{slug}/results', 'language=ko']], 
-  ['calc/index.html', ['월 청구액', 'Dothome', 'Vercel', '보안']],
+  ['calc/index.html', ['월 청구액', 'Dothome', 'Vercel', '보안', '내 조건·청구서 저장함', '분기별 요금 점검 .ics', 'data-bill-save', 'data-save-plan']],
   ['c/services-hosting/index.html', ['출처: GenRank.com', '167.4', '53.1', '18.0', '2026-12-20 측정']],
   ['q/hosting-best-general-2/index.html', ['Cafe24', '83.0', '23/24', '출처: GenRank.com', '저렴한 웹호스팅 추천해 줘']],
   ['q/hosting-best-general-3/index.html', ['Vultr', '51.8', 'Oracle Cloud']],
@@ -94,7 +94,7 @@ const contentChecks = [
   ['states/error/index.html', ['429', 'Retry-After']],
   ['states/stale/index.html', ['스테일']],
   ['audit/index.html', ['30편', '19', '8', '2', '출처: GenRank.com', '2026-52', '문맥 미검증', '키워드']],
-  ['design/index.html', ['390', '스크린샷', '디자인과 만듦새', '출처: GenRank.com', 'meta-table.mjs']],
+  ['design/index.html', ['390', '스크린샷', '디자인과 만듦새', '출처: GenRank.com', 'meta-table.mjs', '저장함·차액 비교', 'mobile-390-saved.png']],
   ['kit/index.html', ['vercel.json', '_headers', 'netlify.toml', 'nginx-security-headers.conf', 'GitHub Pages', '.md', '1080×1350', '?v=']],
   ['weekly/index.html', ['2026-51', '2026-52', 'Dothome', 'Oracle Cloud', '.ics', '출처: GenRank.com']],
   ['reversal/index.html', ['반전 지수', 'GitHub Pages', '+47', 'Vercel', '+19', 'Gabia', '−17', 'Cafe24', '−8', '출처: GenRank.com']],

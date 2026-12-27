@@ -2,6 +2,22 @@ import type { Host, HostPlan, PlanResult, Scenario } from '../lib/settle.ts';
 import { computeAll, formatKrw, formatNumber, bandwidthGB } from '../lib/settle.ts';
 import { rowsHtml } from '../lib/render.ts';
 import { buildMarkdownReport, reportFileName, type ReportOpsItem } from '../lib/report.ts';
+import {
+  BILLS_KEY,
+  MAX_SAVED_BILLS,
+  QUARTERLY_ICS_FILENAME,
+  appendSavedBill,
+  buildQuarterlyIcs,
+  createSavedBill,
+  describeCurrentVsSaved,
+  describeSavedDelta,
+  formatSavedAt,
+  parseSavedBills,
+  planDisplayName,
+  removeSavedBill,
+  sanitizeScenario,
+  type SavedBill,
+} from '../lib/bills.ts';
 
 const STORAGE_KEY = 'deploy-bill:scenario:v1';
 export const OPS_KEY = 'deploy-bill:ops:v1';
@@ -25,18 +41,7 @@ export function sliderToVisits(v: number): number {
 }
 
 export function sanitize(s: Scenario): Scenario {
-  return {
-    ...s,
-    visitsPerMonth: Math.max(0, Math.round(Number(s.visitsPerMonth) || 0)),
-    mbPerVisit: Math.max(0.1, Number(s.mbPerVisit) || 0.1),
-    storageGB: Math.max(0, Number(s.storageGB) || 0),
-    teamMembers: Math.max(1, Math.round(Number(s.teamMembers) || 1)),
-    needsDb: Boolean(s.needsDb),
-    cardFeePct: Number(s.cardFeePct) || 0,
-    vatPct: s.vatPct === 0 ? 0 : 10,
-    priceBasis: s.priceBasis === 'renewal' ? 'renewal' : 'first',
-    includeSetupFirstMonth: Boolean(s.includeSetupFirstMonth),
-  };
+  return sanitizeScenario(s);
 }
 
 /** 조건 → 공유 쿼리 (?v=100000&mb=2&st=1&tm=1&db=0&cf=1.5&vat=1&b=first&setup=1) */
@@ -383,6 +388,38 @@ export function initCalc(): void {
 
   const q = <T extends HTMLElement>(sel: string): T | null => root.querySelector<T>(sel);
 
+  // v6 내 조건·청구서 저장함 (localStorage) · 분기별 요금 점검 .ics
+  const saveBox = q<HTMLElement>('[data-bill-save]');
+  const planSelect = q<HTMLSelectElement>('[data-save-plan]');
+  const savedListEl = q<HTMLUListElement>('#saved-bills');
+  const saveCompareEl = q<HTMLElement>('#save-compare');
+  const saveFeedbackEl = q<HTMLElement>('#save-feedback');
+  const clearBillsBtn = q<HTMLButtonElement>('#clear-bills');
+  let savedBills: SavedBill[] = [];
+  let selectedPlanId: string | null = null;
+  if (saveBox) {
+    try {
+      savedBills = parseSavedBills(localStorage.getItem(BILLS_KEY), initial);
+    } catch {
+      savedBills = [];
+    }
+    if (savedBills.length) selectedPlanId = savedBills[savedBills.length - 1].planId;
+  }
+  const EMPTY_SAVED_TEXT = '아직 저장한 청구서가 없습니다 — 「이 조건·청구서 저장」을 누르면 이 브라우저에 첫 저장본이 남습니다.';
+
+  function setSaveFeedback(msg: string): void {
+    if (saveFeedbackEl) saveFeedbackEl.textContent = msg;
+  }
+
+  function persistSavedBills(): boolean {
+    try {
+      localStorage.setItem(BILLS_KEY, JSON.stringify(savedBills));
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   const visitsNum = q<HTMLInputElement>('[data-field="visits"]');
   const visitsRange = q<HTMLInputElement>('[data-field="visitsRange"]');
   const mbInput = q<HTMLInputElement>('[data-field="mb"]');
@@ -470,6 +507,109 @@ export function initCalc(): void {
     el.hidden = false;
   }
 
+  function renderPlanSelect(results: PlanResult[]): void {
+    if (!planSelect) return;
+    const eligible = results.filter((r) => r.eligible);
+    if (!selectedPlanId || !eligible.some((r) => r.plan.id === selectedPlanId)) {
+      selectedPlanId = eligible[0]?.plan.id ?? null;
+    }
+    const sig = eligible.map((r) => `${r.plan.id}:${r.totalKrw}`).join('|');
+    if (planSelect.dataset.sig !== sig) {
+      planSelect.dataset.sig = sig;
+      while (planSelect.firstChild) planSelect.removeChild(planSelect.firstChild);
+      for (const r of eligible) {
+        const opt = document.createElement('option');
+        opt.value = r.plan.id;
+        let label = `${planDisplayName(r.plan)} — ${formatKrw(r.totalKrw)}`;
+        if (r.flags.includes('bandwidth-unknown')) label += ' · 포함 트래픽 미공개';
+        if (r.flags.includes('storage-over')) label += ' · 스토리지 초과';
+        if (r.flags.includes('seat-over')) label += ' · 팀 좌석 초과';
+        opt.textContent = label;
+        planSelect.appendChild(opt);
+      }
+    }
+    if (selectedPlanId && planSelect.value !== selectedPlanId) planSelect.value = selectedPlanId;
+  }
+
+  function renderSaved(results: PlanResult[], keepFeedback: boolean): void {
+    if (!saveBox) return;
+    const latest = savedBills[savedBills.length - 1] ?? null;
+    if (saveCompareEl) {
+      if (!latest) {
+        saveCompareEl.hidden = true;
+        saveCompareEl.textContent = '';
+        saveCompareEl.className = 'notice bill-compare';
+      } else {
+        const cmp = describeCurrentVsSaved(latest, scenario, results);
+        saveCompareEl.hidden = false;
+        saveCompareEl.className = `notice bill-compare${cmp.tone === 'more' || cmp.tone === 'blocked' ? ' warn' : cmp.tone === 'less' || cmp.tone === 'same' ? ' ok' : ''}`;
+        saveCompareEl.textContent = `현재 조건 vs ${cmp.text}`;
+      }
+    }
+    if (clearBillsBtn) clearBillsBtn.disabled = savedBills.length === 0;
+    if (!savedListEl) return;
+    while (savedListEl.firstChild) savedListEl.removeChild(savedListEl.firstChild);
+    if (savedBills.length === 0) {
+      savedListEl.hidden = true;
+      if (!keepFeedback) setSaveFeedback(EMPTY_SAVED_TEXT);
+      return;
+    }
+    savedListEl.hidden = false;
+    for (let i = savedBills.length - 1; i >= 0; i--) {
+      const bill = savedBills[i];
+      const prev = i > 0 ? savedBills[i - 1] : null;
+      const s = bill.scenario;
+      const li = document.createElement('li');
+      li.className = 'saved-item';
+      li.dataset.billId = bill.id;
+
+      const top = document.createElement('div');
+      top.className = 'saved-top';
+      const when = document.createElement('span');
+      when.textContent = `${formatSavedAt(bill.at)} · 저장 #${i + 1}`;
+      const deltaInfo = describeSavedDelta(prev, bill);
+      const deltaEl = document.createElement('span');
+      deltaEl.className = `saved-delta is-${deltaInfo.tone}`;
+      deltaEl.textContent = deltaInfo.text;
+      top.append(when, deltaEl);
+
+      const main = document.createElement('div');
+      main.className = 'saved-main';
+      const amount = document.createElement('strong');
+      amount.className = `saved-amount${bill.totalKrw === 0 ? ' is-deposit' : ''}`;
+      amount.textContent = bill.totalKrw != null ? formatKrw(bill.totalKrw) : '—';
+      const plan = document.createElement('span');
+      plan.className = 'saved-plan';
+      plan.textContent = bill.planLabel;
+      main.append(amount, plan);
+
+      const scn = document.createElement('span');
+      scn.className = 'saved-scn';
+      scn.textContent =
+        `월 ${formatNumber(s.visitsPerMonth)}회 × ${s.mbPerVisit}MB = ${bill.monthlyGB.toFixed(1)}GB` +
+        ` · 스토리지 ${s.storageGB}GB · DB ${s.needsDb ? '필요' : '없음'} · 팀원 ${s.teamMembers}명` +
+        ` · ${s.priceBasis === 'renewal' ? '갱신가' : '첫 결제'} · 부가세 ${s.vatPct}% · 카드 ${s.cardFeePct}%` +
+        ` · 무료 한도 초과 ${bill.limitExceeded}곳 · 직접 할 보안 ${bill.selfOps}개/12`;
+
+      const acts = document.createElement('div');
+      acts.className = 'saved-actions';
+      const loadBtn = document.createElement('button');
+      loadBtn.type = 'button';
+      loadBtn.className = 'btn btn-ghost';
+      loadBtn.dataset.loadBill = bill.id;
+      loadBtn.textContent = '조건 불러오기';
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'btn btn-ghost';
+      delBtn.dataset.deleteBill = bill.id;
+      delBtn.textContent = '삭제';
+      acts.append(loadBtn, delBtn);
+
+      li.append(top, main, scn, acts);
+      savedListEl.appendChild(li);
+    }
+  }
+
   function render(): void {
     scenario = sanitize(scenario);
     const results = computeAll(data.hosts, scenario);
@@ -552,6 +692,11 @@ export function initCalc(): void {
       } catch {
         /* 저장 실패 무시 */
       }
+    }
+
+    if (saveBox) {
+      renderPlanSelect(results);
+      renderSaved(results, true);
     }
   }
 
@@ -783,8 +928,97 @@ export function initCalc(): void {
     }
   });
 
+  // v6 저장함 — 플랜 선택 · 저장 · 삭제 · 불러오기 · 분기 점검 .ics
+  planSelect?.addEventListener('change', () => {
+    selectedPlanId = planSelect.value;
+  });
+
+  q<HTMLButtonElement>('#save-bill')?.addEventListener('click', () => {
+    const results = currentResults();
+    const prev = savedBills[savedBills.length - 1] ?? null;
+    const bill = createSavedBill(scenario, results, planSelect?.value ?? selectedPlanId);
+    savedBills = appendSavedBill(savedBills, bill);
+    const ok = persistSavedBills();
+    const delta = describeSavedDelta(prev, bill);
+    if (ok) {
+      const amount = bill.totalKrw != null ? formatKrw(bill.totalKrw) : '—';
+      const cap = savedBills.length >= MAX_SAVED_BILLS ? ` · 최대 ${MAX_SAVED_BILLS}개 보관(오래된 것부터 삭제)` : '';
+      setSaveFeedback(
+        `청구서를 저장했습니다 — ${bill.planLabel} ${amount} (${formatSavedAt(bill.at)}) · ${prev ? delta.text : '첫 저장본'}${cap}`,
+      );
+    } else {
+      setSaveFeedback('이 브라우저에서는 localStorage에 저장할 수 없습니다(시크릿 모드 등).');
+    }
+    renderSaved(results, true);
+  });
+
+  q<HTMLButtonElement>('#clear-bills')?.addEventListener('click', () => {
+    if (savedBills.length === 0) return;
+    const n = savedBills.length;
+    savedBills = [];
+    try {
+      localStorage.removeItem(BILLS_KEY);
+    } catch {
+      /* noop */
+    }
+    setSaveFeedback(`저장본 ${n}개를 모두 삭제했습니다 — 이 브라우저의 저장함이 비었습니다.`);
+    renderSaved(currentResults(), true);
+  });
+
+  q<HTMLButtonElement>('#download-ics')?.addEventListener('click', () => {
+    const results = currentResults();
+    const latest = savedBills[savedBills.length - 1];
+    const bill = latest ?? createSavedBill(scenario, results, planSelect?.value ?? selectedPlanId);
+    const ics = buildQuarterlyIcs(bill, {
+      shareUrl: currentShareUrl(),
+      siteUrl: data.siteUrl || currentShareUrl(),
+      now: new Date(),
+    });
+    downloadText(QUARTERLY_ICS_FILENAME, ics, 'text/calendar;charset=utf-8');
+    const amount = bill.totalKrw != null ? formatKrw(bill.totalKrw) : '—';
+    setSaveFeedback(
+      latest
+        ? `분기별 요금 점검 .ics를 내려받았습니다 — 가장 최근 저장본(${formatSavedAt(latest.at)} · ${latest.planLabel} ${amount})의 조건과 예상 금액이 메모에 들어 있습니다. 이메일·연락처는 받지 않습니다.`
+        : `분기별 요금 점검 .ics를 내려받았습니다 — 지금 조건(${bill.planLabel} ${amount})이 메모에 들어 있습니다. 청구서를 저장하면 다음에는 저장본 기준으로 만들어집니다.`,
+    );
+  });
+
+  savedListEl?.addEventListener('click', (ev) => {
+    const target = (ev.target as HTMLElement | null)?.closest<HTMLElement>('[data-delete-bill], [data-load-bill]');
+    if (!target) return;
+    const delId = target.dataset.deleteBill;
+    const loadId = target.dataset.loadBill;
+    if (delId) {
+      const removed = savedBills.find((b) => b.id === delId);
+      savedBills = removeSavedBill(savedBills, delId);
+      persistSavedBills();
+      setSaveFeedback(
+        `저장본(${removed ? formatSavedAt(removed.at) : '—'})을 삭제했습니다 — 남은 저장본 ${savedBills.length}개.`,
+      );
+      renderSaved(currentResults(), true);
+      return;
+    }
+    if (loadId) {
+      const bill = savedBills.find((b) => b.id === loadId);
+      if (!bill) return;
+      scenario = sanitize({ ...initial, ...bill.scenario });
+      selectedPlanId = bill.planId;
+      writeInputs();
+      render();
+      setSaveFeedback(
+        `저장본(${formatSavedAt(bill.at)} · ${bill.planLabel} ${bill.totalKrw != null ? formatKrw(bill.totalKrw) : '—'})의 조건을 불러왔습니다.`,
+      );
+    }
+  });
+
   writeInputs();
   render();
+  if (saveBox && savedBills.length > 0) {
+    const latest = savedBills[savedBills.length - 1];
+    setSaveFeedback(
+      `저장본 ${savedBills.length}개를 이 브라우저에서 불러왔습니다 — 최신 저장 ${formatSavedAt(latest.at)} · ${latest.planLabel} ${latest.totalKrw != null ? formatKrw(latest.totalKrw) : '—'}.`,
+    );
+  }
 }
 
 if (typeof document !== 'undefined') {

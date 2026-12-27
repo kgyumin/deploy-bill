@@ -2070,3 +2070,171 @@ input[type='range'] {
     white-space: nowrap;
   }
 }
+
+/* ---------------------------------------------------------------- */
+/* v6 내 조건·청구서 저장함 (localStorage) · 분기별 요금 점검 .ics      */
+/* ---------------------------------------------------------------- */
+
+.bill-save {
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 2px solid var(--rule);
+  min-width: 0;
+}
+
+.bill-save-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 10px;
+  margin-bottom: 6px;
+}
+
+.bill-save-head h3 {
+  font-size: 17px;
+  letter-spacing: -0.02em;
+}
+
+.bill-save-plan {
+  margin: 0 0 2px;
+}
+
+.bill-save-plan .field-label {
+  flex-wrap: wrap;
+}
+
+.bill-save-plan select {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 15px;
+  padding: 8px 10px;
+}
+
+.bill-compare {
+  margin: 10px 0 0;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.saved-list {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--rule);
+}
+
+.saved-item {
+  padding: 10px 0;
+  border-bottom: 1px dashed var(--rule-soft);
+  min-width: 0;
+}
+
+.saved-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 10px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.saved-delta {
+  font-weight: 600;
+}
+
+.saved-delta.is-more {
+  color: var(--stamp);
+}
+
+.saved-delta.is-less {
+  color: var(--deposit);
+}
+
+.saved-delta.is-same,
+.saved-delta.is-first,
+.saved-delta.is-none {
+  color: var(--ink-2);
+}
+
+.saved-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  margin: 2px 0;
+}
+
+.saved-amount {
+  font-family: var(--mono);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.saved-amount.is-deposit {
+  color: var(--deposit);
+}
+
+.saved-plan {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.saved-scn {
+  display: block;
+  font-size: 12.5px;
+  color: var(--ink-2);
+  line-height: 1.5;
+}
+
+.saved-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.saved-actions .btn {
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 12.5px;
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* v6 홈 — 모바일 첫 화면 높이 유지: 대상·시점 문장만 남기고 나머지 설명은 넓은 화면에서 */
+@media (max-width: 560px) {
+  .home-lede-more {
+    display: none;
+  }
+}
+
+/* v6 실측 보드 순서 — 주간 순위 변동·반전 지수 먼저, AI 답변 30편 해부는 참고 블록 */
+.proof-cols {
+  border-top: 0;
+}
+
+.proof-block {
+  border-top: 1px solid var(--rule);
+}
+
+/* v6 홈 — 대상·시점 소개 문장을 넣고도 전표·프리셋이 첫 화면에 남도록 히어로와 계산기 사이 간격을 줄임 */
+.home-lede + .section {
+  margin-top: 12px;
+}
+
+.home-lede + .section .calc-head {
+  padding-bottom: 6px;
+  margin-bottom: 8px;
+}

@@ -11,8 +11,8 @@ const results = computeAll(hosts, s);
 const best = results.find((r) => r.eligible);
 const bw = bandwidthGB(s.visitsPerMonth, s.mbPerVisit);
 
-const title = '내 조건 계산기 — 호스팅 월 청구액 (트래픽·DB·팀원·환율·VAT 10%·초과 요금)';
-const description = `월 방문 ${formatNumber(s.visitsPerMonth)}회·${s.mbPerVisit}MB(${bw.toFixed(1)}GB) 기본값에서 가장 싼 적합 플랜은 ${best?.plan.hostName} ${best?.plan.name} ${best ? formatKrw(best.totalKrw) : ''}. 방문·스토리지·팀원·환율·카드 수수료·부가세를 바꾸면 ${results.length}개 플랜의 청구액과 보안 항목 수가 다시 계산됩니다. 출처: GenRank.com`;
+const title = '내 조건 계산기 — 호스팅 월 청구액 저장·이전 저장본 차액 비교·분기 점검 .ics';
+const description = `월 방문 ${formatNumber(s.visitsPerMonth)}회·${s.mbPerVisit}MB(${bw.toFixed(1)}GB) 기본값에서 가장 싼 적합 플랜은 ${best?.plan.hostName} ${best?.plan.name} ${best ? formatKrw(best.totalKrw) : ''}. 방문·스토리지·팀원·환율·카드 수수료·부가세를 바꾸면 ${results.length}개 플랜의 청구액이 다시 계산됩니다. 내 조건·청구서를 이 브라우저(localStorage)에 저장해 이전 저장본과 차액을 비교하고, 분기별 요금 점검 .ics를 내려받으세요. 출처: GenRank.com`;
 
 const jsonLd = [
   webAppLd('배포 전 청구서 — 내 조건 계산기', description, '/calc/'),
@@ -44,9 +44,11 @@ const finitePlans = flattenPlans(hosts)
     방문자 수·페이지 무게·스토리지·DB·팀원 수·카드 해외이용 수수료·가격 기준(첫 결제/갱신가)을 바꾸면
     {results.length}개 플랜의 월 청구액과 <strong>그 호스팅에서 내가 직접 해야 할 보안 항목 수</strong>가 바로 다시 계산됩니다.
     조건은 이 브라우저에만 저장되고 밖으로 나가지 않습니다.
+    「내 조건·청구서 저장함」에서 지금 조건과 고른 플랜의 월 청구액을 저장하면 새로고침·재방문 뒤에도 남아 <strong>이전 저장본과 차액</strong>을 보여 주고,
+    <strong>분기별 요금 점검 .ics</strong> 캘린더 파일로 요금 점검을 예약할 수 있습니다.
   </p>
 
-  <Calculator scenario={s} showReceipt showPresets persist headingId="calc-title" />
+  <Calculator scenario={s} showReceipt showPresets persist showSave headingId="calc-title" />
 
   <section class="section" aria-labelledby="ceiling-title">
     <div class="section-head">

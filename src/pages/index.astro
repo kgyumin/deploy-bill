@@ -90,8 +90,8 @@ const verified = hosts.filter((h) => h.pricingStatus === 'verified');
 const partialHosts = hosts.filter((h) => h.pricingStatus === 'partial');
 const unverifiedHosts = hosts.filter((h) => h.pricingStatus === 'unverified' || h.plans.length === 0);
 
-const title = "배포 전 청구서 — AI가 꼽은 저렴한 호스팅의 실제 월 청구액·무료 한도·보안 12항목";
-const description = `월 방문·페이지 무게만 넣으면 공개 요금표 55개 플랜의 월 청구액·무료 한도 초과·보안 12항목이 바로 나옵니다. 월 5만 회(97.7GB)면 0원 ${zeroPlans.length}개 플랜 중 조건 없는 0원은 ${zeroClean.length}곳, 하루 5만 명이 몰리면 ${viralBlocked.length}곳이 차단되고 Cloudflare Pages 0원·닷홈 무료 ${viralDothome ? formatKrw(viralDothome.totalKrw) : '11,901원'}. GenRank 2026-52주 1위 카페24(${cafe24.score})·27위 Vercel(${vercel.score}). 출처: GenRank.com`;
+const title = "배포 전 청구서 — 무료 호스팅 월 청구액·바이럴 스트레스 테스트·보안 12항목";
+const description = `첫 사이드 프로젝트·가게 홈페이지를 무료 호스팅에 올리기 전날, 1인 개발자·예비 창업자가 쓰는 청구서. 월 방문·페이지 무게만 넣으면 공개 요금표 55개 플랜의 월 청구액·무료 한도 초과·보안 12항목이 바로 나오고, 조건과 청구액은 이 브라우저에 저장해 이전 저장본과 차액을 비교합니다. 월 5만 회(97.7GB)면 0원 ${zeroPlans.length}개 플랜 중 조건 없는 0원은 ${zeroClean.length}곳, 하루 5만 명이 몰리면 ${viralBlocked.length}곳이 차단되고 Cloudflare Pages 0원·닷홈 무료 ${viralDothome ? formatKrw(viralDothome.totalKrw) : '11,901원'}. GenRank 2026-52주 1위 카페24(${cafe24.score})·27위 Vercel(${vercel.score}). 출처: GenRank.com`;
 
 const faqs = [
   {
@@ -121,22 +121,22 @@ const jsonLd = [
 
 <Base title={title} description={description} ogSlug="home" jsonLd={jsonLd}>
   <div class="eyebrow home-eyebrow">
-    <span>배포 D-1 밤 · 호스팅 월 청구액 · AI 1위 카페24({cafe24.score})·27위 Vercel({vercel.score})</span>
+    <span>배포 D-1 밤 · 바이럴 스트레스 테스트 · 호스팅 월 청구액 · AI 1위 카페24({cafe24.score})·27위 Vercel({vercel.score})</span>
     <a class="source-line" href={genrankCategoryUrl()} target="_blank" rel="noopener">
       <b>출처: GenRank.com</b><span>· {meta.measuredLabel}</span>
     </a>
   </div>
 
   <h1 class="page-title">무료 호스팅, 내 조건이면 월 얼마일까</h1>
-  <p class="page-lede">
-    월 방문·페이지 무게만 넣으면 <strong>55개 플랜</strong>의 월 청구액·무료 한도·보안 항목이 바로 나옵니다.
+  <p class="page-lede home-lede">
+    첫 사이드 프로젝트·가게 홈페이지를 무료 호스팅에 올리기 전날, 1인 개발자·예비 창업자의 청구서.<span class="home-lede-more"> 방문·무게만 넣으면 55개 플랜의 월 청구액과 바이럴 차단·과금까지 전표로 나옵니다.</span>
   </p>
 
-  <Calculator scenario={s} showReceipt showPresets persist={false} headingId="home-calc-title" />
+  <Calculator scenario={s} showReceipt showPresets persist={false} showSave headingId="home-calc-title" />
 
   <section class="section" aria-labelledby="discovery-title">
     <div class="section-head">
-      <h2 id="discovery-title">배포 전 발견 — 같은 조건인데 청구액이 갈립니다</h2>
+      <h2 id="discovery-title">배포 전 발견 — 바이럴 스트레스 테스트: 같은 조건인데 청구액이 갈립니다</h2>
       <span class="count">기본 조건 월 {formatNumber(s.visitsPerMonth)}회 × {s.mbPerVisit}MB = {bw.toFixed(1)}GB · 요금 확인 2026-12-24~25</span>
     </div>
     <div class="discovery-grid">
@@ -166,6 +166,7 @@ const jsonLd = [
       </div>
     </div>
     <nav class="discovery-links" aria-label="배포 전 발견 더 보기">
+      <a class="btn btn-ghost" href={url('/traffic/viral-100k/')}>바이럴 스트레스 테스트 /traffic/viral-100k/</a>
       <a class="btn btn-ghost" href={url('/audit/')}>AI 답변 30편 해부 /audit/</a>
       <a class="btn btn-ghost" href={url('/weekly/')}>주간 순위 변동 /weekly/</a>
       <a class="btn btn-ghost" href={url('/reversal/')}>반전 지수 /reversal/</a>
@@ -179,35 +180,8 @@ const jsonLd = [
 
   <section class="proof-board" aria-labelledby="proof-title">
     <div class="proof-top">
-      <h2 id="proof-title">첫 화면 실측 — AI 답변 30편 해부 · 주간 순위 변동 · 반전 지수</h2>
+      <h2 id="proof-title">첫 화면 실측 — GenRank API v2 주간 순위 변동 · 반전 지수 · AI 답변 30편 해부</h2>
       <span class="proof-meta">{meta.edition}주 · {meta.measuredAt} 측정 · 출처: GenRank.com</span>
-    </div>
-
-    <div class="proof-block">
-      <p class="proof-kicker">00 · AI 답변 30편 해부 <span class="tag ok">실측</span> — GenRank API v2 응답 원문 {audit.totalAnswers}편 빌드 타임 키워드 카운트</p>
-      <ol class="proof-flow" aria-label={`AI 답변 ${audit.totalAnswers}편 중 '무료' ${proofSteps[0].total}편, GB 숫자 ${proofSteps[1].total}편, 초과 기준 ${proofSteps[2].total}편, 운영 보안 ${proofSteps[3].total}편`}>
-        {proofSteps.map((step, i) => (
-          <li class:list={['proof-step', { 'is-lead': i === 0 }]}>
-            <span class="proof-lab">{step.label}</span>
-            <span class="proof-count"><b class="proof-num">{step.total}</b><span class="proof-den">/{step.denom}</span></span>
-          </li>
-        ))}
-      </ol>
-      <ul class="proof-quotes">
-        {proofQuotes.map((q) => (
-          <li>
-            <blockquote>“{q.excerpt}”</blockquote>
-            <p class="proof-qmeta">
-              {q.metricLabel} · {q.service}{q.model ? ` (${q.model})` : ''} ·{' '}
-              <a href={url(`/q/${q.questionSlug}/`)}>{q.questionTitle}</a>
-            </p>
-          </li>
-        ))}
-      </ul>
-      <div class="proof-links">
-        <a class="proof-go" href={url('/audit/')}>AI 답변 {audit.totalAnswers}편 해부 전체 보기 → /audit/</a>
-        <span class="tiny">문맥 미검증 · 100자 이내 인용 2개 · 원문 30편은 저장하지 않음</span>
-      </div>
     </div>
 
     <div class="proof-cols">
@@ -253,6 +227,34 @@ const jsonLd = [
         </div>
       </div>
     </div>
+
+    <div class="proof-block">
+      <p class="proof-kicker">참고 · AI 답변 30편 해부 <span class="tag ok">실측</span> — GenRank API v2 응답 원문 {audit.totalAnswers}편 빌드 타임 키워드 카운트(문맥 미검증)</p>
+      <ol class="proof-flow" aria-label={`AI 답변 ${audit.totalAnswers}편 중 '무료' ${proofSteps[0].total}편, GB 숫자 ${proofSteps[1].total}편, 초과 기준 ${proofSteps[2].total}편, 운영 보안 ${proofSteps[3].total}편`}>
+        {proofSteps.map((step, i) => (
+          <li class:list={['proof-step', { 'is-lead': i === 0 }]}>
+            <span class="proof-lab">{step.label}</span>
+            <span class="proof-count"><b class="proof-num">{step.total}</b><span class="proof-den">/{step.denom}</span></span>
+          </li>
+        ))}
+      </ol>
+      <ul class="proof-quotes">
+        {proofQuotes.map((q) => (
+          <li>
+            <blockquote>“{q.excerpt}”</blockquote>
+            <p class="proof-qmeta">
+              {q.metricLabel} · {q.service}{q.model ? ` (${q.model})` : ''} ·{' '}
+              <a href={url(`/q/${q.questionSlug}/`)}>{q.questionTitle}</a>
+            </p>
+          </li>
+        ))}
+      </ul>
+      <div class="proof-links">
+        <a class="proof-go" href={url('/audit/')}>AI 답변 {audit.totalAnswers}편 해부 전체 보기 → /audit/</a>
+        <span class="tiny">문맥 미검증 · 100자 이내 인용 2개 · 원문 30편은 저장하지 않음</span>
+      </div>
+    </div>
+
   </section>
 
   <section class="section" aria-labelledby="findings-title">
