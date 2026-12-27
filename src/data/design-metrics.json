@@ -1,5 +1,5 @@
 {
-  "measuredAt": "2026-12-26",
+  "measuredAt": "2026-12-27",
   "tool": "Playwright Chromium · 로컬 dist/ 프리뷰 (BASE_PATH=/deploy-bill)",
   "viewports": [
     {
@@ -72,17 +72,22 @@
   "shots": [
     {
       "file": "mobile-390-home.png",
-      "caption": "모바일 390×844 · 홈 상단 — 첫 화면 실측 보드(AI 30편·주간·반전)+전표",
+      "caption": "모바일 390×844 · 홈 첫 화면 — 히어로 바로 아래 전표·프리셋·방문 슬라이더",
       "wide": false
     },
     {
       "file": "mobile-390-home-full.png",
-      "caption": "모바일 390×844 · 홈 전체(첫 화면부터 FAQ까지)",
+      "caption": "모바일 390×844 · 홈 전체(계산기·배포 전 발견·실측 보드·FAQ까지)",
       "wide": true
     },
     {
+      "file": "mobile-390-discovery.png",
+      "caption": "모바일 390×844 · '배포 전 발견' — 실제 청구액 격차 요약 카드",
+      "wide": false
+    },
+    {
       "file": "mobile-390-calc.png",
-      "caption": "모바일 390×844 · 계산기 — 전표·슬라이더·KPI·상태 체험",
+      "caption": "모바일 390×844 · 계산기 — 전표·프리셋·슬라이더·KPI·상태 체험",
       "wide": false
     },
     {
@@ -118,6 +123,11 @@
     {
       "file": "mobile-390-viral.png",
       "caption": "모바일 390×844 · 바이럴 폭탄 청구서",
+      "wide": false
+    },
+    {
+      "file": "mobile-390-sources.png",
+      "caption": "모바일 390×844 · 출처·기준일 — GenRank API 경로 11종 표",
       "wide": false
     },
     {

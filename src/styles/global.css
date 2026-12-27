@@ -268,6 +268,19 @@ main {
   align-items: center;
 }
 
+/* v5 모바일 첫 화면 — 머리말·출처 상자의 세부 문구를 줄여 계산기 전표·프리셋이 바로 보이게 */
+@media (max-width: 560px) {
+  .eyebrow .source-line span {
+    display: none;
+  }
+  .home-eyebrow > span:first-child {
+    display: none;
+  }
+  .receipt-no {
+    display: none;
+  }
+}
+
 .eyebrow .source {
   color: var(--deposit);
   font-weight: 600;
@@ -662,6 +675,27 @@ main {
 .calc-head h2,
 .calc-head h3 {
   font-size: 18px;
+}
+
+/* v5 바로 계산 — 계산기 맨 위의 조건 프리셋 */
+.calc-quick {
+  margin: 0 0 12px;
+}
+
+.calc-quick-label {
+  display: block;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--ink-2);
+}
+
+.calc-quick .calc-actions {
+  margin-top: 4px;
+}
+
+.calc-quick-stacks {
+  margin: 14px 0 0;
 }
 
 .calc-grid {
@@ -1664,13 +1698,88 @@ input[type='range'] {
 }
 
 /* ---------------------------------------------------------------- */
+/* v5 배포 전 발견 — 실제 청구액 격차 요약 카드                        */
+/* ---------------------------------------------------------------- */
+
+.discovery-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  border-top: 2px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+
+.discovery-item {
+  padding: 12px 0;
+  border-bottom: 1px dashed var(--rule-soft);
+  min-width: 0;
+}
+
+.discovery-item:last-child {
+  border-bottom: 0;
+}
+
+.discovery-item .k-label {
+  display: block;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--ink-2);
+}
+
+.discovery-item .k-value {
+  display: block;
+  font-family: var(--mono);
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.25;
+  margin: 2px 0 4px;
+}
+
+.discovery-item .k-value.deposit {
+  color: var(--deposit);
+}
+
+.discovery-item .k-value.is-alert {
+  color: var(--stamp);
+}
+
+.discovery-item .k-sub {
+  display: block;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+@media (min-width: 760px) {
+  .discovery-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .discovery-item {
+    padding: 12px 14px 12px 0;
+    border-bottom: 0;
+  }
+  .discovery-item + .discovery-item {
+    border-left: 1px solid var(--rule-soft);
+    padding-left: 14px;
+  }
+}
+
+.discovery-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+/* ---------------------------------------------------------------- */
 /* v4 첫 화면 실측 보드 — AI 30편 해부 · 주간 변동 · 반전 지수          */
 /* ---------------------------------------------------------------- */
 
 .proof-board {
   border: 2px solid var(--rule);
   background: var(--paper);
-  margin: 0 0 18px;
+  margin: 32px 0 18px;
 }
 
 .proof-top {

@@ -3,7 +3,7 @@
 로컬 dist/ 실측 + 스크린샷 캡처 (Playwright Chromium, Python)
 
 - 폭 320·360·390·412·430·1440px × 전체 정적 페이지: 가로 넘침 0·최소 글꼴·44px 미만 터치 대상·콘솔/페이지 오류
-- 390×844(모바일) · 1440×900(데스크톱) 주요 페이지 스크린샷 → downloads/deploy_bill_v4_*.png
+- 390×844(모바일) · 1440×900(데스크톱) 주요 페이지 스크린샷 → downloads/deploy_bill_v5_*.png
 - /design/ 갤러리용 스크린샷 → public/screens/ · docs/screens/
 - 실측 결과 → src/data/design-metrics.json
 
@@ -14,6 +14,7 @@
 """
 from __future__ import annotations
 
+import datetime
 import functools
 import http.server
 import json
@@ -254,9 +255,10 @@ def main():
 
         mctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=1)
         mp = mctx.new_page()
-        save_shot(mp, "/", "mobile-390-home.png", "모바일 390×844 · 홈 상단 — 첫 화면 실측 보드(AI 30편·주간·반전)+전표")
-        save_shot(mp, "/", "mobile-390-home-full.png", "모바일 390×844 · 홈 전체(첫 화면부터 FAQ까지)", full=True, wide=True)
-        save_shot(mp, "/calc/", "mobile-390-calc.png", "모바일 390×844 · 계산기 — 전표·슬라이더·KPI·상태 체험")
+        save_shot(mp, "/", "mobile-390-home.png", "모바일 390×844 · 홈 첫 화면 — 히어로 바로 아래 전표·프리셋·방문 슬라이더")
+        save_shot(mp, "/", "mobile-390-home-full.png", "모바일 390×844 · 홈 전체(계산기·배포 전 발견·실측 보드·FAQ까지)", full=True, wide=True)
+        save_shot(mp, "/", "mobile-390-discovery.png", "모바일 390×844 · '배포 전 발견' — 실제 청구액 격차 요약 카드", clip_sel="[aria-labelledby='discovery-title']")
+        save_shot(mp, "/calc/", "mobile-390-calc.png", "모바일 390×844 · 계산기 — 전표·프리셋·슬라이더·KPI·상태 체험")
         save_shot(mp, "/calc/", "mobile-390-ledger.png", "모바일 390×844 · 원장 상위 8행 + '전체 55개 플랜 보기' 토글", clip_sel="[data-ledger-wrap]")
         save_shot(mp, "/ops/", "mobile-390-ops.png", "모바일 390×844 · 보안 12항목 체크리스트")
         save_shot(mp, "/audit/", "mobile-390-audit.png", "모바일 390×844 · AI 답변 30편 해부")
@@ -264,6 +266,7 @@ def main():
         save_shot(mp, "/reversal/", "mobile-390-reversal.png", "모바일 390×844 · 반전 지수")
         save_shot(mp, "/kit/", "mobile-390-kit.png", "모바일 390×844 · 다음 동작 키트")
         save_shot(mp, "/traffic/viral-100k/", "mobile-390-viral.png", "모바일 390×844 · 바이럴 폭탄 청구서")
+        save_shot(mp, "/sources/", "mobile-390-sources.png", "모바일 390×844 · 출처·기준일 — GenRank API 경로 11종 표")
         save_shot(mp, "/design/", "mobile-390-design.png", "모바일 390×844 · 디자인·실측")
         mctx.close()
 
@@ -280,26 +283,26 @@ def main():
             print(f"  shot {name}")
             cctx.close()
 
-        # ---- 주요 신규 페이지 390×844 · 1440×900 스크린샷 → downloads/deploy_bill_v4_*.png ----
+        # ---- 주요 신규 페이지 390×844 · 1440×900 스크린샷 → downloads/deploy_bill_v5_*.png ----
         for w, h, prefix in [(390, 844, "m390"), (1440, 900, "d1440")]:
             dctx = browser.new_context(viewport={"width": w, "height": h}, device_scale_factor=1)
             dp = dctx.new_page()
             for name, route in NEW_PAGES:
                 dp.goto(base_url + route.lstrip("/"), wait_until="load")
                 dp.wait_for_timeout(150)
-                out = OUT_DOWNLOADS / f"deploy_bill_v4_{prefix}_{name}.png"
+                out = OUT_DOWNLOADS / f"deploy_bill_v5_{prefix}_{name}.png"
                 out.write_bytes(dp.screenshot())
                 print(f"  downloads {out.name}")
             if prefix == "m390":
                 dp.goto(base_url, wait_until="load")
                 dp.wait_for_timeout(150)
-                out = OUT_DOWNLOADS / "deploy_bill_v4_m390_home.png"
+                out = OUT_DOWNLOADS / "deploy_bill_v5_m390_home.png"
                 out.write_bytes(dp.screenshot())
                 print(f"  downloads {out.name}")
             else:
                 dp.goto(base_url, wait_until="load")
                 dp.wait_for_timeout(150)
-                out = OUT_DOWNLOADS / "deploy_bill_v4_d1440_home.png"
+                out = OUT_DOWNLOADS / "deploy_bill_v5_d1440_home.png"
                 out.write_bytes(dp.screenshot())
                 print(f"  downloads {out.name}")
             dctx.close()
@@ -308,7 +311,7 @@ def main():
     httpd.shutdown()
 
     metrics = {
-        "measuredAt": "2026-12-26",
+        "measuredAt": datetime.date.today().isoformat(),
         "tool": "Playwright Chromium · 로컬 dist/ 프리뷰 (BASE_PATH=/deploy-bill)",
         "viewports": viewport_results,
         "shots": shots,

@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { computeWeeklyMoves } from '../src/lib/weekly.ts';
+import { computeAll } from '../src/lib/settle.ts';
 import { computeReversal } from '../src/lib/reversal.ts';
 import { auditFunnel, auditQuotes, homeWeeklyRows, homeReversalChips } from '../src/lib/home-proof.ts';
 import type { Scenario } from '../src/lib/settle.ts';
@@ -83,4 +84,44 @@ test('첫 화면 index.astro에 실측 보드·링크가 모두 있다', () => {
   for (const needle of ['proof-board', 'proof-flow', 'proof-quotes', '/audit/', '/weekly/', '/reversal/', '/downloads/genrank-weekly-reminder.ics', '매주 월 07:00 .ics']) {
     assert.ok(src.includes(needle), needle);
   }
+});
+
+test('v5 첫 화면 순서 — 히어로 → 계산기 → 배포 전 발견 → 실측 보드', () => {
+  const src = fs.readFileSync(path.resolve(here, '../src/pages/index.astro'), 'utf8');
+  const heroAt = src.indexOf('<h1 class="page-title">');
+  const calcAt = src.indexOf('<Calculator');
+  const discoveryAt = src.indexOf('id="discovery-title"');
+  const proofAt = src.indexOf('class="proof-board"');
+  assert.ok(heroAt > 0 && calcAt > heroAt, '히어로 다음에 계산기');
+  assert.ok(calcAt < discoveryAt && discoveryAt < proofAt, '계산기 → 배포 전 발견 → 실측 보드');
+  for (const needle of ['<nav class="discovery-links"', '/audit/', '/weekly/', '/reversal/', '/kit/']) {
+    assert.ok(src.indexOf(needle, discoveryAt) > 0, needle);
+  }
+});
+
+test('v5 배포 전 발견 수치 — 0원 9개 플랜(8개 사업자) 중 조건 없는 0원 4곳 · 바이럴 3곳 차단 · 닷홈 무료 11,901원', () => {
+  const res = computeAll(hosts, base);
+  const zero = res.filter((r) => r.totalKrw === 0);
+  assert.equal(res.length, 55);
+  assert.equal(zero.length, 9);
+  assert.equal(new Set(zero.map((r) => r.plan.hostId)).size, 8);
+  assert.equal(zero.filter((r) => r.flags.length === 0).length, 4);
+  assert.deepEqual(zero.filter((r) => r.flags.includes('storage-over')).map((r) => r.plan.id), ['azure-swa-free', 'railway-free']);
+  assert.deepEqual(zero.filter((r) => r.flags.includes('bandwidth-unknown')).map((r) => r.plan.id), ['aws-free-plan', 'netlify-free', 'oracle-always-free']);
+  assert.equal([...res].filter((r) => r.totalKrw > 0).sort((a, b) => a.totalKrw - b.totalKrw)[0].totalKrw, 495);
+  assert.equal(res.find((r) => r.plan.id === 'dothome-free')?.totalKrw, 5455);
+  const viral = computeAll(hosts, { ...base, visitsPerMonth: 100000 });
+  assert.equal(viral.filter((r) => r.flags.includes('limit-exceeded')).length, 3);
+  assert.equal(viral.find((r) => r.plan.id === 'cf-pages-free')?.totalKrw, 0);
+  assert.equal(viral.find((r) => r.plan.id === 'dothome-free')?.totalKrw, 11901);
+});
+
+test('계산기 컴포넌트 — 빠른 프리셋(월 10GB·100GB·1TB·바이럴) 버튼이 입력 칸보다 먼저', () => {
+  const src = fs.readFileSync(path.resolve(here, '../src/components/Calculator.astro'), 'utf8');
+  const quickAt = src.indexOf('class="calc-quick"');
+  const trafficAt = src.indexOf('trafficPresets.map', quickAt);
+  const gridAt = src.indexOf('class="calc-grid"');
+  const stackAt = src.indexOf('stacks.map', gridAt);
+  assert.ok(quickAt > 0 && trafficAt > quickAt && trafficAt < gridAt, '빠른 프리셋이 입력 칸보다 먼저');
+  assert.ok(stackAt > gridAt, '배포 유형 프리셋은 입력 칸 뒤');
 });

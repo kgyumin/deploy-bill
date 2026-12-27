@@ -78,6 +78,21 @@ const cardFee = s.cardFeePct;
       <span class="measured">외부 API 호출 없음 · 입력은 이 브라우저에만 저장</span>
     </div>
 
+    {
+      showPresets && (
+        <div class="calc-quick" aria-label="빠른 조건 프리셋">
+          <span class="calc-quick-label">바로 계산 — 프리셋을 누르면 위 전표가 즉시 바뀝니다</span>
+          <div class="calc-actions">
+            {trafficPresets.map((t) => (
+              <button type="button" class="btn btn-ghost" data-preset={JSON.stringify({ visitsPerMonth: trafficVisitsFor(t, s.mbPerVisit) })}>
+                {t.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )
+    }
+
     <div class="calc-grid">
       <div class="field span-2">
         <label class="field-label" for="f-visits">
@@ -158,17 +173,15 @@ const cardFee = s.cardFeePct;
 
     {
       showPresets && (
-        <div class="calc-actions" aria-label="시나리오 프리셋">
-          {stacks.map((st) => (
-            <button type="button" class="btn btn-ghost" data-preset={JSON.stringify(st.overrides)}>
-              {st.name}
-            </button>
-          ))}
-          {trafficPresets.map((t) => (
-            <button type="button" class="btn btn-ghost" data-preset={JSON.stringify({ visitsPerMonth: trafficVisitsFor(t, s.mbPerVisit) })}>
-              {t.label}
-            </button>
-          ))}
+        <div class="calc-quick calc-quick-stacks" aria-label="배포 유형별 프리셋">
+          <span class="calc-quick-label">배포 유형 프리셋</span>
+          <div class="calc-actions">
+            {stacks.map((st) => (
+              <button type="button" class="btn btn-ghost" data-preset={JSON.stringify(st.overrides)}>
+                {st.name}
+              </button>
+            ))}
+          </div>
         </div>
       )
     }

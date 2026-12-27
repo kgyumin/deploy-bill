@@ -58,6 +58,17 @@ const ghBurnPct = (bw / 100) * 100;
 const audit = answerAudit;
 const am = (id: string) => audit.metrics[id];
 
+// v5 첫 화면 「배포 전 발견」 — 실제 청구액 격차 (기본 조건 월 5만 회 × 2MB = 97.7GB)
+type ResultRow = (typeof results)[number];
+const planLabel = (r: ResultRow) => (r.plan.name.startsWith(r.plan.hostName) ? r.plan.name : `${r.plan.hostName} ${r.plan.name}`);
+const zeroPlans = results.filter((r) => r.totalKrw === 0);
+const zeroHostCount = new Set(zeroPlans.map((r) => r.plan.hostId)).size;
+const zeroClean = zeroPlans.filter((r) => r.flags.length === 0);
+const zeroStorageOver = zeroPlans.filter((r) => r.flags.includes('storage-over'));
+const zeroBwUnknown = zeroPlans.filter((r) => r.flags.includes('bandwidth-unknown'));
+const cheapestPaid = [...results].filter((r) => r.totalKrw > 0).sort((a, b) => a.totalKrw - b.totalKrw)[0];
+const viralBw = bandwidthGB(viralScenario.visitsPerMonth, viralScenario.mbPerVisit);
+
 // v4 첫 화면 실측 요약 — AI 답변 30편 해부 · 주간 변동 미니 보드 · 반전 지수 요약 바
 const weeklyMoves = computeWeeklyMoves(snapshot);
 const reversalBoard = computeReversal(hosts, s, snapshot);
@@ -80,7 +91,7 @@ const partialHosts = hosts.filter((h) => h.pricingStatus === 'partial');
 const unverifiedHosts = hosts.filter((h) => h.pricingStatus === 'unverified' || h.plans.length === 0);
 
 const title = "배포 전 청구서 — AI가 꼽은 저렴한 호스팅의 실제 월 청구액·무료 한도·보안 12항목";
-const description = `2026-52 GenRank 1위 카페24(${cafe24.score}) vs 27위 Vercel(${vercel.score}). 첫 화면 실측: AI 답변 30편 중 '무료' ${am('free').total}편 → GB 숫자 ${am('freeAndGb').total}편 → 초과기준 ${am('gbWithOverage').total}편 → 운영보안 ${am('opsSecurity').total}편 · 주간 변동 닷홈 18→8(+10) · 반전 지수 GitHub Pages +47 vs Gabia −17. 월 방문 ${formatNumber(s.visitsPerMonth)}회·${s.mbPerVisit}MB(약 ${bw.toFixed(1)}GB)면 GitHub Pages·Vercel Hobby 100GB 한도선. 출처: GenRank.com`;
+const description = `월 방문·페이지 무게만 넣으면 공개 요금표 55개 플랜의 월 청구액·무료 한도 초과·보안 12항목이 바로 나옵니다. 월 5만 회(97.7GB)면 0원 ${zeroPlans.length}개 플랜 중 조건 없는 0원은 ${zeroClean.length}곳, 하루 5만 명이 몰리면 ${viralBlocked.length}곳이 차단되고 Cloudflare Pages 0원·닷홈 무료 ${viralDothome ? formatKrw(viralDothome.totalKrw) : '11,901원'}. GenRank 2026-52주 1위 카페24(${cafe24.score})·27위 Vercel(${vercel.score}). 출처: GenRank.com`;
 
 const faqs = [
   {
@@ -109,20 +120,62 @@ const jsonLd = [
 ---
 
 <Base title={title} description={description} ogSlug="home" jsonLd={jsonLd}>
-  <div class="eyebrow">
-    <span>배포 D-1 밤 · 공모전 데모 · 사이드 프로젝트</span>
+  <div class="eyebrow home-eyebrow">
+    <span>배포 D-1 밤 · 호스팅 월 청구액 · AI 1위 카페24({cafe24.score})·27위 Vercel({vercel.score})</span>
     <a class="source-line" href={genrankCategoryUrl()} target="_blank" rel="noopener">
       <b>출처: GenRank.com</b><span>· {meta.measuredLabel}</span>
     </a>
   </div>
 
-  <h1 class="page-title">
-    AI가 꼽은 '저렴한 웹호스팅' 1위는 카페24({cafe24.score}) — 정작 이 공모전 상위 작품 주소는 Vercel이다
-  </h1>
+  <h1 class="page-title">무료 호스팅, 내 조건이면 월 얼마일까</h1>
   <p class="page-lede">
-    Vercel·GitHub Pages·Cloudflare Pages의 '무료'는 어디까지 무료이고, 넘으면 얼마가 나오나. 국내 공유호스팅의 450원~55,000원, VPS의 $2.50~$6, 그리고
-    <strong>호스팅을 바꾸면 달라지는 '내가 직접 해야 할 보안 12항목 수'</strong>까지 한 화면에서 계산합니다.
+    월 방문·페이지 무게만 넣으면 <strong>55개 플랜</strong>의 월 청구액·무료 한도·보안 항목이 바로 나옵니다.
   </p>
+
+  <Calculator scenario={s} showReceipt showPresets persist={false} headingId="home-calc-title" />
+
+  <section class="section" aria-labelledby="discovery-title">
+    <div class="section-head">
+      <h2 id="discovery-title">배포 전 발견 — 같은 조건인데 청구액이 갈립니다</h2>
+      <span class="count">기본 조건 월 {formatNumber(s.visitsPerMonth)}회 × {s.mbPerVisit}MB = {bw.toFixed(1)}GB · 요금 확인 2026-12-24~25</span>
+    </div>
+    <div class="discovery-grid">
+      <div class="discovery-item">
+        <span class="k-label">0원 {zeroPlans.length}개 플랜({zeroHostCount}개 사업자) 중 조건 없이 0원</span>
+        <span class="k-value deposit">{zeroClean.length}곳</span>
+        <span class="k-sub">
+          {zeroClean.map((r) => planLabel(r)).join(' · ')}.
+          {zeroStorageOver.length > 0 && ` 스토리지 초과 ${zeroStorageOver.length}곳(${zeroStorageOver.map((r) => planLabel(r)).join(' · ')}, 포함 0.5GB)`}{zeroStorageOver.length > 0 && zeroBwUnknown.length > 0 ? ',' : ''}
+          {zeroBwUnknown.length > 0 && ` 포함 트래픽 미공개 ${zeroBwUnknown.length}곳(${zeroBwUnknown.map((r) => planLabel(r)).join(' · ')})`}.
+        </span>
+      </div>
+      <div class="discovery-item">
+        <span class="k-label">같은 조건에서 닷홈 무료(15GB) 월 청구액</span>
+        <span class="k-value">{formatKrw(dothomeFree.totalKrw)}</span>
+        <span class="k-sub">
+          월 {formatNumber(dothomeFreeCeiling)}회에서 무료 한도가 끝나 5만 회엔 초과 {dothomeFree.overageGB.toFixed(1)}GB가 붙습니다.
+          Cloudflare Pages Free는 정적 무제한 {formatKrw(cfFree.totalKrw)}, 0원 다음 최저 유료 플랜은 {cheapestPaid ? `${planLabel(cheapestPaid)} ${formatKrw(cheapestPaid.totalKrw)}(최저가만 확인)` : '—'}입니다.
+        </span>
+      </div>
+      <div class="discovery-item">
+        <span class="k-label">바이럴 하루 5만 명 — 월 10만 방문·{viralBw.toFixed(1)}GB</span>
+        <span class="k-value is-alert">{viralBlocked.length}곳 차단</span>
+        <span class="k-sub">
+          {viralBlocked.map((r) => planLabel(r)).join(' · ')} 차단 · Cloudflare Pages {viralCf ? formatKrw(viralCf.totalKrw) : '0원'} · 닷홈 무료 {viralDothome ? formatKrw(viralDothome.totalKrw) : '—'}(초과 {viralDothome ? viralDothome.overageGB.toFixed(1) : '—'}GB).
+        </span>
+      </div>
+    </div>
+    <nav class="discovery-links" aria-label="배포 전 발견 더 보기">
+      <a class="btn btn-ghost" href={url('/audit/')}>AI 답변 30편 해부 /audit/</a>
+      <a class="btn btn-ghost" href={url('/weekly/')}>주간 순위 변동 /weekly/</a>
+      <a class="btn btn-ghost" href={url('/reversal/')}>반전 지수 /reversal/</a>
+      <a class="btn btn-ghost" href={url('/kit/')}>다음 동작 키트 /kit/</a>
+    </nav>
+    <p class="tiny" style="margin:8px 0 0">
+      0원·차단 판정은 공개 요금표 기준 · 대역폭 {bw.toFixed(1)}GB = 월 {formatNumber(s.visitsPerMonth)}회 × {s.mbPerVisit}MB(1GB=1024MB) ·
+      호스팅 순위 입구: <a href={genrankCategoryUrl()} target="_blank" rel="noopener">출처: GenRank.com</a>
+    </p>
+  </section>
 
   <section class="proof-board" aria-labelledby="proof-title">
     <div class="proof-top">
@@ -201,8 +254,6 @@ const jsonLd = [
       </div>
     </div>
   </section>
-
-  <Calculator scenario={s} showReceipt showPresets persist={false} headingId="home-calc-title" />
 
   <section class="section" aria-labelledby="findings-title">
     <div class="section-head">
