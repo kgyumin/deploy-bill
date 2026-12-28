@@ -1,10 +1,10 @@
 {
-  "count": 59,
+  "count": 60,
   "pages": [
     {
       "route": "/",
       "titleLen": 44,
-      "descLen": 324,
+      "descLen": 448,
       "ogFile": "/og/home.png"
     },
     {
@@ -30,6 +30,12 @@
       "titleLen": 52,
       "descLen": 168,
       "ogFile": "/og/design.png"
+    },
+    {
+      "route": "/free-traps/",
+      "titleLen": 66,
+      "descLen": 275,
+      "ogFile": "/og/free-traps.png"
     },
     {
       "route": "/host/",
