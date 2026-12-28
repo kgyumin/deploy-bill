@@ -3,8 +3,9 @@
 로컬 dist/ 실측 + 스크린샷 캡처 (Playwright Chromium, Python)
 
 - 폭 320·360·390·412·430·1440px × 전체 정적 페이지: 가로 넘침 0·최소 글꼴·44px 미만 터치 대상·콘솔/페이지 오류
-- 390×844(모바일) · 1440×900(데스크톱) 주요 페이지 스크린샷 → downloads/deploy_bill_v6_*.png
-- v6 저장함 실동작 검증: 저장 2개(닷홈 무료 5,455원 → 바이럴 11,901원) → 새로고침 유지 → 차액 +6,446원 → .ics 내려받기 → 1개 삭제 → 모두 삭제
+- 390×844(모바일) · 1440×900(데스크톱) 주요 페이지 스크린샷 → downloads/deploy_bill_v7_*.png · screens/(README 대표 8장)
+- v6 저장함 실동작 검증(유지): 저장 2개(닷홈 무료 5,455원 → 바이럴 11,901원) → 새로고침 유지 → 차액 +6,446원 → .ics 내려받기 → 1개 삭제 → 모두 삭제
+- v7 확인: 첫 화면 「다시 오는 이유」 바(저장함·분기 .ics·주간 변동) 링크 3개 · /free-traps/ 월 $0 표기 15개 표 · 첫 화면 실측 좌표
 - /design/ 갤러리용 스크린샷 → public/screens/ · docs/screens/
 - 실측 결과 → src/data/design-metrics.json
 
@@ -33,6 +34,7 @@ BASE = os.environ.get("BASE_PATH", "/deploy-bill")
 BASE = "/" + BASE.strip("/") if BASE.strip("/") else ""
 OUT_SHOTS = ROOT / "public" / "screens"
 OUT_DOCS = ROOT / "docs" / "screens"
+OUT_README = ROOT / "screens"
 OUT_DOWNLOADS = ROOT.parent.parent / "downloads"
 METRICS_PATH = ROOT / "src" / "data" / "design-metrics.json"
 
@@ -52,7 +54,20 @@ NEW_PAGES = [
     ("reversal", "/reversal/"),
     ("design", "/design/"),
     ("viral", "/traffic/viral-100k/"),
+    ("traps", "/free-traps/"),
 ]
+
+# README 최상단에 바로 렌더링되는 대표 스크린샷(저장소 루트 screens/)
+README_SHOTS = {
+    "mobile-390-home.png",
+    "mobile-390-saved.png",
+    "mobile-390-reversal.png",
+    "mobile-390-traps.png",
+    "desktop-1440-home.png",
+    "desktop-1440-compare.png",
+    "desktop-1440-traps.png",
+    "desktop-1440-saved.png",
+}
 
 MEASURE_JS = r"""
 () => {
@@ -236,6 +251,7 @@ def main():
         # ---- 스크린샷 (390×844 모바일) ----
         OUT_SHOTS.mkdir(parents=True, exist_ok=True)
         OUT_DOCS.mkdir(parents=True, exist_ok=True)
+        OUT_README.mkdir(parents=True, exist_ok=True)
         OUT_DOWNLOADS.mkdir(parents=True, exist_ok=True)
         shots = []
 
@@ -251,6 +267,8 @@ def main():
                 data = page.screenshot(full_page=full)
             for d in (OUT_SHOTS, OUT_DOCS):
                 (d / filename).write_bytes(data)
+            if filename in README_SHOTS:
+                (OUT_README / filename).write_bytes(data)
             shots.append({"file": filename, "caption": caption, "wide": wide})
             print(f"  shot {filename} ({len(data)//1024}KB)")
 
@@ -265,6 +283,7 @@ def main():
         save_shot(mp, "/audit/", "mobile-390-audit.png", "모바일 390×844 · AI 답변 30편 해부")
         save_shot(mp, "/weekly/", "mobile-390-weekly.png", "모바일 390×844 · 주간 변동 보드")
         save_shot(mp, "/reversal/", "mobile-390-reversal.png", "모바일 390×844 · 반전 지수")
+        save_shot(mp, "/free-traps/", "mobile-390-traps.png", "모바일 390×844 · 무료 함정 — 월 $0 표기 15개 플랜 전수 표·무료 한도가 끝나는 지점")
         save_shot(mp, "/kit/", "mobile-390-kit.png", "모바일 390×844 · 다음 동작 키트")
         save_shot(mp, "/traffic/viral-100k/", "mobile-390-viral.png", "모바일 390×844 · 바이럴 폭탄 청구서")
         save_shot(mp, "/sources/", "mobile-390-sources.png", "모바일 390×844 · 출처·기준일 — GenRank API 경로 11종 표")
@@ -302,7 +321,8 @@ def main():
         saved_shot = fp.locator("[data-bill-save]").screenshot()
         (OUT_SHOTS / "mobile-390-saved.png").write_bytes(saved_shot)
         (OUT_DOCS / "mobile-390-saved.png").write_bytes(saved_shot)
-        (OUT_DOWNLOADS / "deploy_bill_v6_m390_saved.png").write_bytes(saved_shot)
+        (OUT_README / "mobile-390-saved.png").write_bytes(saved_shot)
+        (OUT_DOWNLOADS / "deploy_bill_v7_m390_saved.png").write_bytes(saved_shot)
         shots.append({"file": "mobile-390-saved.png", "caption": "모바일 390×844 · 내 조건·청구서 저장함 — 닷홈 무료 5,455원 → 바이럴 11,901원 차액(+6,446원)과 분기별 요금 점검 .ics"})
         fp.reload(wait_until="load")
         fp.wait_for_timeout(120)
@@ -327,7 +347,7 @@ def main():
         for line in ics_text.split("\r\n"):
             if line:
                 assert len(line.encode("utf-8")) <= 75, f"ICS 줄이 75옥텟 초과: {line}"
-        (OUT_DOWNLOADS / "deploy_bill_v6_quarterly_reminder_sample.ics").write_bytes(ics_text.encode("utf-8"))
+        (OUT_DOWNLOADS / "deploy_bill_v7_quarterly_reminder_sample.ics").write_bytes(ics_text.encode("utf-8"))
         fp.locator("[data-delete-bill]").first.click()
         fp.wait_for_timeout(80)
         assert fp.locator(".saved-item").count() == 1, "1개 삭제"
@@ -351,22 +371,34 @@ def main():
             print(f"  shot {name}")
             cctx.close()
 
-        # ---- 주요 신규 페이지 390×844 · 1440×900 스크린샷 → downloads/deploy_bill_v6_*.png ----
+        # ---- 주요 신규 페이지 390×844 · 1440×900 스크린샷 → downloads/deploy_bill_v7_*.png · README용 screens/ ----
         for w, h, prefix in [(390, 844, "m390"), (1440, 900, "d1440")]:
             dctx = browser.new_context(viewport={"width": w, "height": h}, accept_downloads=True)
             dp = dctx.new_page()
             for name, route in NEW_PAGES:
                 dp.goto(base_url + route.lstrip("/"), wait_until="load")
                 dp.wait_for_timeout(150)
-                out = OUT_DOWNLOADS / f"deploy_bill_v6_{prefix}_{name}.png"
-                out.write_bytes(dp.screenshot())
+                png = dp.screenshot()
+                out = OUT_DOWNLOADS / f"deploy_bill_v7_{prefix}_{name}.png"
+                out.write_bytes(png)
                 print(f"  downloads {out.name}")
+                if prefix == "d1440" and name == "traps":
+                    (OUT_README / "desktop-1440-traps.png").write_bytes(png)
             dp.goto(base_url, wait_until="load")
             dp.wait_for_timeout(150)
-            out = OUT_DOWNLOADS / f"deploy_bill_v6_{prefix}_home.png"
-            out.write_bytes(dp.screenshot())
+            home_png = dp.screenshot()
+            out = OUT_DOWNLOADS / f"deploy_bill_v7_{prefix}_home.png"
+            out.write_bytes(home_png)
             print(f"  downloads {out.name}")
             if prefix == "d1440":
+                (OUT_README / "desktop-1440-home.png").write_bytes(home_png)
+                # 데스크톱 1:1 비교 화면 → README 대표 스크린샷
+                dp.goto(base_url + "vs/vercel-vs-cloudflare-pages/", wait_until="load")
+                dp.wait_for_timeout(150)
+                cmp_png = dp.screenshot()
+                (OUT_DOWNLOADS / "deploy_bill_v7_d1440_compare.png").write_bytes(cmp_png)
+                (OUT_README / "desktop-1440-compare.png").write_bytes(cmp_png)
+                print("  downloads deploy_bill_v7_d1440_compare.png")
                 # 데스크톱 저장함 스크린샷 — 같은 2회 저장 흐름
                 dp.goto(base_url + "calc/", wait_until="load")
                 dp.evaluate("localStorage.clear()")
@@ -381,10 +413,43 @@ def main():
                 dp.wait_for_timeout(80)
                 dp.locator("[data-bill-save]").scroll_into_view_if_needed()
                 dp.wait_for_timeout(80)
-                out = OUT_DOWNLOADS / "deploy_bill_v6_d1440_saved.png"
-                out.write_bytes(dp.locator("[data-bill-save]").screenshot())
+                saved_png = dp.locator("[data-bill-save]").screenshot()
+                out = OUT_DOWNLOADS / "deploy_bill_v7_d1440_saved.png"
+                out.write_bytes(saved_png)
+                (OUT_README / "desktop-1440-saved.png").write_bytes(saved_png)
                 print(f"  downloads {out.name}")
             dctx.close()
+
+        # ---- v7 확인: 첫 화면 「다시 오는 이유」 바 · /free-traps/ 전수 표 · 첫 화면 실측 좌표 ----
+        POS_JS = r"""
+        () => {
+          const pick = (sel) => { const el = document.querySelector(sel); if (!el) return null; const r = el.getBoundingClientRect(); return [Math.round(r.top + window.scrollY), Math.round(r.bottom + window.scrollY)]; };
+          return {
+            title: pick('h1.page-title'), lede: pick('.home-lede'), receipt: pick('.receipt'), revisit: pick('.revisit-bar'),
+            calcHead: pick('.calc-head'), firstPreset: pick('.calc-quick .btn'), slider: pick('[data-field="visitsRange"]'),
+            discovery: pick('#discovery-title'), proof: pick('.proof-board'), scrollHeight: document.documentElement.scrollHeight
+          };
+        }
+        """
+        first_screen = []
+        for w, h in [(390, 844), (1440, 900)]:
+            vctx = browser.new_context(viewport={"width": w, "height": h}, device_scale_factor=1)
+            vp = vctx.new_page()
+            vp.goto(base_url, wait_until="load")
+            vp.wait_for_timeout(120)
+            bars = vp.locator(".revisit-bar a")
+            assert bars.count() == 3, f"다시 오는 이유 링크 3개여야 함: {bars.count()}"
+            bar_texts = bars.all_inner_texts()
+            assert "내 조건·청구서 저장함" in bar_texts[0] and "분기별 요금 점검 .ics" in bar_texts[1] and "주간 요금 변동" in bar_texts[2], bar_texts
+            pos = vp.evaluate(POS_JS)
+            assert pos["firstPreset"][1] <= h + 1, f"{w}×{h} 첫 프리셋 줄이 첫 화면 밖: {pos['firstPreset']}"
+            first_screen.append({"label": f"{w}×{h}", "height": h, **pos})
+            vp.goto(base_url + "free-traps/", wait_until="load")
+            vp.wait_for_timeout(120)
+            assert vp.locator(".trap-table").first.locator("tbody tr").count() == 15, "무료 함정 전수 표 15행"
+            assert vp.locator(".trap-table").nth(1).locator("tbody tr").count() == 11, "무료 한도 표 11행"
+            vctx.close()
+            print(f"  v7 확인 {w}×{h} — 다시 오는 이유 링크 3개 · free-traps 표 15행/11행 · 첫 프리셋 {pos['firstPreset']} PASS")
         browser.close()
 
     httpd.shutdown()
@@ -395,6 +460,7 @@ def main():
         "viewports": viewport_results,
         "shots": shots,
         "comparison": comparison,
+        "firstScreen": first_screen,
     }
     METRICS_PATH.write_text(json.dumps(metrics, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"metrics → {METRICS_PATH.relative_to(ROOT)}")

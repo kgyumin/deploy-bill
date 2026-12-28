@@ -28,6 +28,7 @@ import { absoluteUrl, breadcrumbLd, faqLd, webAppLd } from '../lib/seo';
 import { computeWeeklyMoves } from '../lib/weekly';
 import { computeReversal } from '../lib/reversal';
 import { auditFunnel, auditQuotes, homeWeeklyRows, homeReversalChips } from '../lib/home-proof';
+import { analyzeFreeTraps, formatMultiplier } from '../lib/free-traps';
 
 const meta = snapshot.meta;
 const s = baseScenario;
@@ -69,6 +70,45 @@ const zeroBwUnknown = zeroPlans.filter((r) => r.flags.includes('bandwidth-unknow
 const cheapestPaid = [...results].filter((r) => r.totalKrw > 0).sort((a, b) => a.totalKrw - b.totalKrw)[0];
 const viralBw = bandwidthGB(viralScenario.visitsPerMonth, viralScenario.mbPerVisit);
 
+// v7 무료 함정 — 월 $0 표기 15개 플랜 × 공개 요금표 × 바이럴 조건 교차 발견
+const traps = analyzeFreeTraps(hosts, s, viralScenario);
+const trapTop3 = traps.topCliffs;
+const trapRenew = traps.renewalJumps[0];
+const trapPlanLabel = (r: (typeof traps.rows)[number]) => (r.planName.startsWith(r.hostName) ? r.planName : `${r.hostName} ${r.planName}`);
+const trapPaidLine = traps.paidAtBase
+  .filter((r, i, arr) => arr.findIndex((x) => x.hostId === r.hostId) === i)
+  .map((r) => {
+    const sameHost = traps.paidAtBase.filter((x) => x.hostId === r.hostId);
+    if (sameHost.length > 1) return `${r.hostName} Free ${sameHost.length}개 플랜 ${formatKrw(r.baseTotalKrw)}`;
+    if (r.planId === 'gcp-always-free-e2-micro') return `GCP Always Free ${formatKrw(r.baseTotalKrw)}`;
+    if (r.planId === 'ncp-micro-g1') return `NCP Micro-g1 ${formatKrw(r.baseTotalKrw)}`;
+    if (r.planId === 'dothome-free') return `닷홈 무료 ${formatKrw(r.baseTotalKrw)}`;
+    if (r.planId === 'flyio-free') return `Fly.io Free ${formatKrw(r.baseTotalKrw)}`;
+    return `${trapPlanLabel(r)} ${formatKrw(r.baseTotalKrw)}`;
+  })
+  .join(' · ');
+const trapCliffLine = trapTop3
+  .map((r) => {
+    const short: Record<string, string> = {
+      'gcp-always-free-e2-micro': 'GCP Always Free',
+      'render-static-hobby': 'Render Free',
+      'dothome-free': '닷홈 무료',
+    };
+    return `${short[r.planId] ?? trapPlanLabel(r)} ${formatNumber(r.includedBandwidthGB ?? 0)}GB ${formatNumber(r.ceilingVisits ?? 0)}회 → ${formatKrw(r.baseTotalKrw)}`;
+  })
+  .join(' · ');
+const trapRenewLine = traps.renewalJumps
+  .slice(0, 3)
+  .map((r) => {
+    const short: Record<string, string> = { 'ionos-plus': 'IONOS Plus', 'hostinger-unlimited': 'Hostinger Unlimited', 'hostinger-premium': 'Hostinger Premium' };
+    return `${short[r.planId] ?? `${r.hostName} ${r.planName}`} ${formatMultiplier(r.multiplier)}`;
+  })
+  .join(' · ');
+const renewPriceText = (r: (typeof traps.renewalJumps)[number]) => {
+  const unit = (n: number) => (r.currency === 'USD' ? `$${n}` : r.currency === 'KRW' ? `${formatNumber(n)}원` : `€${n}`);
+  return `월 ${unit(r.monthlyFirst)}→${unit(r.monthlyRegular)} (${formatKrw(r.firstTotalKrw)}→${formatKrw(r.renewalTotalKrw)})`;
+};
+
 // v4 첫 화면 실측 요약 — AI 답변 30편 해부 · 주간 변동 미니 보드 · 반전 지수 요약 바
 const weeklyMoves = computeWeeklyMoves(snapshot);
 const reversalBoard = computeReversal(hosts, s, snapshot);
@@ -91,7 +131,7 @@ const partialHosts = hosts.filter((h) => h.pricingStatus === 'partial');
 const unverifiedHosts = hosts.filter((h) => h.pricingStatus === 'unverified' || h.plans.length === 0);
 
 const title = "배포 전 청구서 — 무료 호스팅 월 청구액·바이럴 스트레스 테스트·보안 12항목";
-const description = `첫 사이드 프로젝트·가게 홈페이지를 무료 호스팅에 올리기 전날, 1인 개발자·예비 창업자가 쓰는 청구서. 월 방문·페이지 무게만 넣으면 공개 요금표 55개 플랜의 월 청구액·무료 한도 초과·보안 12항목이 바로 나오고, 조건과 청구액은 이 브라우저에 저장해 이전 저장본과 차액을 비교합니다. 월 5만 회(97.7GB)면 0원 ${zeroPlans.length}개 플랜 중 조건 없는 0원은 ${zeroClean.length}곳, 하루 5만 명이 몰리면 ${viralBlocked.length}곳이 차단되고 Cloudflare Pages 0원·닷홈 무료 ${viralDothome ? formatKrw(viralDothome.totalKrw) : '11,901원'}. GenRank 2026-52주 1위 카페24(${cafe24.score})·27위 Vercel(${vercel.score}). 출처: GenRank.com`;
+const description = `첫 사이드 프로젝트·가게 홈페이지를 무료 호스팅에 올리기 전날, 1인 개발자·예비 창업자가 쓰는 청구서. 월 방문·페이지 무게만 넣으면 공개 요금표 55개 플랜의 월 청구액·무료 한도 초과·보안 12항목이 바로 나오고, 조건과 청구액은 이 브라우저에 저장해 이전 저장본과 차액을 비교합니다. 월 5만 회(97.7GB)면 0원 ${zeroPlans.length}개 플랜 중 조건 없는 0원은 ${zeroClean.length}곳, 하루 5만 명이 몰리면 ${viralBlocked.length}곳이 차단되고 Cloudflare Pages 0원·닷홈 무료 ${viralDothome ? formatKrw(viralDothome.totalKrw) : '11,901원'}. 월 $0 표기 ${traps.zeroListCount}개 플랜 중 기본 조건에서 실제 0원은 ${traps.zeroAtBaseCount}개, 무료 한도가 끝나는 첫 지점은 GCP Always Free 512회·Render 2,560회·닷홈 무료 7,680회, 갱신은 IONOS Plus 14.0배. GenRank 2026-52주 1위 카페24(${cafe24.score})·27위 Vercel(${vercel.score}). 출처: GenRank.com`;
 
 const faqs = [
   {
@@ -132,21 +172,47 @@ const jsonLd = [
     첫 사이드 프로젝트·가게 홈페이지를 무료 호스팅에 올리기 전날, 1인 개발자·예비 창업자의 청구서.<span class="home-lede-more"> 방문·무게만 넣으면 55개 플랜의 월 청구액과 바이럴 차단·과금까지 전표로 나옵니다.</span>
   </p>
 
-  <Calculator scenario={s} showReceipt showPresets persist={false} showSave headingId="home-calc-title" />
+  <Calculator scenario={s} showReceipt showPresets persist={false} showSave showRevisit headingId="home-calc-title" />
 
   <section class="section" aria-labelledby="discovery-title">
     <div class="section-head">
-      <h2 id="discovery-title">배포 전 발견 — 바이럴 스트레스 테스트: 같은 조건인데 청구액이 갈립니다</h2>
-      <span class="count">기본 조건 월 {formatNumber(s.visitsPerMonth)}회 × {s.mbPerVisit}MB = {bw.toFixed(1)}GB · 요금 확인 2026-12-24~25</span>
+      <h2 id="discovery-title">v7 무료 함정 — 0원 표기 {traps.zeroListCount}개 중 {traps.paidAtBase.length}개는 기본 조건부터 청구서가 나온다</h2>
+      <span class="count">기본 조건 월 {formatNumber(s.visitsPerMonth)}회 × {s.mbPerVisit}MB = {bw.toFixed(1)}GB · 요금 확인 2026-12-24~25 · 출처: GenRank.com(순위)</span>
     </div>
     <div class="discovery-grid">
       <div class="discovery-item">
-        <span class="k-label">0원 {zeroPlans.length}개 플랜({zeroHostCount}개 사업자) 중 조건 없이 0원</span>
+        <span class="k-label">월 $0 표기 {traps.zeroListCount}개 플랜({traps.zeroListHostCount}개 사업자) 중 기본 {bw.toFixed(1)}GB에서 실제 0원</span>
+        <span class="k-value deposit">{traps.zeroAtBaseCount}개</span>
+        <span class="k-sub">
+          나머지 {traps.paidAtBase.length}개는 바로 청구서 — {trapPaidLine}.
+        </span>
+      </div>
+      <div class="discovery-item">
+        <span class="k-label">무료 한도가 끝나는 첫 지점 TOP 3 (2MB·월 방문)</span>
+        <span class="k-value is-alert">{formatNumber(trapTop3[0].ceilingVisits ?? 0)}회</span>
+        <span class="k-sub">
+          {trapCliffLine}. 다음 NCP 20GB 10,240회·Fly.io 70GB 35,840회, 100GB 3곳은 51,200회에서 차단. Cloudflare Pages만 무제한.
+        </span>
+      </div>
+      <div class="discovery-item">
+        <span class="k-label">갱신 반전 — 같은 플랜 1년 뒤 월 청구액</span>
+        <span class="k-value">{trapRenew.multiplier.toFixed(1)}배</span>
+        <span class="k-sub">
+          {trapRenewLine} · {trapRenew.hostName} {renewPriceText(trapRenew)} · NCP Micro-g1 첫 1년 0원 → 13,000원.
+        </span>
+      </div>
+    </div>
+
+    <h3 class="discovery-subhead">이어서 — 같은 조건인데 청구액이 갈립니다 <span class="count">0원 {zeroPlans.length}개 플랜({zeroHostCount}개 사업자) · 바이럴 {viralBw.toFixed(1)}GB</span></h3>
+    <div class="discovery-grid">
+      <div class="discovery-item">
+        <span class="k-label">0원 {zeroPlans.length}개 플랜({zeroHostCount}개 사업자) 중 조건 없는 0원</span>
         <span class="k-value deposit">{zeroClean.length}곳</span>
         <span class="k-sub">
           {zeroClean.map((r) => planLabel(r)).join(' · ')}.
           {zeroStorageOver.length > 0 && ` 스토리지 초과 ${zeroStorageOver.length}곳(${zeroStorageOver.map((r) => planLabel(r)).join(' · ')}, 포함 0.5GB)`}{zeroStorageOver.length > 0 && zeroBwUnknown.length > 0 ? ',' : ''}
           {zeroBwUnknown.length > 0 && ` 포함 트래픽 미공개 ${zeroBwUnknown.length}곳(${zeroBwUnknown.map((r) => planLabel(r)).join(' · ')})`}.
+          공개 약관에 상업·기간 제한 표기가 없는 곳은 <strong>{traps.cleanZeroUnconditional.map((r) => trapPlanLabel(r)).join(' · ') || '—'} 1곳</strong> — GitHub Pages는 상업 거래·SaaS 금지, Vercel Hobby는 개인·비상업 중심, Azure App Service F1은 SLA 없음·프로덕션 미지원.
         </span>
       </div>
       <div class="discovery-item">
@@ -166,6 +232,7 @@ const jsonLd = [
       </div>
     </div>
     <nav class="discovery-links" aria-label="배포 전 발견 더 보기">
+      <a class="btn" href={url('/free-traps/')}>무료 함정 전수표 /free-traps/</a>
       <a class="btn btn-ghost" href={url('/traffic/viral-100k/')}>바이럴 스트레스 테스트 /traffic/viral-100k/</a>
       <a class="btn btn-ghost" href={url('/audit/')}>AI 답변 30편 해부 /audit/</a>
       <a class="btn btn-ghost" href={url('/weekly/')}>주간 순위 변동 /weekly/</a>

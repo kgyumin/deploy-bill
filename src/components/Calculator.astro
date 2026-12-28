@@ -13,6 +13,7 @@ interface Props {
   headingId?: string;
   showStates?: boolean;
   showSave?: boolean;
+  showRevisit?: boolean;
 }
 
 const {
@@ -23,6 +24,7 @@ const {
   headingId = 'calc-title',
   showStates = true,
   showSave = false,
+  showRevisit = false,
 } = Astro.props;
 const meta = snapshot.meta;
 const s: Scenario = { ...baseScenario, ...scenarioProp };
@@ -44,7 +46,7 @@ const cardFee = s.cardFeePct;
 <section class="section" data-calc data-persist={persist ? '1' : '0'} aria-labelledby={headingId}>
   {
     showReceipt && (
-      <div class="receipt" style="margin-bottom:16px">
+      <div class="receipt" style={showRevisit ? 'margin-bottom:6px' : 'margin-bottom:16px'}>
         <div class="receipt-head">
           <div>
             <p class="receipt-title">월 청구액 예상 전표 · MONTHLY BILL</p>
@@ -71,6 +73,17 @@ const cardFee = s.cardFeePct;
           </span>
         </div>
       </div>
+    )
+  }
+
+  {
+    showRevisit && (
+      <nav class="revisit-bar" aria-label="다시 오는 이유 — 저장함·요금 점검 .ics·주간 변동">
+        <span class="revisit-title">다시 오는 이유</span>
+        <a href={`${siteBase}calc/`}><b>내 조건·청구서 저장함</b><span class="revisit-desc"> — 차액 비교</span></a>
+        <a href={`${siteBase}calc/`}><b>분기별 요금 점검 .ics</b><span class="revisit-desc"> — 무료 종료 알림</span></a>
+        <a href={`${siteBase}weekly/`}><b>주간 요금 변동</b><span class="revisit-desc"> — 매주 월 .ics</span></a>
+      </nav>
     )
   }
 

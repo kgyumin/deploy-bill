@@ -1,12 +1,12 @@
 {
-  "measuredAt": "2026-12-28",
+  "measuredAt": "2026-12-29",
   "tool": "Playwright Chromium · 로컬 dist/ 프리뷰 (BASE_PATH=/deploy-bill)",
   "viewports": [
     {
       "label": "320×800",
       "width": 320,
       "height": 800,
-      "pagesChecked": 59,
+      "pagesChecked": 60,
       "overflows": 0,
       "minFontPx": 11,
       "smallTargets": 0,
@@ -17,7 +17,7 @@
       "label": "360×800",
       "width": 360,
       "height": 800,
-      "pagesChecked": 59,
+      "pagesChecked": 60,
       "overflows": 0,
       "minFontPx": 11,
       "smallTargets": 0,
@@ -28,7 +28,7 @@
       "label": "390×844",
       "width": 390,
       "height": 844,
-      "pagesChecked": 59,
+      "pagesChecked": 60,
       "overflows": 0,
       "minFontPx": 11,
       "smallTargets": 0,
@@ -39,7 +39,7 @@
       "label": "412×915",
       "width": 412,
       "height": 915,
-      "pagesChecked": 59,
+      "pagesChecked": 60,
       "overflows": 0,
       "minFontPx": 11,
       "smallTargets": 0,
@@ -50,7 +50,7 @@
       "label": "430×932",
       "width": 430,
       "height": 932,
-      "pagesChecked": 59,
+      "pagesChecked": 60,
       "overflows": 0,
       "minFontPx": 11,
       "smallTargets": 0,
@@ -61,7 +61,7 @@
       "label": "1440×900",
       "width": 1440,
       "height": 900,
-      "pagesChecked": 59,
+      "pagesChecked": 60,
       "overflows": 0,
       "minFontPx": 11,
       "smallTargets": 0,
@@ -116,6 +116,11 @@
       "wide": false
     },
     {
+      "file": "mobile-390-traps.png",
+      "caption": "모바일 390×844 · 무료 함정 — 월 $0 표기 15개 플랜 전수 표·무료 한도가 끝나는 지점",
+      "wide": false
+    },
+    {
       "file": "mobile-390-kit.png",
       "caption": "모바일 390×844 · 다음 동작 키트",
       "wide": false
@@ -148,6 +153,90 @@
     {
       "file": "mobile-430-home.png",
       "caption": "430px · 홈 상단"
+    }
+  ],
+  "firstScreen": [
+    {
+      "label": "390×844",
+      "height": 844,
+      "title": [
+        241,
+        306
+      ],
+      "lede": [
+        312,
+        365
+      ],
+      "receipt": [
+        375,
+        629
+      ],
+      "revisit": [
+        635,
+        676
+      ],
+      "calcHead": [
+        697,
+        749
+      ],
+      "firstPreset": [
+        778,
+        822
+      ],
+      "slider": [
+        955,
+        999
+      ],
+      "discovery": [
+        4579,
+        4627
+      ],
+      "proof": [
+        6140,
+        7189
+      ],
+      "scrollHeight": 14356
+    },
+    {
+      "label": "1440×900",
+      "height": 900,
+      "title": [
+        222,
+        272
+      ],
+      "lede": [
+        282,
+        341
+      ],
+      "receipt": [
+        359,
+        600
+      ],
+      "revisit": [
+        606,
+        637
+      ],
+      "calcHead": [
+        659,
+        690
+      ],
+      "firstPreset": [
+        718,
+        762
+      ],
+      "slider": [
+        843,
+        887
+      ],
+      "discovery": [
+        6098,
+        6128
+      ],
+      "proof": [
+        6892,
+        7514
+      ],
+      "scrollHeight": 13419
     }
   ]
 }

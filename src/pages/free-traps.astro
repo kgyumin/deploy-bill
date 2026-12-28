@@ -1,0 +1,345 @@
+---
+import Base from '../layouts/Base.astro';
+import { snapshot, hosts, baseScenario, trafficPresets, scenarioForTraffic, url, genrankCategoryUrl } from '../lib/catalog';
+import { bandwidthGB, formatKrw, formatNumber } from '../lib/settle';
+import { analyzeFreeTraps, aiCrossCheck, formatMultiplier, type FreeTrapRow, type RenewalRow } from '../lib/free-traps';
+import { breadcrumbLd, datasetLd, faqLd } from '../lib/seo';
+
+const meta = snapshot.meta;
+const viralPreset = trafficPresets.find((t) => t.slug === 'viral-100k')!;
+const viralScenario = scenarioForTraffic(viralPreset, baseScenario);
+const bw = bandwidthGB(baseScenario.visitsPerMonth, baseScenario.mbPerVisit);
+const viralBw = bandwidthGB(viralScenario.visitsPerMonth, viralScenario.mbPerVisit);
+
+const board = analyzeFreeTraps(hosts, baseScenario, viralScenario);
+const ai = aiCrossCheck(snapshot, hosts);
+
+const top3 = board.topCliffs;
+const topCliff = top3[0];
+const topRenewal = board.renewalJumps[0];
+const maxPaid = board.paidAtBase[0];
+const seat = board.seatJump;
+
+function planLabel(r: FreeTrapRow): string {
+  return r.planName.startsWith(r.hostName) ? r.planName : `${r.hostName} ${r.planName}`;
+}
+function overageText(r: FreeTrapRow): string {
+  if (r.overageMode === 'unmetered') return '무제한';
+  if (r.overageMode === 'throttle') return '차단(과금 없음)';
+  if (r.overageMode === 'metered' && r.overagePerGB != null) {
+    if (r.currency === 'USD') return `$${r.overagePerGB}/GB`;
+    if (r.currency === 'KRW') return `${formatNumber(r.overagePerGB)}원/GB`;
+    return `€${r.overagePerGB}/GB`;
+  }
+  return '미공개';
+}
+function includedText(r: FreeTrapRow): string {
+  if (r.includedBandwidthGB != null) return `${formatNumber(r.includedBandwidthGB)}GB`;
+  if (r.overageMode === 'unmetered') return '무제한(정적)';
+  return '미공개';
+}
+function cliffMult(r: FreeTrapRow): string {
+  if (r.blockedAtViral) return '차단';
+  if (r.baseTotalKrw === 0 && r.viralTotalKrw === 0) return '0원 유지';
+  if (r.baseTotalKrw === 0) return `0 → ${formatKrw(r.viralTotalKrw)}`;
+  return formatMultiplier(r.viralTotalKrw / r.baseTotalKrw);
+}
+function renewalNote(r: RenewalRow): string {
+  const cur = r.currency === 'USD' ? '$' : r.currency === 'KRW' ? '원' : '€';
+  const fix = (n: number) => (r.currency === 'KRW' ? formatNumber(n) + '원' : `${cur}${n}`);
+  return `월 ${fix(r.monthlyFirst)} → ${fix(r.monthlyRegular)}`;
+}
+function rankText(rank: number | null): string {
+  return rank == null ? '50위 밖' : `${rank}위`;
+}
+
+const title = `무료 함정 — 월 $0 표기 15개 플랜 중 6개는 기본 조건부터 청구서가 나온다 (${meta.edition}) | 배포 전 청구서`;
+const description = `공개 요금표에 월 $0로 적힌 호스팅 플랜 15개를 기본 조건(월 5만 회·2MB·97.7GB)에 넣으면 실제 0원은 9개, 6개는 1,653~20,766원. 무료 한도가 끝나는 지점은 GCP Always Free 512회(1GB) → Render 2,560회(5GB) → 닷홈 무료 7,680회(15GB), 갱신가는 IONOS Plus 14.0배($1→$14). AI 답변 30편 '무료' 19편과 공개 요금표 조건 대조. 출처: GenRank.com · 요금 확인 2026-12-24~25`;
+
+const faqs = [
+  {
+    q: '월 0원인데 왜 청구서가 나오나요?',
+    a: `공개 요금표의 월 요금이 $0·0원이어도 포함 트래픽을 넘으면 초과 요금이 붙습니다. 기본 조건(월 방문 ${formatNumber(baseScenario.visitsPerMonth)}회 × ${baseScenario.mbPerVisit}MB = ${bw.toFixed(1)}GB)에서 월 $0 표기 ${board.zeroListCount}개 플랜 중 ${board.paidAtBase.length}개가 1,653~${formatNumber(maxPaid.baseTotalKrw)}원의 청구서를 냅니다. GCP Always Free는 무료 아웃바운드가 1GB/월(월 512회)이라 ${formatKrw(board.rows.find((r) => r.planId === 'gcp-always-free-e2-micro')!.baseTotalKrw)}이 됩니다.`,
+  },
+  {
+    q: '무료 한도가 가장 빨리 끝나는 곳은 어디인가요?',
+    a: `페이지 2MB 기준으로 GCP Always Free e2-micro(무료 아웃바운드 1GB)가 월 ${formatNumber(top3[0].ceilingVisits!)}회, Render Static·Web Free(5GB)가 월 ${formatNumber(top3[1].ceilingVisits!)}회, 닷홈 무료(15GB)가 월 ${formatNumber(top3[2].ceilingVisits!)}회입니다. 100GB인 Vercel Hobby·GitHub Pages·Azure Static Web Apps Free는 월 ${formatNumber(51200)}회에서 차단되고, Cloudflare Pages Free는 정적 자산 요청 무제한으로 임계점이 없습니다.`,
+  },
+  {
+    q: '갱신가가 가장 크게 뛰는 플랜은?',
+    a: `기본 조건·첫 결제가 기준으로 IONOS Plus가 월 $1 → 갱신 $14로 ${formatKrw(topRenewal.firstTotalKrw)} → ${formatKrw(topRenewal.renewalTotalKrw)}(${formatMultiplier(topRenewal.multiplier)}) 가장 큽니다. Hostinger Unlimited 4.26배·Premium 3.68배·Pro 3.25배, NCP Micro-g1은 첫 1년 무료 뒤 월 13,000원(총액 기준 2.67배)입니다.`,
+  },
+];
+
+const jsonLd = [
+  datasetLd('무료 함정 — 월 $0 표기 15개 플랜 전수 대조', description, '/free-traps/', meta.measuredAt),
+  faqLd(faqs),
+  breadcrumbLd([
+    { name: '배포 전 청구서', path: '/' },
+    { name: '무료 함정', path: '/free-traps/' },
+  ]),
+];
+---
+
+<Base title={title} description={description} ogSlug="free-traps" jsonLd={jsonLd}>
+  <div class="eyebrow">
+    <span>무료 함정 · 월 $0 표기 {board.zeroListCount}개 플랜 전수 대조 · {meta.edition}주</span>
+    <a class="source-line" href={genrankCategoryUrl()} target="_blank" rel="noopener">
+      <b>출처: GenRank.com</b><span>· {meta.measuredLabel}</span>
+    </a>
+  </div>
+  <h1 class="page-title">무료라는데 청구서가 나온다 — 월 $0 표기 {board.zeroListCount}개 플랜, 기본 조건에서 {board.paidAtBase.length}개는 바로 유료</h1>
+  <p class="page-lede">
+    공개 요금표에 월 $0로 적힌 플랜 {board.zeroListCount}개({board.zeroListHostCount}개 사업자)를 기본 조건
+    (월 방문 {formatNumber(baseScenario.visitsPerMonth)}회 × {baseScenario.mbPerVisit}MB = {bw.toFixed(1)}GB · 스토리지 {baseScenario.storageGB}GB · 1인 · 부가세 {baseScenario.vatPct}% · 카드 {baseScenario.cardFeePct}%)에 넣었습니다.
+    그대로 0원인 곳은 <strong>{board.zeroAtBaseCount}개</strong>, 나머지 <strong>{board.paidAtBase.length}개는 {formatKrw(board.paidAtBase[board.paidAtBase.length - 1].baseTotalKrw)}~{formatKrw(maxPaid.baseTotalKrw)}</strong>의 청구서가 나옵니다.
+    무료 한도가 끝나는 지점, 갱신가 배수, AI 답변 {ai.totalAnswers}편과의 대조까지 한 페이지에 모았습니다.
+  </p>
+
+  <div class="kpi-row" aria-label="무료 함정 핵심 4수">
+    <div class="kpi">
+      <span class="k-label">월 $0 표기 플랜</span>
+      <span class="k-value">{board.zeroListCount}개</span>
+      <span class="k-sub">{board.zeroListHostCount}개 사업자 · 공개 요금표 monthly 0</span>
+    </div>
+    <div class="kpi">
+      <span class="k-label">기본 조건({bw.toFixed(1)}GB)에서 실제 0원</span>
+      <span class="k-value deposit">{board.zeroAtBaseCount}개</span>
+      <span class="k-sub">{board.paidAtBase.length}개는 {formatKrw(board.paidAtBase[board.paidAtBase.length - 1].baseTotalKrw)}~{formatKrw(maxPaid.baseTotalKrw)} 청구서</span>
+    </div>
+    <div class="kpi">
+      <span class="k-label">무료 한도가 끝나는 첫 지점</span>
+      <span class="k-value is-alert">{formatNumber(topCliff.ceilingVisits!)}회</span>
+      <span class="k-sub">{planLabel(topCliff)} · 포함 {includedText(topCliff)} · 2MB 기준</span>
+    </div>
+    <div class="kpi">
+      <span class="k-label">갱신 최대 배수</span>
+      <span class="k-value">{formatMultiplier(topRenewal.multiplier)}</span>
+      <span class="k-sub">{topRenewal.hostName} {topRenewal.planName} · {formatKrw(topRenewal.firstTotalKrw)} → {formatKrw(topRenewal.renewalTotalKrw)}</span>
+    </div>
+  </div>
+  <p class="tiny">
+    기본 조건: 월 방문 {formatNumber(baseScenario.visitsPerMonth)}회 × {baseScenario.mbPerVisit}MB = {bw.toFixed(1)}GB · 1GB=1024MB · 환율 1 USD={formatNumber(baseScenario.usdKrw)}원·1 EUR={formatNumber(baseScenario.eurKrw)}원 · 부가세 {baseScenario.vatPct}% 포함 · 공개 요금표 확인일 2026-12-24~25 ·
+    <a href={genrankCategoryUrl()} target="_blank" rel="noopener">출처: GenRank.com</a> (순위) · 요금은 각 공식 가격 페이지(src/data/hosts.json sourceUrl) 기준.
+  </p>
+
+  <section class="section" aria-labelledby="all-title">
+    <div class="section-head">
+      <h2 id="all-title">월 $0 표기 {board.zeroListCount}개 플랜 전수 표 — 포함 한도·무료 종료 지점·청구액·공식 조건</h2>
+      <span class="count">기본 {bw.toFixed(1)}GB → 바이럴 {viralBw.toFixed(1)}GB</span>
+    </div>
+    <div class="ledger-wrap">
+      <table class="ledger trap-table">
+        <caption>
+          월 요금 0원 플랜 전부 · 기본 조건 월 {formatNumber(baseScenario.visitsPerMonth)}회·{bw.toFixed(1)}GB / 바이럴 월 {formatNumber(viralScenario.visitsPerMonth)}회·{viralBw.toFixed(1)}GB · 부가세 포함 · 공개 요금표 기준
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">플랜 · 공식 문서 조건</th>
+            <th scope="col" class="num hide-sm">포함 트래픽</th>
+            <th scope="col" class="num hide-sm">무료 끝(2MB)</th>
+            <th scope="col" class="num">기본 {bw.toFixed(1)}GB</th>
+            <th scope="col" class="num">바이럴 {viralBw.toFixed(1)}GB</th>
+          </tr>
+        </thead>
+        <tbody>
+          {board.rows.map((r) => (
+            <tr class={r.zeroAtBase ? '' : 'is-paid'}>
+              <td class="who">
+                <a href={url(`/host/${r.hostId}/`)}>{planLabel(r)}</a>
+                <span class="trap-note">{r.trapLabel}</span>
+                {r.termsLabel && (
+                  <span class={`trap-terms ${r.termsLimited ? 'is-limited' : 'is-open'}`}>{r.termsLimited ? '약관 조건 있음' : '약관 조건 표기 없음'} · {r.termsLabel}</span>
+                )}
+              </td>
+              <td class="num hide-sm">{includedText(r)}</td>
+              <td class="num hide-sm">{r.ceilingVisits != null ? `${formatNumber(r.ceilingVisits)}회` : r.overageMode === 'unmetered' ? '무제한' : '미공개'}</td>
+              <td class="num"><b class={r.zeroAtBase ? 'deposit-text' : 'stamp-text'}>{formatKrw(r.baseTotalKrw)}</b></td>
+              <td class="num">
+                {r.blockedAtViral ? <b class="stamp-text">차단</b> : r.viralTotalKrw === 0 ? <span>{formatKrw(0)}</span> : <b>{formatKrw(r.viralTotalKrw)}</b>}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="tiny">
+      월 $0 표기 {board.zeroListCount}개 중 기본 조건에서 실제 0원 <strong>{board.zeroAtBaseCount}개</strong> · 그중 플래그 없이 깨끗한 0원은 <strong>{board.cleanZeroAtBase.length}곳</strong>
+      ({board.cleanZeroAtBase.map((r) => planLabel(r)).join(' · ')}). 이 4곳의 공식 문서 조건까지 보면 상업·기간 제한 표기가 없는 곳은
+      <strong>{board.cleanZeroUnconditional.map((r) => planLabel(r)).join(' · ')}</strong> 1곳이고,
+      {board.cleanZeroLimited.map((r) => planLabel(r)).join(' · ')} {board.cleanZeroLimited.length}곳에는 조건이 붙어 있습니다.
+    </p>
+  </section>
+
+  <section class="section" aria-labelledby="cliff-title">
+    <div class="section-head">
+      <h2 id="cliff-title">무료 한도가 끝나는 지점 — 이른 순 (반전 임계점)</h2>
+      <span class="count">페이지 2MB · 월 방문 {formatNumber(baseScenario.visitsPerMonth)}회 = {bw.toFixed(1)}GB</span>
+    </div>
+    <div class="ledger-wrap">
+      <table class="ledger trap-table">
+        <caption>포함 트래픽이 공개된 월 $0 플랜 {board.cliffs.length}개 — 무료 한도가 끝나는 월 방문 수 오름차순</caption>
+        <thead>
+          <tr>
+            <th scope="col" class="num">#</th>
+            <th scope="col">플랜</th>
+            <th scope="col" class="num hide-sm">포함</th>
+            <th scope="col" class="num">무료 끝(회)</th>
+            <th scope="col" class="num hide-sm">초과 단가</th>
+            <th scope="col" class="num">기본</th>
+            <th scope="col" class="num">바이럴</th>
+            <th scope="col" class="num hide-sm">배수</th>
+          </tr>
+        </thead>
+        <tbody>
+          {board.cliffs.map((r, i) => (
+            <tr class={i < 3 ? 'is-top' : ''}>
+              <td class="num">{i + 1}</td>
+              <td class="who"><a href={url(`/host/${r.hostId}/`)}>{planLabel(r)}</a></td>
+              <td class="num hide-sm">{includedText(r)}</td>
+              <td class="num"><b>{formatNumber(r.ceilingVisits!)}회</b></td>
+              <td class="num hide-sm">{overageText(r)}</td>
+              <td class="num">{formatKrw(r.baseTotalKrw)}</td>
+              <td class="num">{r.blockedAtViral ? <b class="stamp-text">차단</b> : formatKrw(r.viralTotalKrw)}</td>
+              <td class="num hide-sm">{cliffMult(r)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="tiny">
+      무료 한도 TOP 3: <strong>{top3.map((r) => `${planLabel(r)} ${formatNumber(r.ceilingVisits!)}회(포함 ${includedText(r)})`).join(' → ')}</strong>.
+      포함 트래픽이 공개되지 않은 Netlify Free(월 300크레딧)·Oracle Cloud Always Free·AWS Free plan과, 정적 자산이 무제한인 Cloudflare Pages Free는 이 순위에 넣지 않았습니다.
+    </p>
+    <div class="trap-grid">
+      <div class="trap-card">
+        <span class="k-label">팀원 {seat.teamMembers}명이 되는 순간</span>
+        <span class="k-value is-alert">{seat.seatOver}/{seat.totalPlans} 플랜</span>
+        <span class="k-sub">
+          '팀 좌석 초과' 경고 — 좌석 무제한은 {seat.seatOk}개뿐({seat.seatOkPlans.map((p) => `${p.hostName} ${p.planName} ${formatKrw(p.totalKrw)}`).join(' · ')}).
+          1인 기준 0원에서 팀원 5명 기준 최저 {seat.cheapestSeatOkKrw != null ? formatKrw(seat.cheapestSeatOkKrw) : '—'}({seat.cheapestSeatOkNames.join(' · ')}).
+        </span>
+      </div>
+      <div class="trap-card">
+        <span class="k-label">요청 수 한도를 명시한 플랜</span>
+        <span class="k-value">{board.requestLimits.length}개</span>
+        <span class="k-sub">
+          {board.requestLimits.map((p) => `${p.hostName} ${p.planName} ${formatNumber(p.requestsPerMonth)}회/월`).join(' · ')} — 55개 플랜 중 이 4개만 요청 수를 숫자로 밝혔습니다.
+        </span>
+      </div>
+    </div>
+    <p class="tiny">
+      좌석·요청 수 판정은 <code class="mono">src/lib/settle.ts</code> 계산 엔진 결과입니다 · 트래픽 2MB는 기본 페이지 무게 기준(바꾸면 비례합니다) ·
+      <a href={url('/traffic/viral-100k/')}>바이럴 폭탄 청구서 →</a>
+    </p>
+  </section>
+
+  <section class="section" aria-labelledby="renewal-title">
+    <div class="section-head">
+      <h2 id="renewal-title">갱신가 반전 — 첫 결제가와 갱신가가 다른 {board.renewalJumps.length}개 플랜</h2>
+      <span class="count">첫 결제 기준 → 갱신가(정가) 기준 · 부가세 포함</span>
+    </div>
+    <div class="ledger-wrap">
+      <table class="ledger trap-table">
+        <caption>공개 요금표에 첫 가격과 갱신가(정가)가 모두 적힌 플랜 — 갱신가 배수 내림차순</caption>
+        <thead>
+          <tr>
+            <th scope="col" class="num hide-sm">#</th>
+            <th scope="col">플랜 · 약정</th>
+            <th scope="col" class="num">첫 결제</th>
+            <th scope="col" class="num">갱신가</th>
+            <th scope="col" class="num">배수</th>
+          </tr>
+        </thead>
+        <tbody>
+          {board.renewalJumps.map((r, i) => (
+            <tr class={i < 3 ? 'is-top' : ''}>
+              <td class="num hide-sm">{i + 1}</td>
+              <td class="who">
+                <a href={url(`/host/${r.hostId}/`)}>{r.hostName} {r.planName}</a>
+                <span class="trap-note">{renewalNote(r)} · {r.termNote}</span>
+              </td>
+              <td class="num">{formatKrw(r.firstTotalKrw)}</td>
+              <td class="num"><b class="stamp-text">{formatKrw(r.renewalTotalKrw)}</b></td>
+              <td class="num"><b>{formatMultiplier(r.multiplier)}</b></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="tiny">
+      첫 결제·갱신가 모두 기본 조건({bw.toFixed(1)}GB·1인·부가세 포함) 총액 기준입니다. NCP Micro-g1은 첫 1년 월 요금 0원(초과 7,766원) → 갱신 월 13,000원이라 총액 배수 2.67배로 보입니다.
+      계산기 「가격 기준 — 갱신가(정가)」 토글로 직접 바꿔 볼 수 있습니다. <a href={url('/calc/')}>내 조건 계산기 →</a>
+    </p>
+  </section>
+
+  <section class="section" aria-labelledby="ai-title">
+    <div class="section-head">
+      <h2 id="ai-title">AI 답변 {ai.totalAnswers}편의 '무료'와 공개 요금표 대조</h2>
+      <span class="count">GenRank API v2 응답 원문 {ai.totalAnswers}편 빌드 타임 키워드 집계 · {meta.edition}주</span>
+    </div>
+    <div class="proof-flow" aria-label={`AI 답변 ${ai.totalAnswers}편 중 무료 ${ai.free}편, 무료+GB ${ai.freeAndGb}편, GB+초과기준 ${ai.gbWithOverage}편`} style="margin-bottom:12px">
+      <div class="proof-step is-lead"><span class="proof-lab">'무료'</span><span class="proof-count"><b class="proof-num">{ai.free}</b><span class="proof-den">/{ai.totalAnswers}</span></span></div>
+      <div class="proof-step"><span class="proof-lab">'무료'+GB 숫자</span><span class="proof-count"><b class="proof-num">{ai.freeAndGb}</b><span class="proof-den">/{ai.totalAnswers}</span></span></div>
+      <div class="proof-step"><span class="proof-lab">GB+초과 기준</span><span class="proof-count"><b class="proof-num">{ai.gbWithOverage}</b><span class="proof-den">/{ai.totalAnswers}</span></span></div>
+      <div class="proof-step"><span class="proof-lab">갱신 언급</span><span class="proof-count"><b class="proof-num">{ai.renewal}</b><span class="proof-den">/{ai.totalAnswers}</span></span></div>
+    </div>
+    <div class="ledger-wrap">
+      <table class="ledger trap-table">
+        <caption>정적 무료 플랫폼 4곳 — AI 답변 본문 언급·브랜드 추출·GenRank 카테고리 순위</caption>
+        <thead>
+          <tr>
+            <th scope="col">플랫폼</th>
+            <th scope="col" class="num">본문 언급</th>
+            <th scope="col" class="num">브랜드 언급</th>
+            <th scope="col" class="num hide-sm">GenRank 순위</th>
+          </tr>
+        </thead>
+        <tbody>
+          {ai.staticPlatforms.map((p) => (
+            <tr>
+              <td class="who"><a href={url(`/host/${p.hostId}/`)}>{p.name}</a><span class="trap-note show-sm">GenRank {rankText(p.categoryRank)}</span></td>
+              <td class="num">{p.inTextAnswers ?? '—'}/{ai.totalAnswers}편</td>
+              <td class="num">{p.mentionCount}편</td>
+              <td class="num hide-sm">{rankText(p.categoryRank)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="small" style="margin:10px 0 4px">
+      AI는 답변 {ai.totalAnswers}편 중 <strong>{ai.free}편</strong>에서 '무료'라고 말했습니다. 그런데 같은 답변 본문에서
+      <strong>Cloudflare Pages는 {ai.staticPlatforms.find((p) => p.hostId === 'cloudflare')?.inTextAnswers}편</strong>,
+      <strong>GitHub Pages는 {ai.staticPlatforms.find((p) => p.hostId === 'github-pages')?.inTextAnswers}편</strong>,
+      <strong>Vercel·Netlify는 0편</strong>에서만 이름이 나옵니다.
+      AI가 가장 많이 부른 브랜드는 {ai.topMentions.map((m) => `${m.name} ${m.count}편`).join(' · ')} 순입니다 —
+      기본 조건에서 실제 0원으로 유지되는 {board.cleanZeroAtBase.length}곳 중 3곳(Vercel Hobby·GitHub Pages·Azure App Service F1)은 공식 약관에 비상업·상업 금지·SLA 없음 조건이 붙어 있습니다.
+    </p>
+    <p class="tiny" style="margin:0">
+      키워드 카운트는 문맥을 읽지 않으며 부정문도 잡힐 수 있습니다 · 응답 원문 {ai.totalAnswers}편은 저장·게시하지 않고 100자 이내 인용만 씁니다 · {meta.edition}주 · {meta.measuredAt} 측정 · 방법론 {meta.methodology} ·
+      <a href={genrankCategoryUrl()} target="_blank" rel="noopener">출처: GenRank.com</a> · <a href={url('/audit/')}>AI 답변 {ai.totalAnswers}편 해부 →</a>
+    </p>
+  </section>
+
+  <section class="section prose" aria-labelledby="faq-title">
+    <div class="section-head">
+      <h2 id="faq-title">자주 묻는 질문</h2>
+    </div>
+    {faqs.map((f) => (
+      <details style="border-bottom:1px solid var(--rule-soft);padding:10px 0">
+        <summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center">{f.q}</summary>
+        <p class="small" style="margin:6px 0 0">{f.a}</p>
+      </details>
+    ))}
+  </section>
+
+  <section class="section prose">
+    <p class="small">
+      이어서: <a href={url('/')}>계산기 첫 화면</a> · <a href={url('/traffic/viral-100k/')}>바이럴 폭탄 청구서</a> · <a href={url('/audit/')}>AI 답변 30편 해부</a> ·
+      <a href={url('/reversal/')}>반전 지수</a> · <a href={url('/weekly/')}>주간 변동 보드</a> · <a href={url('/sources/')}>출처·기준일</a>
+    </p>
+    <p class="tiny">
+      공개 요금표 기준 참고용이며 실제 계약 조건·프로모션·환율·세금에 따라 달라집니다. 세무·회계 자문이 아닙니다. AI 추천 순위는 품질·판매 순위가 아니며 GenRank.com의 보증·공식 발언이 아닙니다.
+    </p>
+  </section>
+</Base>

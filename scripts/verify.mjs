@@ -67,7 +67,8 @@ if (fs.existsSync(robots)) {
 // 핵심 페이지 첫 HTML 검사 (fetch 없이 파일 그대로)
 console.log('\n[2] 첫 HTML(JS 없이) 핵심 숫자·출처 표기');
 const contentChecks = [
-  ['index.html', ['출처: GenRank.com', '2026-52', '카페24', '167.4', 'Vercel', '0원', '보안', '2026-12-20 측정', '첫 화면 실측', 'AI 답변 30편 해부', '19', '8', '2', '1', '18→8위 (+10)', '20→15위 (+5)', '3→10위 (-7)', '6위→밖', 'GitHub Pages', '+47', '−17', '매주 월 07:00 .ics', '/audit/', '/weekly/', '/reversal/', '1인 개발자·예비 창업자', '바이럴 스트레스 테스트', '내 조건·청구서 저장함', '분기별 요금 점검 .ics', 'data-bill-save']],
+  ['index.html', ['출처: GenRank.com', '2026-52', '카페24', '167.4', 'Vercel', '0원', '보안', '2026-12-20 측정', '첫 화면 실측', 'AI 답변 30편 해부', '19', '8', '2', '1', '18→8위 (+10)', '20→15위 (+5)', '3→10위 (-7)', '6위→밖', 'GitHub Pages', '+47', '−17', '매주 월 07:00 .ics', '/audit/', '/weekly/', '/reversal/', '1인 개발자·예비 창업자', '바이럴 스트레스 테스트', '내 조건·청구서 저장함', '분기별 요금 점검 .ics', 'data-bill-save', '다시 오는 이유', '무료 함정', '월 $0 표기 15개', '512회', '14.0배', '/free-traps/']],
+  ['free-traps/index.html', ['무료 함정', '월 $0 표기 15개', '실제 0원', '512회', '2,560회', '7,680회', '14.00배', '20,766원', '17,329원', '8,543원', '5,455원', '1,653원', '51/55', '출처: GenRank.com', '19', '8', '2', '13']],
   ['sources/index.html', ['Authorization: Bearer', 'X-API-Key', '/categories/services-hosting/history?weeks=9&amp;top=15', '/questions/{slug}/results', 'language=ko']], 
   ['calc/index.html', ['월 청구액', 'Dothome', 'Vercel', '보안', '내 조건·청구서 저장함', '분기별 요금 점검 .ics', 'data-bill-save', 'data-save-plan']],
   ['c/services-hosting/index.html', ['출처: GenRank.com', '167.4', '53.1', '18.0', '2026-12-20 측정']],

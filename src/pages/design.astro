@@ -93,9 +93,10 @@ const jsonLd = [
   <h1 class="page-title">전표(영수증) 테마 — 종이·먹색·입금 초록 하나, 그리고 휴대폰 390px 실측</h1>
   <p class="page-lede">
     이 사이트의 디자인 선택과 휴대폰 실측 결과를 숨기지 않고 그대로 올립니다. 팔레트 토큰·대비비, 활자 크기, 전표·도장·원장 컴포넌트,
-    <strong>320·360·390·412·430px 가로 넘침 {totalOverflows}회</strong>·콘솔 오류 {totalConsoleErrors}건, <strong>390×844 스크린샷 {metrics.shots.length}장</strong>(v6 저장함·차액 비교 포함),
+    <strong>320·360·390·412·430px 가로 넘침 {totalOverflows}회</strong>·콘솔 오류 {totalConsoleErrors}건, <strong>390×844 스크린샷 {metrics.shots.length}장</strong>(v6 저장함·차액 비교·v7 무료 함정 포함),
     전 페이지 메타 표까지 한 페이지에 모았습니다.
     v6의 <strong>내 조건·청구서 저장함</strong>은 390×844에서 저장 2개(닷홈 무료 5,455원 → 바이럴 11,901원) → 새로고침 유지 → 차액 +6,446원 → 분기 점검 <code class="mono">.ics</code> 내려받기 → 삭제까지 실동작을 검증했습니다(<code class="mono">scripts/measure.py</code>).
+    v7은 첫 화면 전표 아래 <strong>다시 오는 이유</strong> 바(저장함·분기 점검 .ics·주간 변동 링크 3개)와 <strong>무료 함정</strong> 전수 표(<code class="mono">/free-traps/</code>)를 390×844·1440×900에서 캡처하고, 첫 화면 프리셋 줄이 844px 안에 남는지 실측했습니다.
   </p>
 
   <div class="kpi-row" aria-label="디자인 실측 요약">
@@ -251,6 +252,8 @@ const jsonLd = [
           <li><span class="kv-key">.notice</span><span class="small">상태 안내 — 정상/느림/스테일/빈 결과·오류</span></li>
           <li><span class="kv-key">.bill-save</span><span class="small">v6 내 조건·청구서 저장함 — localStorage 저장본·차액 비교·분기 점검 .ics 버튼</span></li>
           <li><span class="kv-key">.saved-item</span><span class="small">저장본 한 줄 — 저장 시각·직전 저장본 대비 차액·플랜·조건·조건 불러오기·삭제</span></li>
+          <li><span class="kv-key">.revisit-bar</span><span class="small">v7 첫 화면 「다시 오는 이유」 — 저장함·분기 점검 .ics·주간 변동 링크 3개</span></li>
+          <li><span class="kv-key">.trap-table</span><span class="small">v7 무료 함정 전수 표 — 월 $0 표기 15개 플랜·무료 한도 종료 지점·갱신 배수</span></li>
         </ul>
         <div class="receipt" style="margin-top:12px">
           <div class="figure-row">

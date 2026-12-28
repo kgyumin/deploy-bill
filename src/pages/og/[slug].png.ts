@@ -107,6 +107,16 @@ export function getStaticPaths() {
     },
   });
   entries.push({
+    slug: 'free-traps',
+    input: {
+      kicker: `무료 함정 · 월 $0 표기 15개 플랜 · ${ed}`,
+      title: '무료라는데 청구서가 나온다 — 0원 표기 15개 중 6개는 기본 조건부터 유료',
+      figure: '512회',
+      figureNote: 'GCP Always Free 1GB · Render 2,560회 · 닷홈 7,680회 · 갱신 14.0배',
+      stamp: '무료 함정',
+    },
+  });
+  entries.push({
     slug: 'reversal',
     input: {
       kicker: `반전 지수 · AI 순위 vs 내 지갑 순위 · ${ed}`,

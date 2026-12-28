@@ -2238,3 +2238,237 @@ input[type='range'] {
   padding-bottom: 6px;
   margin-bottom: 8px;
 }
+
+/* ---------------------------------------------------------------- */
+/* v7 다시 오는 이유 바 — 첫 화면 전표 바로 아래(재방문 동기 가시화)     */
+/* ---------------------------------------------------------------- */
+
+.revisit-bar {
+  display: block;
+  margin: 4px 0 6px;
+  padding: 5px 2px;
+  border-top: 1px solid var(--rule-soft);
+  border-bottom: 1px solid var(--rule-soft);
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+.revisit-title {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  margin-right: 6px;
+  white-space: nowrap;
+  color: var(--ink-2);
+}
+
+.revisit-bar a {
+  color: var(--ink);
+  text-underline-offset: 2px;
+}
+
+.revisit-bar a b {
+  font-weight: 700;
+  color: var(--deposit);
+}
+
+.revisit-bar a:hover b {
+  text-decoration: underline;
+}
+
+.revisit-bar > a + a::before {
+  content: ' · ';
+  color: var(--ink-3);
+  font-weight: 400;
+}
+
+.revisit-desc {
+  color: var(--ink-2);
+}
+
+@media (max-width: 560px) {
+  .revisit-desc {
+    display: none;
+  }
+  .revisit-bar {
+    margin: 3px 0 5px;
+    padding: 3px 1px;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  .revisit-title {
+    font-size: 11px;
+    margin-right: 4px;
+  }
+  /* v7 홈 — 전표 아래 '다시 오는 이유' 바를 넣고도 프리셋 첫 줄이 첫 화면에 남도록 히어로 간격을 조금 줄임 */
+  h1.page-title {
+    margin-bottom: 6px;
+  }
+  .home-lede {
+    margin-bottom: 10px;
+  }
+}
+
+/* v7 홈 — 전표 바로 아래 바가 들어가도 데스크톱 슬라이더가 900px 안에 남도록 간격 보정 */
+.home-lede + .section {
+  margin-top: 10px;
+}
+
+.home-lede + .section .calc-head {
+  margin-bottom: 6px;
+}
+
+/* ---------------------------------------------------------------- */
+/* v7 무료 함정 교차 발견 — 첫 화면 discovery 보조 묶음                 */
+/* ---------------------------------------------------------------- */
+
+.discovery-subhead {
+  margin: 16px 0 0;
+  font-size: 14px;
+  letter-spacing: -0.01em;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+
+.discovery-subhead .count {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ink-2);
+}
+
+.discovery-grid + .discovery-grid {
+  margin-top: 4px;
+  border-top: 1px solid var(--rule-soft);
+}
+
+.discovery-item .k-value.is-big {
+  font-size: 24px;
+}
+
+/* ---------------------------------------------------------------- */
+/* v7 /free-traps/ — 무료 함정 전수 표                                  */
+/* ---------------------------------------------------------------- */
+
+.trap-table tr.is-top td {
+  background: var(--paper-2);
+}
+
+.trap-note {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.45;
+  color: var(--ink-2);
+  margin-top: 2px;
+}
+
+.trap-terms {
+  display: block;
+  font-size: 12px;
+  line-height: 1.45;
+  margin-top: 2px;
+  font-weight: 600;
+}
+
+.trap-terms.is-limited {
+  color: var(--stamp);
+}
+
+.trap-terms.is-open {
+  color: var(--deposit);
+}
+
+.deposit-text {
+  color: var(--deposit);
+}
+
+.stamp-text {
+  color: var(--stamp);
+}
+
+.trap-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  border-top: 2px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  margin-top: 14px;
+}
+
+.trap-card {
+  padding: 10px 0;
+  border-bottom: 1px dashed var(--rule-soft);
+  min-width: 0;
+}
+
+.trap-card:last-child {
+  border-bottom: 0;
+}
+
+.trap-card .k-label {
+  display: block;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--ink-2);
+}
+
+.trap-card .k-value {
+  display: block;
+  font-family: var(--mono);
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  margin: 2px 0 4px;
+}
+
+.trap-card .k-value.is-alert {
+  color: var(--stamp);
+}
+
+.trap-card .k-sub {
+  display: block;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+@media (min-width: 760px) {
+  .trap-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .trap-card {
+    padding: 12px 14px 12px 0;
+    border-bottom: 0;
+  }
+  .trap-card + .trap-card {
+    border-left: 1px solid var(--rule-soft);
+    padding-left: 14px;
+  }
+}
+
+/* v7 홈 — 데스크톱에서 '다시 오는 이유' 바가 한 줄로 들어가고도 슬라이더가 900px 안에 남도록 */
+@media (min-width: 761px) {
+  .home-lede + .section .receipt {
+    padding-top: 13px;
+    padding-bottom: 15px;
+  }
+  .home-lede + .section .calc {
+    padding-top: 14px;
+  }
+}
+
+/* v7 모바일 전용 보조 줄 — 넓은 화면에서는 숨김 */
+.show-sm {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .show-sm {
+    display: block;
+  }
+}
