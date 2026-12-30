@@ -2,9 +2,15 @@
 import Base from '../layouts/Base.astro';
 import Calculator from '../components/Calculator.astro';
 import AutopsyHero from '../components/AutopsyHero.astro';
+import OverconfidenceBar from '../components/OverconfidenceBar.astro';
+import MisinfoTop3 from '../components/MisinfoTop3.astro';
+import WatchPanel from '../components/WatchPanel.astro';
+import FreshnessCheck from '../components/FreshnessCheck.astro';
 import { analyzeAutopsyBoard } from '../lib/autopsy';
+import { buildOverconfidenceIndex, buildMisinfoTop3 } from '../lib/overconfidence';
 import {
   snapshot,
+  current,
   answerAudit,
   hosts,
   baseScenario,
@@ -38,6 +44,16 @@ const s = baseScenario;
 
 // v8 첫 화면 — 「청구서 부검표 (AI Answer vs Real Bill Autopsy)」: 4개 시나리오 + 교차 부검 3행
 const autopsyBoard = analyzeAutopsyBoard(hosts, snapshot, s, '2026-12-24~25');
+// v9 최상단 「AI 과신 지수」 + 「최악의 무료 오안내 TOP 3」 + 관심 스택(다음 주 변동 배지) 데이터
+const overconf = buildOverconfidenceIndex(autopsyBoard, snapshot);
+const misinfoCards = buildMisinfoTop3(autopsyBoard, snapshot, hosts);
+const watchByScenario: Record<string, Record<string, number>> = {};
+for (const sc of autopsyBoard.scenarios) {
+  const map: Record<string, number> = {};
+  for (const b of sc.topBombs) map[b.planId] = b.totalKrw;
+  if (sc.bomb) map[sc.bomb.planId] = sc.bomb.totalKrw;
+  watchByScenario[sc.id] = map;
+}
 const results = computeAll(hosts, s);
 const bw = bandwidthGB(s.visitsPerMonth, s.mbPerVisit);
 const best = results.find((r) => r.eligible);
@@ -136,8 +152,8 @@ const verified = hosts.filter((h) => h.pricingStatus === 'verified');
 const partialHosts = hosts.filter((h) => h.pricingStatus === 'partial');
 const unverifiedHosts = hosts.filter((h) => h.pricingStatus === 'unverified' || h.plans.length === 0);
 
-const title = "AI 말 믿고 올렸다가 터진 청구서 — AI 답변 30편 × 실제 요금표 교차 부검표";
-const description = `AI 답변 30편 중 '무료' 19편·갱신 13편 vs 공개 요금표 55개 플랜. 첫 배포 전날 밤, 트래픽 터지면 얼마 나올까? 개인 블로그(1만)·사이드 오픈(5만)·SNS 떡상(20만)·HN 1면(50만) 탭 한 번으로 AI 추천 1위 카페24와 실제 청구서 폭탄(Render 20,766→86,424→217,741원)·차단 3곳·갱신 14.00배가 영수증으로 나오고, 영수증 PNG 저장·조건 링크·공식 요금·저장함·분기 점검 .ics까지 바로 이어집니다. 무료 $0 표기 15개 중 6개는 기본 조건부터 유료. 2026-52주 · 2026-12-20 측정 · 출처: GenRank.com`;
+const title = `AI 과신 지수 ${overconf.figure} — AI 말 믿고 올렸다가 터진 청구서 · 요금표 교차 부검표`;
+const description = `이번 주 AI 과신 지수 ${overconf.figure}: '무료'라 답한 AI 답변 19편 중 한도 기준까지 말한 건 6편뿐, 최악의 무료 오안내 TOP 3(Render 20,766원·GCP 17,329원·NCP 8,543원). AI 답변 30편 중 '무료' 19편·갱신 13편 vs 공개 요금표 55개 플랜. 첫 배포 전날 밤, 트래픽 터지면 얼마 나올까? 개인 블로그(1만)·사이드 오픈(5만)·SNS 떡상(20만)·HN 1면(50만) 탭 한 번으로 AI 추천 1위 카페24와 실제 청구서 폭탄(Render 20,766→86,424→217,741원)·차단 3곳·갱신 14.00배가 영수증으로 나오고, 영수증 PNG 저장·조건 링크·공식 요금·저장함·분기 점검 .ics까지 바로 이어집니다. 무료 $0 표기 15개 중 6개는 기본 조건부터 유료. 2026-52주 · 2026-12-20 측정 · 출처: GenRank.com`;
 
 const faqs = [
   {
@@ -166,6 +182,8 @@ const jsonLd = [
 ---
 
 <Base title={title} description={description} ogSlug="home" jsonLd={jsonLd}>
+  <OverconfidenceBar index={overconf} />
+
   <div class="eyebrow home-eyebrow">
     <span>청구서 부검표 · 1인 개발자·예비 창업자의 배포 D-1 · 바이럴 스트레스 테스트 · AI 답변 30편 × 실제 요금표 55개 플랜</span>
     <a class="source-line" href={genrankCategoryUrl()} target="_blank" rel="noopener">
@@ -179,6 +197,12 @@ const jsonLd = [
   </p>
 
   <AutopsyHero board={autopsyBoard} />
+
+  <MisinfoTop3 cards={misinfoCards} edition={meta.edition} measuredLabel={meta.measuredLabel} />
+
+  <WatchPanel edition={meta.edition} measuredAt={meta.measuredAt} byScenario={watchByScenario} />
+
+  <FreshnessCheck meta={meta} stale={current.stale} />
 
   <nav class="revisit-bar" aria-label="다시 오는 이유 — 저장함·요금 점검 .ics·주간 변동">
     <span class="revisit-title">다시 오는 이유</span>
@@ -611,4 +635,7 @@ const jsonLd = [
     </p>
   </section>
 </Base>
+<script>
+  import '../scripts/runtime';
+</script>
 ---

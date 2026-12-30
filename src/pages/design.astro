@@ -73,7 +73,7 @@ const minFontOverall = vpRows.length ? Math.min(...vpRows.map((v) => v.minFontPx
 const maxSmallTargets = vpRows.length ? Math.max(...vpRows.map((v) => v.smallTargets || 0)) : 0;
 
 const title = '디자인과 만듦새 — 전표 테마 팔레트·활자·모바일 390px 실측·스크린샷 | 배포 전 청구서';
-const description = `배포 전 청구서 v8의 디자인 증거: 종이 #f4f1e8·먹색·입금 초록 하나의 전표 테마, IBM Plex 자체 호스팅, 모바일 320·360·390·412·430px 가로 넘침 ${totalOverflows}회·콘솔 오류 ${totalConsoleErrors}건·최소 글꼴 ${minFontOverall}px, 390×844 스크린샷 ${metrics.shots.length}장(v8 부검표·SNS 떡상 영수증·PNG 저장·교차 부검 포함), 영수증 PNG 1080×1350, 전 페이지 메타 표. 흔한 AI 디자인 요소 0건.`;
+const description = `배포 전 청구서 v9의 디자인 증거: 종이 #f4f1e8·먹색·입금 초록·도장 하나의 전표 테마, IBM Plex 자체 호스팅, AI 과신 지수 바 13/19 (68%)·최악의 무료 오안내 TOP 3 카드·관심 스택 변동 배지·런타임 상태 위젯(loading·timeout·error·empty), 모바일 390×844 스크린샷 ${metrics.shots.length}장, 전 페이지 메타 표. 흔한 AI 디자인 요소 0건.`;
 
 const jsonLd = [
   webAppLd('배포 전 청구서 — 디자인과 모바일 실측', description, '/design/'),
@@ -94,11 +94,34 @@ const jsonLd = [
   <h1 class="page-title">전표(영수증) 테마 — 종이·먹색·입금 초록 하나, 그리고 휴대폰 390px 실측</h1>
   <p class="page-lede">
     이 사이트의 디자인 선택과 휴대폰 실측 결과를 숨기지 않고 그대로 올립니다. 팔레트 토큰·대비비, 활자 크기, 전표·도장·원장 컴포넌트,
-    <strong>320·360·390·412·430px 가로 넘침 {totalOverflows}회</strong>·콘솔 오류 {totalConsoleErrors}건, <strong>390×844 스크린샷 {metrics.shots.length}장</strong>(v8 청구서 부검표·SNS 떡상 영수증·PNG 저장 상태·교차 부검 포함),
+    <strong>320·360·390·412·430px 가로 넘침 {totalOverflows}회</strong>·콘솔 오류 {totalConsoleErrors}건, <strong>390×844 스크린샷 {metrics.shots.length}장</strong>(v9 과신 지수 바·오안내 TOP 3·상태 4장·관심 스택·청구서 부검표·SNS 떡상 영수증·PNG 저장 상태·교차 부검 포함),
     전 페이지 메타 표까지 한 페이지에 모았습니다.
-    v8은 첫 화면을 <strong>「청구서 부검표(AI 말 믿고 올렸다가 터진 청구서)」</strong>로 바꾸고, 시나리오 탭 4개(개인 블로그 1만·사이드 오픈 5만·SNS 떡상 20만·HN 1면 50만)를 누르면 영수증 숫자·도장·공식 링크가 즉시 바뀝니다. 전표 안 <strong>바로 실행하기</strong>(영수증 PNG 저장·조건 링크 복사·공식 요금 페이지·저장함 보관·분기 점검 .ics)와 <strong>교차 부검 3행</strong>을 390×844·1440×900에서 캡처하고, Canvas <strong>영수증 PNG {metrics.card ? `${metrics.card.width}×${metrics.card.height}` : '1080×1350'}</strong> 저장까지 실동작을 검증했습니다(<code class="mono">scripts/measure.py</code>).
+    v9는 첫 화면 최상단에 <strong>「AI 과신 지수 13/19 (68%)」</strong> 바, 그 아래 <strong>최악의 무료 오안내 TOP 3</strong> 카드, <strong>관심 스택</strong>(localStorage 북마크 → 다음 주 「▲ +N원 · 새 주차」 배지), 홈 <strong>주간 신선도 확인</strong>·<code class="mono">/host/</code> <strong>호스팅 검색·필터</strong>의 런타임 상태(loading 스켈레톤·timeout·error·empty)를 더했습니다. v8은 첫 화면을 <strong>「청구서 부검표(AI 말 믿고 올렸다가 터진 청구서)」</strong>로 바꾸고, 시나리오 탭 4개(개인 블로그 1만·사이드 오픈 5만·SNS 떡상 20만·HN 1면 50만)를 누르면 영수증 숫자·도장·공식 링크가 즉시 바뀝니다. 전표 안 <strong>바로 실행하기</strong>(영수증 PNG 저장·조건 링크 복사·공식 요금 페이지·저장함 보관·분기 점검 .ics)와 <strong>교차 부검 3행</strong>을 390×844·1440×900에서 캡처하고, Canvas <strong>영수증 PNG {metrics.card ? `${metrics.card.width}×${metrics.card.height}` : '1080×1350'}</strong> 저장까지 실동작을 검증했습니다(<code class="mono">scripts/measure.py</code>).
     v7의 <strong>다시 오는 이유</strong> 바·<strong>무료 함정</strong> 전수 표(<code class="mono">/free-traps/</code>), v6의 <strong>내 조건·청구서 저장함</strong>(저장 2개·차액 +6,446원·.ics · <strong>저장함·차액 비교</strong>)은 그대로 유지했습니다.
   </p>
+
+  <section class="section" aria-labelledby="v9-design-title">
+    <div class="section-head">
+      <h2 id="v9-design-title">v9 실측 — 여백·글꼴·카드·아이콘 모양</h2>
+      <span class="count">src/styles/global.css · Playwright Chromium 390×844 / 1440×900</span>
+    </div>
+    <div class="ledger-wrap">
+      <table class="ledger">
+        <thead>
+          <tr><th scope="col">항목</th><th scope="col">실제 값</th><th scope="col">어디서 보이나</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>여백 격자</td><td class="small">4px 기준 — 섹션 사이 18px · 카드 안 10~12px · 버튼 좌우 10~16px · 카드 테두리 1px · 반경 2px 고정(4px 초과 0)</td><td class="small"><code class="mono">src/styles/global.css</code></td></tr>
+          <tr><td>글꼴</td><td class="small">IBM Plex Sans KR · IBM Plex Mono 자체 호스팅(OFL) · 본문 16px · 각주 12px · 최소 11px · 표 숫자 tabular-nums</td><td class="small"><code class="mono">@fontsource</code></td></tr>
+          <tr><td>과신 지수 바 (최상단)</td><td class="small">왼쪽 도장 띠 4px + 1px 먹색 테두리 · 숫자 20px(모바일 17px) 도장 붉은색 · 모바일은 한 줄 문구만, 데스크톱은 상세 줄 포함</td><td class="small">390×844 · 1440×900 첫 화면 캡처</td></tr>
+          <tr><td>오안내 TOP 3 카드</td><td class="small">1px 먹색 괘선 + 종이 바탕(그림자 0) · 순번 = 먹색 사각 배지 · 금액 28px 도장 붉은색 · 모바일 1열 / 900px 이상 3열 · 버튼 높이 44px</td><td class="small"><code class="mono">/design/</code> 캡처 · 1440 캡처</td></tr>
+          <tr><td>관심 스택 배지</td><td class="small">1px 점선 테두리 패널 · ▲ 변동 = 도장 붉은 배지 · ▼ = 입금 초록 배지 · 변동 없음 = 먹색 보조</td><td class="small">390×844 관심 스택 캡처</td></tr>
+          <tr><td>상태 위젯 (loading·timeout·error·empty)</td><td class="small">notice 3px 상단 테두리 · ok 입금 초록 / timeout·error·empty 도장 붉은색 · 스켈레톤 = 점선 막대(그라데이션 0)</td><td class="small">상태 캡처 4장</td></tr>
+          <tr><td>아이콘·그림</td><td class="small">외부 아이콘 라이브러리 0 · 이모지 0 · 외부 이미지 0 — 글자·테두리·CSS 도형으로만</td><td class="small"><code class="mono">verify.mjs</code> 자동 검사</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
 
   <div class="kpi-row" aria-label="디자인 실측 요약">
     <div class="kpi">

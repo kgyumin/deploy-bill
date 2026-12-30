@@ -1,5 +1,5 @@
 {
-  "measuredAt": "2026-12-30",
+  "measuredAt": "2026-12-31",
   "tool": "Playwright Chromium · 로컬 dist/ 프리뷰 (BASE_PATH=/deploy-bill)",
   "viewports": [
     {
@@ -72,37 +72,37 @@
   "shots": [
     {
       "file": "mobile-390-home.png",
-      "caption": "v8 모바일 390×844 · 첫 화면 — AI 말 믿고 올렸다가 터진 청구서 · 시나리오 탭 4개(사이드 오픈 선택) · 부검표(20,766원 폭탄·바로 실행하기)",
+      "caption": "v9 모바일 390×844 · 첫 화면 — AI 말 믿고 올렸다가 터진 청구서 · 시나리오 탭 4개(사이드 오픈 선택) · 부검표(20,766원 폭탄·바로 실행하기)",
       "wide": false
     },
     {
       "file": "mobile-390-autopsy-sns.png",
-      "caption": "v8 모바일 390×844 · SNS 떡상(월 20만·390.6GB) 탭 클릭 직후 — Render 86,424원 청구서 폭탄 · 0원 Cloudflare Pages · 차단 3곳·바로 실행하기",
+      "caption": "v9 모바일 390×844 · SNS 떡상(월 20만·390.6GB) 탭 클릭 직후 — Render 86,424원 청구서 폭탄 · 0원 Cloudflare Pages · 차단 3곳·바로 실행하기",
       "wide": false
     },
     {
       "file": "mobile-390-cross.png",
-      "caption": "v8 모바일 390×844 · AI 답변 30편 × 실제 요금표 교차 부검(19/30·13/30·3·1·0) — 각 행 옆 GenRank 원문 인라인 링크·2026-12-20 측정",
+      "caption": "v9 모바일 390×844 · AI 답변 30편 × 실제 요금표 교차 부검(19/30·13/30·3·1·0) — 각 행 옆 GenRank 원문 인라인 링크·2026-12-20 측정",
       "wide": false
     },
     {
       "file": "autopsy-card-sns.png",
-      "caption": "v8 영수증 PNG 저장 결과(Canvas 1080×1350, 외부 의존 0) — SNS 떡상 · 86,424원 청구서 폭탄 · 소견",
+      "caption": "v9 영수증 PNG 저장 결과(Canvas 1080×1350, 외부 의존 0) — SNS 떡상 · 86,424원 청구서 폭탄 · 소견",
       "wide": true
     },
     {
       "file": "mobile-390-png.png",
-      "caption": "v8 모바일 390×844 · 영수증 PNG 저장 직후 — 1080×1350 PNG 226KB 저장 안내와 바로 실행하기 5버튼(PNG·조건 링크·공식 요금·저장함·분기 .ics)",
+      "caption": "v9 모바일 390×844 · 영수증 PNG 저장 직후 — 1080×1350 PNG 226KB 저장 안내와 바로 실행하기 5버튼(PNG·조건 링크·공식 요금·저장함·분기 .ics)",
       "wide": false
     },
     {
       "file": "mobile-390-home-full.png",
-      "caption": "v8 모바일 390×844 · 홈 전체(v8 부검표·교차 부검·접힘 세부 계산기·무료 함정·실측 보드·FAQ)",
+      "caption": "v9 모바일 390×844 · 홈 전체(v8 부검표·교차 부검·접힘 세부 계산기·무료 함정·실측 보드·FAQ)",
       "wide": true
     },
     {
       "file": "mobile-390-discovery.png",
-      "caption": "v8 모바일 390×844 · '무료 함정' 교차 발견 카드 — 월 $0 표기 15개·한도 종료 TOP3·갱신 14.0배",
+      "caption": "v9 모바일 390×844 · '무료 함정' 교차 발견 카드 — 월 $0 표기 15개·한도 종료 TOP3·갱신 14.0배",
       "wide": false
     },
     {
@@ -161,38 +161,78 @@
       "wide": false
     },
     {
+      "file": "mobile-390-state-loading.png",
+      "caption": "v9 상태 ① loading — 주간 신선도 확인 스켈레톤(점선 막대)과 '확인 중…' 안내 (4초 타임아웃 전)",
+      "wide": false
+    },
+    {
+      "file": "mobile-390-state-slow.png",
+      "caption": "v9 상태 ② timeout(지연) — 응답이 4초를 넘었습니다 · 시도 2회 · [다시 시도] 버튼 · 저장된 2026-52 스냅샷으로 계속",
+      "wide": false
+    },
+    {
+      "file": "mobile-390-state-error.png",
+      "caption": "v9 상태 ③ error — 주간 신선도 확인 실패 HTTP 503 · 저장된 스냅샷으로 계속 · [다시 시도] 버튼",
+      "wide": false
+    },
+    {
+      "file": "mobile-390-state-empty-api.png",
+      "caption": "v9 상태 ④ empty(API 빈 결과) — 응답의 editions 가 비었을 때 '빈 결과' 안내 + [다시 불러오기]",
+      "wide": false
+    },
+    {
+      "file": "mobile-390-state-empty.png",
+      "caption": "v9 상태 ⑤ 빈 결과 — /host/ 검색어 'zzzz'와 맞는 호스팅 0곳 안내와 [검색어 지우기] 버튼 · 호스팅 20곳 중 0곳",
+      "wide": false
+    },
+    {
+      "file": "mobile-390-watch.png",
+      "caption": "v9 관심 스택 — 지난주(2026-51) 10,000원으로 담아 둔 Render 카드에 다음 주 재방문 변동 배지 '▲ +10,766원 · 새 주차 2026-52'",
+      "wide": false
+    },
+    {
       "file": "mobile-390-saved.png",
       "caption": "모바일 390×844 · 내 조건·청구서 저장함 — 닷홈 무료 5,455원 → 바이럴 11,901원 차액(+6,446원)과 분기별 요금 점검 .ics"
     },
     {
       "file": "desktop-1440-home.png",
-      "caption": "v8 데스크톱 1440×900 · 첫 화면 — 좌: 시나리오 탭 4개+부검표(20,766원)·바로 실행하기 / 우: AI 답변 30편 × 실제 요금표 교차 부검 3행",
+      "caption": "v9 데스크톱 1440×900 · 첫 화면 — 좌: 시나리오 탭 4개+부검표(20,766원)·바로 실행하기 / 우: AI 답변 30편 × 실제 요금표 교차 부검 3행",
       "wide": false
     },
     {
       "file": "desktop-1440-autopsy-sns.png",
-      "caption": "v8 데스크톱 1440×900 · SNS 떡상(월 20만·390.6GB) — 86,424원 청구서 폭탄 · 0원 Cloudflare Pages · 바로 실행하기",
+      "caption": "v9 데스크톱 1440×900 · SNS 떡상(월 20만·390.6GB) — 86,424원 청구서 폭탄 · 0원 Cloudflare Pages · 바로 실행하기",
       "wide": false
     },
     {
       "file": "desktop-1440-cross.png",
-      "caption": "v8 데스크톱 1440×900 · 교차 부검 3행 — 무료 19/30·갱신 13/30·정적 3·1·0 + 각 행 GenRank 원문 인라인 링크",
+      "caption": "v9 데스크톱 1440×900 · 교차 부검 3행 — 무료 19/30·갱신 13/30·정적 3·1·0 + 각 행 GenRank 원문 인라인 링크",
       "wide": false
     },
     {
       "file": "desktop-1440-png.png",
-      "caption": "v8 데스크톱 1440×900 · 영수증 PNG 저장 직후 — 1080×1350 PNG 저장 안내·바로 실행하기 5버튼",
+      "caption": "v9 데스크톱 1440×900 · 영수증 PNG 저장 직후 — 1080×1350 PNG 저장 안내·바로 실행하기 5버튼",
+      "wide": false
+    },
+    {
+      "file": "desktop-1440-state-error.png",
+      "caption": "v9 데스크톱 1440×900 · 주간 신선도 확인 실패(HTTP 503) 안내와 [다시 시도] 버튼 (관심 스택·오안내 TOP 3 아래)",
+      "wide": false
+    },
+    {
+      "file": "desktop-1440-misinfo.png",
+      "caption": "v9 데스크톱 1440×900 · 최악의 무료 오안내 TOP 3 비교 카드 — Render 20,766원 · GCP 17,329원 · NCP 8,543원 + 관심 스택에 담기",
       "wide": false
     }
   ],
   "comparison": [
     {
       "file": "mobile-320-home.png",
-      "caption": "320px · v8 홈 상단"
+      "caption": "320px · v9 홈 상단"
     },
     {
       "file": "mobile-430-home.png",
-      "caption": "430px · v8 홈 상단"
+      "caption": "430px · v9 홈 상단"
     }
   ],
   "firstScreen": [
@@ -200,91 +240,91 @@
       "label": "390×844",
       "height": 844,
       "h1": [
-        191,
-        223
+        264,
+        297
       ],
       "lede": [
-        229,
-        256
+        303,
+        329
       ],
       "tabs": [
-        264,
-        319
+        337,
+        392
       ],
       "receipt": [
-        327,
-        1127
+        400,
+        1201
       ],
       "figure": [
-        587,
-        678
+        661,
+        752
       ],
       "receiptActions": [
-        689,
-        883
+        762,
+        956
       ],
       "firstAction": [
-        713,
-        757
+        786,
+        830
       ],
       "cross": [
-        1145,
-        2476
+        1219,
+        2550
       ],
       "revisit": [
-        2479,
-        2521
+        4412,
+        4454
       ],
       "detail": [
-        2535,
-        2594
+        4468,
+        4527
       ],
-      "scrollHeight": 13181
+      "scrollHeight": 15114
     },
     {
       "label": "1440×900",
       "height": 900,
       "h1": [
-        222,
-        272
+        289,
+        339
       ],
       "lede": [
-        282,
-        311
+        349,
+        379
       ],
       "tabs": [
-        329,
-        377
+        397,
+        445
       ],
       "receipt": [
-        385,
-        1146
+        453,
+        1213
       ],
       "figure": [
-        621,
-        747
+        688,
+        814
       ],
       "receiptActions": [
-        757,
-        950
+        824,
+        1018
       ],
       "firstAction": [
-        781,
-        825
+        848,
+        892
       ],
       "cross": [
-        329,
-        1593
+        397,
+        1660
       ],
       "revisit": [
-        1597,
-        1627
+        2552,
+        2583
       ],
       "detail": [
-        1641,
-        1691
+        2597,
+        2647
       ],
-      "scrollHeight": 9633
+      "scrollHeight": 10588
     }
   ],
   "card": {

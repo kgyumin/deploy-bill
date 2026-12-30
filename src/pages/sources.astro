@@ -121,6 +121,19 @@ const jsonLd = [
     <p class="tiny">
       위 11개 경로가 이 스냅샷을 만들 때 실제로 호출한 전부입니다(2026-12-26 호출, HTTP 200). 브라우저에서는 CORS 헤더가 없어 호출하지 않고 빌드 타임 스크립트에서만 호출합니다.
     </p>
+    <h3 style="font-size:16px;margin:18px 0 4px">런타임에 브라우저가 실제로 부르는 것 — 이 사이트의 정적 JSON 2개 (v9)</h3>
+    <div class="ledger-wrap">
+      <table class="ledger">
+        <thead>
+          <tr><th scope="col">경로</th><th scope="col" class="hide-sm">언제</th><th scope="col">쓰임 · 상태 처리</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="small"><code class="mono api-path">api/weekly-status.json</code></td><td class="hide-sm small">홈 로드 직후</td><td class="small">주간 신선도 확인 — edition·measuredAt·stale·editions. <code class="mono">AbortController</code> 4초 타임아웃·재시도 1회 → loading 스켈레톤 / timeout 지연 / error 실패 / empty 빈 결과 안내 + [다시 시도] (<code class="mono">src/lib/load-state.ts</code>의 <code class="mono">fetchJsonState</code>)</td></tr>
+          <tr><td class="small"><code class="mono api-path">api/hosts-index.json</code></td><td class="hide-sm small">/host/ 로드 직후</td><td class="small">호스팅 20곳 검색·필터 — 검색어와 맞는 곳이 0곳이면 빈 결과 + [검색어 지우기] · 요청 실패·지연이어도 정적 HTML 전체 표 폴백</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="tiny">빌드 타임 캐시 구조: GenRank API v2 응답 19회 → <code class="mono">src/data/snapshot-{meta.edition}.json</code>(카테고리·질문·answerAudit 파생) + <code class="mono">current.json</code>(포인터·stale) + <code class="mono">hosts.json</code>(공개 요금표 55개 플랜) → Astro 정적 빌드가 HTML 61쪽·OG 61장·<code class="mono">api/*.json</code> 으로 굽습니다. 브라우저는 genrank.com 을 부르지 않습니다(키 0 · CORS 헤더 없음).</p>
   </section>
 
   <section class="section" aria-labelledby="fee-src">

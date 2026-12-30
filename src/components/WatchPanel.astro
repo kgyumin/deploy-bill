@@ -1,0 +1,32 @@
+---
+/**
+ * v9 「내 관심 스택」 — localStorage 북마크 + 다음 주 재방문 변동 배지.
+ * 서버(정적 HTML)는 빈 상태를 그리고, 브라우저 스크립트(src/scripts/runtime.ts initWatch)가 채운다.
+ */
+import { WATCH_KEY } from '../lib/watch';
+
+interface Props {
+  edition: string;
+  measuredAt: string;
+  byScenario: Record<string, Record<string, number>>;
+}
+const { edition, measuredAt, byScenario } = Astro.props;
+const watchData = { edition, measuredAt, byScenario };
+---
+
+<section class="watch-panel" data-watch-panel data-edition={edition} aria-labelledby="watch-title">
+  <div class="section-head">
+    <h2 id="watch-title">내 관심 스택 — 다음 주 재방문 변동 배지</h2>
+    <span class="count" data-watch-summary>관심 스택 0개</span>
+  </div>
+  <p class="small watch-lede">
+    위 TOP 3 카드의 <strong>「관심 스택에 담기」</strong>를 누르면 이 브라우저에만 저장됩니다(<code class="mono">{WATCH_KEY}</code> · 외부 전송 0 · 개인정보 0).
+    다음 주 새 스냅샷(<strong>{edition} → 다음 주차</strong>)이나 요금표 수정으로 청구액이 바뀌면 다시 왔을 때 이 자리에 <strong>「▲ +N원 · 새 주차」</strong> 변동 배지가 붙습니다.
+  </p>
+  <p class="watch-empty" data-watch-empty>
+    아직 담은 관심 스택이 없습니다 — 「관심 스택에 담기」를 누르면 저장 당시 금액({edition}주)과 지금 금액의 차이(변동 배지)가 여기에 표시됩니다.
+  </p>
+  <ul class="watch-list" data-watch-list hidden></ul>
+  <p class="tiny watch-feedback" data-watch-feedback aria-live="polite"></p>
+  <script type="application/json" id="watch-data" set:html={JSON.stringify(watchData)} />
+</section>

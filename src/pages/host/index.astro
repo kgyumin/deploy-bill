@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import HostFilter from '../../components/HostFilter.astro';
 import { hosts, snapshot, url, brandByBrandId, genrankCategoryUrl } from '../../lib/catalog';
 import { HOST_TYPE_LABEL, SELF_OPS_BY_TYPE, formatKrw, formatUsd, formatEur } from '../../lib/settle';
 import { breadcrumbLd } from '../../lib/seo';
@@ -37,6 +38,12 @@ function planPriceLabel(h: (typeof hosts)[number]): string {
   </p>
 
   <div class="ledger-wrap">
+    <HostFilter edition={meta.edition} />
+  </div>
+
+  <details class="hf-fallback">
+    <summary>JS 없이 보는 호스팅 20곳 전체 표(정적 HTML 폴백) — 검색 위젯이 실패·지연이어도 이 표는 그대로 보입니다</summary>
+  <div class="ledger-wrap">
     <table class="ledger">
       <thead>
         <tr>
@@ -70,6 +77,7 @@ function planPriceLabel(h: (typeof hosts)[number]): string {
       </tbody>
     </table>
   </div>
+  </details>
 
   <section class="section prose">
     <p class="small">
@@ -82,3 +90,6 @@ function planPriceLabel(h: (typeof hosts)[number]): string {
     </p>
   </section>
 </Base>
+<script>
+  import '../../scripts/runtime';
+</script>

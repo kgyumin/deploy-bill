@@ -3,14 +3,16 @@
   "type": "module",
   "version": "0.1.0",
   "private": true,
-  "description": "배포 전 청구서 — AI가 추천한 호스팅의 무료 한도·환율·부가세·직접 해야 할 보안 12가지까지 계산하는 정적 사이트 (GenRank.com #62 공모전 출품작, 로컬 MVP)",
+  "description": "배포 전 청구서 — AI가 추천한 호스팅의 무료 한도·환율·부가세·직접 해야 할 보안 12가지까지 계산하는 정적 사이트 (GenRank.com #62 공모전 출품작, v9)",
   "scripts": {
     "dev": "NODE_OPTIONS=\"--require ./scripts/localhost-shim.cjs\" astro dev",
     "build": "NODE_OPTIONS=\"--require ./scripts/localhost-shim.cjs\" astro build && node scripts/meta-table.mjs && node scripts/verify.mjs",
     "preview": "NODE_OPTIONS=\"--require ./scripts/localhost-shim.cjs\" astro preview --host 127.0.0.1 --port 4321",
     "test": "node --experimental-strip-types --test tests/*.test.ts",
     "verify": "node scripts/verify.mjs",
-    "snapshot": "node scripts/fetch_genrank.mjs"
+    "snapshot": "node scripts/fetch_genrank.mjs",
+    "sync:genrank": "node scripts/fetch_genrank.mjs",
+    "sync:genrank:weekly": "bash scripts/weekly-sync.sh"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",

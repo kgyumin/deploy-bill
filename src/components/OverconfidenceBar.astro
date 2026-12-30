@@ -1,0 +1,21 @@
+---
+/**
+ * v9 첫 화면 최상단 한 줄 펀치라인 — 「이번 주 AI 과신 지수 13/19 (68%)」
+ * 모든 숫자는 기존 스냅샷·요금표 계산에서만 파생(src/lib/overconfidence.ts).
+ */
+import type { OverconfidenceIndex } from '../lib/overconfidence';
+
+interface Props {
+  index: OverconfidenceIndex;
+}
+const { index } = Astro.props;
+---
+
+<section class="overconf-bar" data-overconfidence data-overconf-figure={index.figure} aria-label="이번 주 AI 과신 지수">
+  <p class="overconf-figure">
+    <span class="overconf-label">이번 주 AI 과신 지수</span>
+    <strong class="overconf-num">{index.figure}</strong>
+  </p>
+  <p class="overconf-headline">{index.headline}</p>
+  <p class="overconf-detail">{index.detail}</p>
+</section>

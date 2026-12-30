@@ -1,4 +1,4 @@
-name: Weekly GenRank sync (v8)
+name: Weekly GenRank sync (v9)
 
 # 매주 월요일 07:00 KST — 일요일 22:00 UTC (cron 은 UTC 기준)
 # 1) GenRank API v2 스냅샷 갱신 → 2) 단위 테스트 · 정적 빌드 검증 → 3) main 커밋 → 4) gh-pages 배포
@@ -25,10 +25,10 @@ jobs:
           cache: npm
       - run: npm ci
 
-      - name: Fetch GenRank API v2 snapshot
+      - name: Fetch GenRank API v2 snapshot (npm run sync:genrank → scripts/fetch_genrank.mjs)
         env:
           GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
-        run: node scripts/fetch_genrank.mjs
+        run: npm run sync:genrank
 
       - name: Guard — no API key in data or site files
         run: |

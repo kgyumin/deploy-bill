@@ -1,0 +1,63 @@
+---
+/**
+ * v9 「최악의 무료 오안내 TOP 3」 비교 카드 — AI 말 vs 실제 청구서.
+ * 카드마다 「관심 스택에 담기」 북마크 버튼(data-watch-toggle)을 달아 재방문 이유를 만든다.
+ */
+import type { MisinfoCard } from '../lib/overconfidence';
+import { formatKrw } from '../lib/settle';
+import { url } from '../lib/catalog';
+
+interface Props {
+  cards: MisinfoCard[];
+  edition: string;
+  measuredLabel: string;
+}
+const { cards, edition, measuredLabel } = Astro.props;
+---
+
+<section class="misinfo" id="misinfo" aria-labelledby="misinfo-title" data-misinfo-top3>
+  <div class="section-head">
+    <h2 id="misinfo-title">최악의 무료 오안내 TOP 3 — AI가 '$0'이라던 호스팅에 붙은 이 달 청구서</h2>
+    <span class="count">기본 조건 월 50,000회 × 2MB = 97.7GB · 출처: GenRank.com · {edition}주</span>
+  </div>
+  <ol class="misinfo-cards">
+    {cards.map((card) => (
+      <li class="misinfo-card" data-misinfo-rank={card.rank} data-misinfo-plan={card.planId}>
+        <p class="misinfo-rank">
+          <span class="misinfo-rank-num">#{card.rank}</span>
+          <span class="misinfo-tag">AI 답변 {card.aiMentions}편 언급</span>
+          <span class="misinfo-tag">GenRank {card.categoryRank != null ? `${card.categoryRank}위` : '50위 밖'}</span>
+        </p>
+        <h3 class="misinfo-title">{card.title}</h3>
+        <p class="misinfo-amount"><span class="misinfo-amount-num">{formatKrw(card.baseTotalKrw)}</span><span class="misinfo-amount-unit"> / 이 달 청구서</span></p>
+        <p class="misinfo-claim"><span class="misinfo-tag">AI 말</span> {card.claimLine}</p>
+        <p class="misinfo-real"><span class="misinfo-tag real">실제 청구서</span> {card.realLine}</p>
+        <p class="misinfo-line">{card.limitLine}</p>
+        <p class="misinfo-line">{card.snsLine}</p>
+        <p class="misinfo-links">
+          <a href={card.genrankUrl} target="_blank" rel="noopener">GenRank 원문 ↗</a>
+          <span class="cross-sep" aria-hidden="true"> · </span>
+          <a href={card.officialUrl} target="_blank" rel="noopener">{card.hostName} 공식 요금 ↗</a>
+          <span class="cross-sep" aria-hidden="true"> · </span>
+          <a href={url('/free-traps/')}>무료 함정 전수표</a>
+          <span class="cross-sep" aria-hidden="true"> · </span>
+          <a href={url(`/host/${card.hostId}/`)}>{card.hostName} 상세</a>
+        </p>
+        <button
+          type="button"
+          class="btn btn-ghost misinfo-watch"
+          data-watch-toggle
+          data-watch-plan={card.planId}
+          data-watch-host={card.hostId}
+          data-watch-label={card.watchLabel}
+          data-watch-scenario="side"
+          data-watch-krw={card.baseTotalKrw}
+          aria-pressed="false"
+        >관심 스택에 담기</button>
+      </li>
+    ))}
+  </ol>
+  <p class="tiny misinfo-foot">
+    기준: 각 호스팅 공개 요금표(확인일 2026-12-24~25) · 환율·카드 수수료·부가세 10% 포함 · 1GB=1024MB · '월 $0 표기' 플랜 중 기본 조건에서 청구액이 0보다 큰 곳(서로 다른 호스팅 기준 상위 3곳) · AI 언급 편수는 GenRank API v2 응답 원문 30편 키워드 카운트(문맥 미검증) · {measuredLabel} · 출처: GenRank.com
+  </p>
+</section>

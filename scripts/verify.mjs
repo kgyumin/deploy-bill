@@ -262,6 +262,84 @@ if (fs.existsSync(metaJson)) {
 const mdReport = fs.readFileSync(path.join(DIST, 'reports', 'deploy-bill-default.md'), 'utf8');
 check(mdReport.includes('# 배포 전 청구서') && mdReport.includes('출처') && mdReport.includes('상위 5개 적합 플랜'), '기본 보고서 .md 내용 확인');
 
+// [7] v9 — 런타임 상태(빈 결과·지연·실패) · AI 과신 지수 · 오안내 TOP 3 · 관심 스택 · 주간 갱신 실행 코드
+console.log('\n[7] v9 런타임 상태·AI 과신 지수·오안내 TOP 3·관심 스택·주간 갱신');
+const weeklyPath = path.join(DIST, 'api', 'weekly-status.json');
+const hostsIdxPath = path.join(DIST, 'api', 'hosts-index.json');
+check(fs.existsSync(weeklyPath), '산출물 api/weekly-status.json (주간 신선도 확인이 fetch)');
+check(fs.existsSync(hostsIdxPath), '산출물 api/hosts-index.json (/host/ 검색·필터가 fetch)');
+if (fs.existsSync(weeklyPath)) {
+  const w = JSON.parse(fs.readFileSync(weeklyPath, 'utf8'));
+  check(w.ok === true && Array.isArray(w.editions) && w.editions.includes('2026-52') && w.apiSynced === true && w.source === 'GenRank.com', `weekly-status.json — edition ${w.edition} · editions ${JSON.stringify(w.editions)} · apiSynced ${w.apiSynced}`);
+  check(!/grk_/.test(JSON.stringify(w)), 'weekly-status.json 에 API 키 패턴 없음');
+}
+if (fs.existsSync(hostsIdxPath)) {
+  const h = JSON.parse(fs.readFileSync(hostsIdxPath, 'utf8'));
+  check(h.ok === true && Array.isArray(h.items) && h.items.length === 20 && h.count === 20, `hosts-index.json — 호스팅 ${h.items?.length}곳`);
+  check(h.items.every((it) => typeof it.keywords === 'string' && typeof it.href === 'string' && typeof it.priceLabel === 'string'), 'hosts-index.json 항목 — keywords·href·priceLabel 포함');
+}
+const v9HomeNeedles = [
+  'data-overconfidence',
+  '이번 주 AI 과신 지수',
+  '13/19 (68%)',
+  '한도 기준까지 말한 건 6편뿐',
+  'data-misinfo-top3',
+  '최악의 무료 오안내 TOP 3',
+  'data-misinfo-rank="1"',
+  'data-misinfo-rank="2"',
+  'data-misinfo-rank="3"',
+  'Render — $0라던 Static Site (Hobby), 이 달 20,766원',
+  'GCP — $0라던 Always Free e2-micro, 이 달 17,329원',
+  'NCP — $0라던 Micro-g1 (첫 1년 무료), 이 달 8,543원',
+  'data-watch-panel',
+  'data-watch-toggle',
+  '관심 스택에 담기',
+  '다음 주 재방문 변동 배지',
+  'data-freshness',
+  'data-freshness-copy',
+  'data-freshness-retry',
+  'api/weekly-status.json',
+  'data-state="loading"',
+  'sk-fresh',
+];
+const v9Missing = v9HomeNeedles.filter((n) => !homeHtml.includes(n));
+check(v9Missing.length === 0, `첫 화면 v9 요소 ${v9HomeNeedles.length}종 ${v9Missing.length === 0 ? '확인' : `누락: ${v9Missing.join(', ')}`}`);
+check((homeHtml.match(/data-watch-toggle/g) || []).length === 3, '오안내 TOP 3 카드마다 관심 스택 버튼 3개');
+check(homeHtml.indexOf('data-overconfidence') < homeHtml.indexOf('<h1'), '과신 지수 바가 첫 화면 최상단(h1 보다 먼저)');
+const hostIdxHtml = fs.readFileSync(path.join(DIST, 'host', 'index.html'), 'utf8');
+const v9HostNeedles = ['data-host-filter', 'data-host-filter-input', 'data-host-filter-list', 'data-host-filter-retry', 'data-host-filter-reset', 'data-host-filter-copy', 'api/hosts-index.json', 'data-state="loading"'];
+const v9HostMissing = v9HostNeedles.filter((n) => !hostIdxHtml.includes(n));
+check(v9HostMissing.length === 0, `/host/ 검색·필터 요소 ${v9HostNeedles.length}종 ${v9HostMissing.length === 0 ? '확인' : `누락: ${v9HostMissing.join(', ')}`}`);
+check(hostIdxHtml.includes('JS 없이 보는 호스팅 20곳 전체 표'), '/host/ 정적 HTML 폴백 표 유지');
+const stateErrHtml = fs.readFileSync(path.join(DIST, 'states', 'error', 'index.html'), 'utf8');
+check(stateErrHtml.includes('load-state.ts') && stateErrHtml.includes('fetchJsonState') && stateErrHtml.includes('describeLoadState'), '상태 페이지 — 구현 코드(load-state.ts·fetchJsonState·describeLoadState) 안내');
+const jsFiles = files.filter((f) => f.endsWith('.js'));
+const jsBlob = jsFiles.map((f) => fs.readFileSync(f, 'utf8')).join('\n');
+check(jsBlob.includes('AbortController'), '클라이언트 번들에 AbortController (지연 타임아웃 처리)');
+check(jsBlob.includes('api/weekly-status.json') && jsBlob.includes('api/hosts-index.json'), '클라이언트 번들이 실제 fetch 경로 두 개를 부른다');
+check(jsBlob.includes('hf-skeleton') && jsBlob.includes('sk sk-name'), '클라이언트 번들에 로딩 스켈레톤(hf-skeleton·sk)');
+check(jsBlob.includes('다시 시도') && jsBlob.includes('빈 결과'), '클라이언트 번들에 상태 문구(다시 시도·빈 결과)');
+check(jsBlob.includes('deploy-bill:watch:v1'), '클라이언트 번들에 관심 스택 localStorage 키');
+const pkgNow = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'package.json'), 'utf8'));
+check(Boolean(pkgNow.scripts['sync:genrank']) && Boolean(pkgNow.scripts['sync:genrank:weekly']), 'package.json 스크립트 sync:genrank·sync:genrank:weekly');
+check(fs.existsSync(path.join(process.cwd(), 'scripts', 'weekly-sync.sh')), 'scripts/weekly-sync.sh (매주 갱신 실행 스크립트)');
+const wfTpl = path.join(process.cwd(), '.github', 'workflows-template', 'weekly-genrank-sync.yml');
+if (fs.existsSync(wfTpl)) {
+  const wfTxt = fs.readFileSync(wfTpl, 'utf8');
+  check(wfTxt.includes('npm run sync:genrank') && wfTxt.includes("cron: '0 22 * * 0'") && wfTxt.includes('workflow_dispatch'), '워크플로 weekly-genrank-sync.yml — cron + workflow_dispatch + npm run sync:genrank');
+}
+const stateShots = files.filter((f) => rel(f).startsWith('screens/') && /state-/.test(rel(f))).map(rel);
+if (stateShots.length >= 4) {
+  check(true, `v9 상태 스크린샷 ${stateShots.length}장 (loading·slow·error·empty·empty-api·watch)`);
+} else {
+  console.log(`  warn v9 상태 스크린샷 ${stateShots.length}장 — scripts/measure.py 를 실행해야 dist/screens 에 반영됩니다`);
+  warnings.push('v9 상태 스크린샷 부족 — scripts/measure.py 재실행 필요');
+}
+const readmeText = fs.readFileSync(path.join(process.cwd(), 'README.md'), 'utf8');
+for (const needle of ['AbortController', 'fetchJsonState', 'describeLoadState', 'api/weekly-status.json', 'api/hosts-index.json', 'sync:genrank', 'AI 과신 지수', '최악의 무료 오안내 TOP 3', '관심 스택']) {
+  check(readmeText.includes(needle), `README v9 문구 — ${needle}`);
+}
+
 console.log(`\n결과: ${failures.length === 0 ? 'PASS' : `FAIL (${failures.length}건)`}${warnings.length ? ` · 경고 ${warnings.length}` : ''}`);
 if (failures.length) {
   for (const f of failures) console.error(` - ${f}`);

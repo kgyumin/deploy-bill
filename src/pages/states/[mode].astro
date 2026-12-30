@@ -53,9 +53,37 @@ const cheapestStale = computeAll(hosts, baseScenario).find((r) => r.eligible)!;
   </div>
   <h1 class="page-title">상태 화면: {labels[mode]}</h1>
   <p class="page-lede">
-    이 사이트는 빌드 시점 정적 스냅샷을 쓰기 때문에 실제 방문 시점에는 API를 부르지 않습니다. 아래는 주간 갱신·계산 중 예외 상황이 생겼을 때
-    화면에 보여 주는 상태 예시이며, 심사위원이 주소로 직접 확인할 수 있도록 모드별 페이지로 열어 두었습니다.
+    이 사이트는 빌드 시점 정적 스냅샷을 쓰기 때문에 실제 방문 시점에는 외부 API를 부르지 않습니다. 대신 브라우저가 <strong>같은 사이트의 정적 JSON 두 개</strong>
+    (<code class="mono">api/weekly-status.json</code> · <code class="mono">api/hosts-index.json</code>)를 실제로 <code class="mono">fetch</code> 하고,
+    그 요청의 <strong>지연(timeout) · 실패(HTTP·네트워크) · 빈 결과</strong>를 <code class="mono">src/lib/load-state.ts</code> 상태 기계로 처리해 화면에 알립니다.
+    아래는 그 모드의 화면 예시이며, 실제 동작은 홈의 「주간 신선도 확인」과 <a href={url('/host/')}>/host/ 「호스팅 검색·필터」</a>에서 그대로 볼 수 있습니다.
   </p>
+
+  <section class="section" aria-labelledby="impl-title">
+    <div class="section-head">
+      <h2 id="impl-title">실제 구현 — 상태를 처리하는 코드</h2>
+      <span class="count">v9 · fetchJsonState · AbortController 4초 · 재시도 1회</span>
+    </div>
+    <div class="ledger-wrap">
+      <table class="ledger">
+        <thead>
+          <tr><th scope="col">상태</th><th scope="col">트리거</th><th scope="col">화면 문구</th><th scope="col">코드</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>loading</td><td>요청 직후</td><td>「확인 중…」 스켈레톤 + 응답 대기 안내</td><td class="mono">describeLoadState(&#123;status:'loading'&#125;)</td></tr>
+          <tr><td>timeout</td><td><code class="mono">AbortController</code> 4초 초과</td><td>「응답이 4초를 넘었습니다 (지연)」 + [다시 시도]</td><td class="mono">fetchJsonState(…, timeoutMs: 4000 · retries: 1)</td></tr>
+          <tr><td>error</td><td>HTTP 4xx/5xx · 네트워크 · JSON 파싱 실패</td><td>「… 실패 — HTTP 503」 + [다시 시도]</td><td class="mono">code: HTTP_503 / NETWORK / JSON_PARSE</td></tr>
+          <tr><td>empty</td><td>응답은 왔지만 항목 0개 · 검색어와 맞는 호스팅 0곳</td><td>「빈 결과」 안내 + [검색어 지우기]·[다시 불러오기]</td><td class="mono">isEmpty(data) → status:'empty'</td></tr>
+          <tr><td>ok</td><td>응답 성공</td><td>「최신 2026-52주 · 2026-12-20 측정 — 최신 확인」</td><td class="mono">elapsedMs · attempts</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small">
+      구현 파일: <code class="mono">src/lib/load-state.ts</code> · <code class="mono">src/scripts/runtime.ts</code> · <code class="mono">src/pages/api/weekly-status.json.ts</code> · <code class="mono">src/pages/api/hosts-index.json.ts</code> ·
+      <code class="mono">src/components/FreshnessCheck.astro</code> · <code class="mono">src/components/HostFilter.astro</code> · 단위 테스트 <code class="mono">tests/load-state.test.ts</code> ·
+      실제 오류·지연·빈 결과 캡처는 <a href={url('/design/')}>/design/</a> 갤러리와 <code class="mono">screens/mobile-390-state-*.png</code>에 있습니다.
+    </p>
+  </section>
 
   {mode === 'empty' && (
     <>

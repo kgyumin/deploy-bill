@@ -3,9 +3,12 @@
 로컬 dist/ 실측 + 스크린샷 캡처 (Playwright Chromium, Python)
 
 - 폭 320·360·390·412·430·1440px × 전체 정적 페이지: 가로 넘침 0·최소 글꼴·44px 미만 터치 대상·콘솔/페이지 오류
-- 390×844(모바일) · 1440×900(데스크톱) 주요 페이지 스크린샷 → downloads/deploy_bill_v8_*.png · screens/(README 대표 8장)
+- 390×844(모바일) · 1440×900(데스크톱) 주요 페이지 스크린샷 → downloads/deploy_bill_v9_*.png · screens/(README 대표 8장 + 상태 3장)
 - v6 저장함 실동작 검증(유지): 저장 2개(닷홈 무료 5,455원 → 바이럴 11,901원) → 새로고침 유지 → 차액 +6,446원 → .ics 내려받기 → 1개 삭제 → 모두 삭제
-- v8 확인: 첫 화면 「청구서 부검표」 시나리오 탭 4개 전환(1만 3,322원·5만 20,766원·20만 86,424원·50만 217,741원)·영수증 PNG(1080×1350)·조건 링크·저장함 보관·분기 .ics·교차 부검 3행 GenRank 원문 링크·첫 화면 실측 좌표
+- v8 확인(유지): 첫 화면 「청구서 부검표」 시나리오 탭 4개 전환(1만 3,322원·5만 20,766원·20만 86,424원·50만 217,741원)·영수증 PNG(1080×1350)·조건 링크·저장함 보관·분기 .ics·교차 부검 3행 GenRank 원문 링크·첫 화면 실측 좌표
+- v9 확인: 최상단 AI 과신 지수 13/19 (68%)·오안내 TOP 3·관심 스택(localStorage 북마크 + 다음 주 변동 배지)·
+  런타임 상태 4종(라우트 가로채기로 실제 재현): loading 스켈레톤 → 4초 타임아웃 지연 안내 + [다시 시도] → 회복 ok ·
+  HTTP 503 실패 안내 + [다시 시도] → 회복 ok · API 빈 결과(editions:[]) 안내 · /host/ 검색어 0곳 빈 결과 + [검색어 지우기]
 - /design/ 갤러리용 스크린샷 → public/screens/ · docs/screens/
 - 실측 결과 → src/data/design-metrics.json
 
@@ -67,6 +70,11 @@ README_SHOTS = {
     "desktop-1440-autopsy-sns.png",
     "desktop-1440-cross.png",
     "desktop-1440-png.png",
+    # v9 — 실제 재현한 런타임 상태(Playwright route 가로채기)
+    "mobile-390-state-slow.png",
+    "mobile-390-state-error.png",
+    "mobile-390-state-empty.png",
+    "desktop-1440-state-error.png",
 }
 
 MEASURE_JS = r"""
@@ -287,9 +295,9 @@ def main():
         write_shot(
             mp.screenshot(),
             "mobile-390-home.png",
-            "v8 모바일 390×844 · 첫 화면 — AI 말 믿고 올렸다가 터진 청구서 · 시나리오 탭 4개(사이드 오픈 선택) · 부검표(20,766원 폭탄·바로 실행하기)",
+            "v9 모바일 390×844 · 첫 화면 — AI 말 믿고 올렸다가 터진 청구서 · 시나리오 탭 4개(사이드 오픈 선택) · 부검표(20,766원 폭탄·바로 실행하기)",
             readme=True,
-            download_name="deploy_bill_v8_m390_home.png",
+            download_name="deploy_bill_v9_m390_home.png",
         )
         # 시나리오 SNS 떡상 — 탭 1번에 영수증이 바뀐다
         mp.click('[data-autopsy-tab="sns"]')
@@ -298,9 +306,9 @@ def main():
         write_shot(
             mp.screenshot(),
             "mobile-390-autopsy-sns.png",
-            "v8 모바일 390×844 · SNS 떡상(월 20만·390.6GB) 탭 클릭 직후 — Render 86,424원 청구서 폭탄 · 0원 Cloudflare Pages · 차단 3곳·바로 실행하기",
+            "v9 모바일 390×844 · SNS 떡상(월 20만·390.6GB) 탭 클릭 직후 — Render 86,424원 청구서 폭탄 · 0원 Cloudflare Pages · 차단 3곳·바로 실행하기",
             readme=True,
-            download_name="deploy_bill_v8_m390_autopsy_sns.png",
+            download_name="deploy_bill_v9_m390_autopsy_sns.png",
         )
         # 교차 부검 3행 — 섹션 머리로 스크롤한 뷰포트
         mp.evaluate("() => { const el = document.querySelector('.hero-cross'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - 8, behavior: 'instant'}); }")
@@ -308,15 +316,15 @@ def main():
         write_shot(
             mp.screenshot(),
             "mobile-390-cross.png",
-            "v8 모바일 390×844 · AI 답변 30편 × 실제 요금표 교차 부검(19/30·13/30·3·1·0) — 각 행 옆 GenRank 원문 인라인 링크·2026-12-20 측정",
+            "v9 모바일 390×844 · AI 답변 30편 × 실제 요금표 교차 부검(19/30·13/30·3·1·0) — 각 행 옆 GenRank 원문 인라인 링크·2026-12-20 측정",
             readme=True,
-            download_name="deploy_bill_v8_m390_cross.png",
+            download_name="deploy_bill_v9_m390_cross.png",
         )
         # 영수증 PNG 저장 상태
         with mp.expect_download() as dl_png:
             mp.click("#autopsy-png")
         d_png = dl_png.value
-        card_path = OUT_DOWNLOADS / "deploy_bill_v8_autopsy_sns_card.png"
+        card_path = OUT_DOWNLOADS / "deploy_bill_v9_autopsy_sns_card.png"
         d_png.save_as(str(card_path))
         card_bytes = card_path.read_bytes()
         cw, ch = png_size(card_bytes)
@@ -325,22 +333,22 @@ def main():
         (OUT_SHOTS / "autopsy-card-sns.png").write_bytes(card_bytes)
         (OUT_DOCS / "autopsy-card-sns.png").write_bytes(card_bytes)
         (OUT_README / "autopsy-card-sns.png").write_bytes(card_bytes)
-        shots.append({"file": "autopsy-card-sns.png", "caption": "v8 영수증 PNG 저장 결과(Canvas 1080×1350, 외부 의존 0) — SNS 떡상 · 86,424원 청구서 폭탄 · 소견", "wide": True})
+        shots.append({"file": "autopsy-card-sns.png", "caption": "v9 영수증 PNG 저장 결과(Canvas 1080×1350, 외부 의존 0) — SNS 떡상 · 86,424원 청구서 폭탄 · 소견", "wide": True})
         mp.evaluate("() => { const el = document.querySelector('.autopsy-receipt'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - 8, behavior: 'instant'}); }")
         mp.wait_for_timeout(150)
         assert "deploy-bill-autopsy-sns.png" in mp.locator("#autopsy-feedback").inner_text()
         write_shot(
             mp.screenshot(),
             "mobile-390-png.png",
-            "v8 모바일 390×844 · 영수증 PNG 저장 직후 — 1080×1350 PNG 226KB 저장 안내와 바로 실행하기 5버튼(PNG·조건 링크·공식 요금·저장함·분기 .ics)",
+            "v9 모바일 390×844 · 영수증 PNG 저장 직후 — 1080×1350 PNG 226KB 저장 안내와 바로 실행하기 5버튼(PNG·조건 링크·공식 요금·저장함·분기 .ics)",
             readme=True,
-            download_name="deploy_bill_v8_m390_png_state.png",
+            download_name="deploy_bill_v9_m390_png_state.png",
         )
 
         # 모바일 갤러리 나머지
         save_gallery_mobile = [
-            ("mobile-390-home-full.png", "/", "v8 모바일 390×844 · 홈 전체(v8 부검표·교차 부검·접힘 세부 계산기·무료 함정·실측 보드·FAQ)", True, None),
-            ("mobile-390-discovery.png", "/", "v8 모바일 390×844 · '무료 함정' 교차 발견 카드 — 월 $0 표기 15개·한도 종료 TOP3·갱신 14.0배", False, "[aria-labelledby='discovery-title']"),
+            ("mobile-390-home-full.png", "/", "v9 모바일 390×844 · 홈 전체(v8 부검표·교차 부검·접힘 세부 계산기·무료 함정·실측 보드·FAQ)", True, None),
+            ("mobile-390-discovery.png", "/", "v9 모바일 390×844 · '무료 함정' 교차 발견 카드 — 월 $0 표기 15개·한도 종료 TOP3·갱신 14.0배", False, "[aria-labelledby='discovery-title']"),
             ("mobile-390-calc.png", "/calc/", "모바일 390×844 · 계산기 — 전표·프리셋·슬라이더·KPI·상태 체험", False, None),
             ("mobile-390-ledger.png", "/calc/", "모바일 390×844 · 원장 상위 8행 + '전체 55개 플랜 보기' 토글", False, "[data-ledger-wrap]"),
             ("mobile-390-ops.png", "/ops/", "모바일 390×844 · 보안 12항목 체크리스트", False, None),
@@ -364,6 +372,165 @@ def main():
             else:
                 data = mp.screenshot(full_page=full)
             write_shot(data, filename, caption, wide=full)
+
+        # ---- 3-B) v9 런타임 상태 캡처 — Playwright route 가로채기로 실제 재현 ----
+        #   loading 스켈레톤 → 4초 타임아웃(지연) + [다시 시도] → 회복 ok · HTTP 503 실패 + [다시 시도] → 회복 ok
+        #   API 빈 결과(editions:[]) · /host/ 검색어 0곳 빈 결과 + [검색어 지우기] · 검색 실동작
+        WEEKLY_GLOB = "**/api/weekly-status.json*"
+        HOSTS_GLOB = "**/api/hosts-index.json*"
+        sctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=1)
+        sp = sctx.new_page()
+        spageerrors = []
+        sp.on("pageerror", lambda e: spageerrors.append(str(e)))
+
+        # (a) 요청이 오지 않는다 → 스켈레톤(loading) … 4초 타임아웃 → 지연 안내
+        sp.route(WEEKLY_GLOB, lambda route: None)
+        sp.goto(base_url, wait_until="load")
+        sp.wait_for_selector('[data-freshness][data-state="loading"]', timeout=3000)
+        sp.wait_for_timeout(350)
+        assert sp.locator("[data-freshness] .sk-fresh").count() == 1, "loading 스켈레톤 막대"
+        assert "확인 중" in sp.locator("[data-freshness-copy]").inner_text()
+        fresh_el = sp.locator("[data-freshness]")
+        fresh_el.scroll_into_view_if_needed()
+        sp.wait_for_timeout(80)
+        write_shot(fresh_el.screenshot(), "mobile-390-state-loading.png", "v9 상태 ① loading — 주간 신선도 확인 스켈레톤(점선 막대)과 '확인 중…' 안내 (4초 타임아웃 전)", readme=True, download_name="deploy_bill_v9_state_loading.png")
+        sp.wait_for_function("document.querySelector('[data-freshness]').dataset.state === 'timeout'", timeout=8000)
+        tmo_text = sp.locator("[data-freshness-copy]").inner_text()
+        assert "4초를 넘었습니다" in tmo_text and "지연" in tmo_text, tmo_text
+        assert "저장된 스냅샷(정적 HTML)" in tmo_text, tmo_text
+        assert sp.locator("[data-freshness-retry]").is_visible(), "타임아웃이면 [다시 시도] 버튼"
+        assert sp.locator("[data-freshness]").get_attribute("data-attempts") == "2", "타임아웃 재시도 1회 → 시도 2회"
+        sp.wait_for_timeout(80)
+        write_shot(fresh_el.screenshot(), "mobile-390-state-slow.png", "v9 상태 ② timeout(지연) — 응답이 4초를 넘었습니다 · 시도 2회 · [다시 시도] 버튼 · 저장된 2026-52 스냅샷으로 계속", readme=True, download_name="deploy_bill_v9_state_slow.png")
+        # 다시 시도 → 정상 응답으로 회복
+        sp.unroute(WEEKLY_GLOB)
+        sp.click("[data-freshness-retry]")
+        sp.wait_for_function("document.querySelector('[data-freshness]').dataset.state === 'ok'", timeout=5000)
+        ok_text = sp.locator("[data-freshness-copy]").inner_text()
+        assert "최신 2026-52주 · 2026-12-20 측정" in ok_text and "HTTP 200" in ok_text, ok_text
+        assert not sp.locator("[data-freshness-retry]").is_visible(), "정상이면 재시도 버튼 숨김"
+
+        # (b) HTTP 503 → 실패 안내 + [다시 시도] → 회복
+        sp.route(WEEKLY_GLOB, lambda route: route.fulfill(status=503, content_type="application/json", body='{"ok":false}'))
+        sp.goto(base_url, wait_until="load")
+        sp.wait_for_function("document.querySelector('[data-freshness]').dataset.state === 'error'", timeout=8000)
+        err_text = sp.locator("[data-freshness-copy]").inner_text()
+        assert "실패 — HTTP 503" in err_text and "다시 시도" in err_text, err_text
+        assert sp.locator("[data-freshness-retry]").is_visible()
+        fresh_el.scroll_into_view_if_needed()
+        sp.wait_for_timeout(80)
+        write_shot(fresh_el.screenshot(), "mobile-390-state-error.png", "v9 상태 ③ error — 주간 신선도 확인 실패 HTTP 503 · 저장된 스냅샷으로 계속 · [다시 시도] 버튼", readme=True, download_name="deploy_bill_v9_state_error.png")
+        sp.unroute(WEEKLY_GLOB)
+        sp.click("[data-freshness-retry]")
+        sp.wait_for_function("document.querySelector('[data-freshness]').dataset.state === 'ok'", timeout=5000)
+
+        # (c) API 빈 결과 — editions: [] → '빈 결과' 안내
+        empty_api = json.dumps({"ok": True, "edition": "2026-52", "measuredAt": "2026-12-20", "methodology": "v7.2", "apiSynced": True, "stale": False, "staleNotice": None, "editions": [], "plans": 55, "hosts": 20, "nextSync": {"label": "매주 월 07:00 KST", "workflow": "weekly-genrank-sync.yml"}})
+        sp.route(WEEKLY_GLOB, lambda route: route.fulfill(status=200, content_type="application/json", body=empty_api))
+        sp.goto(base_url, wait_until="load")
+        sp.wait_for_function("document.querySelector('[data-freshness]').dataset.state === 'empty'", timeout=6000)
+        emp_text = sp.locator("[data-freshness-copy]").inner_text()
+        assert "빈 결과" in emp_text and "비어 있습니다" in emp_text, emp_text
+        assert sp.locator("[data-freshness-retry]").is_visible()
+        fresh_el.scroll_into_view_if_needed()
+        sp.wait_for_timeout(80)
+        write_shot(fresh_el.screenshot(), "mobile-390-state-empty-api.png", "v9 상태 ④ empty(API 빈 결과) — 응답의 editions 가 비었을 때 '빈 결과' 안내 + [다시 불러오기]")
+        sp.unroute(WEEKLY_GLOB)
+
+        # (d) /host/ 호스팅 검색·필터 — 요청 지연 → 타임아웃 → 다시 시도 → 검색 → 0곳 빈 결과 → 지우기 → 오류 → 회복
+        sp.route(HOSTS_GLOB, lambda route: None)
+        sp.goto(base_url + "host/", wait_until="load")
+        sp.wait_for_selector('[data-host-filter][data-state="loading"]', timeout=3000)
+        sp.wait_for_timeout(300)
+        assert sp.locator(".hf-skeleton").count() == 4, "로딩 스켈레톤 4행"
+        sp.wait_for_function("document.querySelector('[data-host-filter]').dataset.state === 'timeout'", timeout=8000)
+        hf_tmo = sp.locator("[data-host-filter-copy]").inner_text()
+        assert "4초를 넘었습니다" in hf_tmo and "아래 전체 표" in hf_tmo, hf_tmo
+        assert sp.locator("[data-host-filter-retry]").is_visible()
+        sp.unroute(HOSTS_GLOB)
+        sp.click("[data-host-filter-retry]")
+        sp.wait_for_function("document.querySelector('[data-host-filter]').dataset.state === 'ok'", timeout=5000)
+        assert sp.locator("[data-host-row]").count() == 20, "호스팅 20곳 렌더"
+        # 검색어 'zzzz' → 0곳 → 빈 결과 + [검색어 지우기]
+        sp.fill("[data-host-filter-input]", "zzzz")
+        sp.wait_for_timeout(150)
+        assert sp.locator("[data-host-filter]").get_attribute("data-filter-state") == "empty"
+        hf_empty = sp.locator("[data-host-filter-copy]").inner_text()
+        assert "'zzzz'와 맞는 호스팅이 없습니다" in hf_empty and "0곳" in hf_empty, hf_empty
+        assert sp.locator("[data-host-filter-reset]").is_visible()
+        assert sp.locator("[data-host-row]").count() == 0
+        sp.locator("[data-host-filter]").scroll_into_view_if_needed()
+        sp.wait_for_timeout(100)
+        write_shot(sp.locator("[data-host-filter]").screenshot(), "mobile-390-state-empty.png", "v9 상태 ⑤ 빈 결과 — /host/ 검색어 'zzzz'와 맞는 호스팅 0곳 안내와 [검색어 지우기] 버튼 · 호스팅 20곳 중 0곳", readme=True, download_name="deploy_bill_v9_state_empty.png")
+        # 지우기 → 20곳 복귀 · '무료' → 일부 · 'vps' → 일부
+        sp.click("[data-host-filter-reset]")
+        sp.wait_for_timeout(120)
+        assert sp.locator("[data-host-row]").count() == 20
+        sp.fill("[data-host-filter-input]", "무료")
+        sp.wait_for_timeout(120)
+        free_n = int(sp.locator("[data-host-filter]").get_attribute("data-matched"))
+        assert 3 <= free_n < 20 and sp.locator("[data-host-row]").count() == free_n, f"'무료' {free_n}곳"
+        sp.fill("[data-host-filter-input]", "vps")
+        sp.wait_for_timeout(120)
+        vps_n = int(sp.locator("[data-host-filter]").get_attribute("data-matched"))
+        assert 1 <= vps_n < 20 and sp.locator("[data-host-row]").count() == vps_n, f"'vps' {vps_n}곳"
+        # (e) 네트워크 실패 → 오류 안내 + [다시 시도] → 회복
+        sp.route(HOSTS_GLOB, lambda route: route.abort())
+        sp.goto(base_url + "host/", wait_until="load")
+        sp.wait_for_function("document.querySelector('[data-host-filter]').dataset.state === 'error'", timeout=6000)
+        hf_err = sp.locator("[data-host-filter-copy]").inner_text()
+        assert "호스팅 목록 실패 — 네트워크 오류" in hf_err, hf_err
+        assert sp.locator("[data-host-filter-retry]").is_visible()
+        sp.unroute(HOSTS_GLOB)
+        sp.click("[data-host-filter-retry]")
+        sp.wait_for_function("document.querySelector('[data-host-filter]').dataset.state === 'ok'", timeout=5000)
+        assert sp.locator("[data-host-row]").count() == 20
+
+        # (f) 관심 스택(북마크) + 다음 주 재방문 변동 배지 — localStorage 실동작
+        sp.goto(base_url, wait_until="load")
+        sp.evaluate("localStorage.removeItem('deploy-bill:watch:v1')")
+        sp.reload(wait_until="load")
+        sp.wait_for_function("document.querySelector('[data-freshness]').dataset.state === 'ok'", timeout=5000)
+        assert sp.locator("[data-watch-panel]").get_attribute("data-count") == "0"
+        assert sp.locator("[data-watch-empty]").is_visible() and sp.locator("[data-watch-list]").is_hidden()
+        assert sp.locator("[data-watch-toggle]").count() == 3, "오안내 TOP 3 카드마다 관심 스택 버튼"
+        first_watch = sp.locator("[data-watch-toggle]").first
+        first_watch.scroll_into_view_if_needed()
+        sp.wait_for_timeout(80)
+        first_watch.click()
+        sp.wait_for_timeout(150)
+        watched = json.loads(sp.evaluate("localStorage.getItem('deploy-bill:watch:v1')"))
+        assert len(watched) == 1 and watched[0]["planId"] == "render-static-hobby" and watched[0]["totalKrw"] == 20766 and watched[0]["edition"] == "2026-52", watched
+        assert first_watch.get_attribute("aria-pressed") == "true"
+        assert sp.locator("[data-watch-panel]").get_attribute("data-count") == "1"
+        assert sp.locator("[data-watch-item]").count() == 1
+        same_badge = sp.locator(".watch-badge").first.inner_text()
+        assert "변동 없음" in same_badge and "▲" not in same_badge, same_badge
+        assert "관심 스택에 담았습니다" in sp.locator("[data-watch-feedback]").inner_text()
+        # 다음 주 재방문 시뮬레이션 — 저장본을 지난주(2026-51) 10,000원으로 바꿔 두고 새로고침
+        sp.evaluate("""() => { const k='deploy-bill:watch:v1'; const l=JSON.parse(localStorage.getItem(k)); l[0].edition='2026-51'; l[0].totalKrw=10000; localStorage.setItem(k, JSON.stringify(l)); }""")
+        sp.reload(wait_until="load")
+        sp.wait_for_function("document.querySelector('[data-watch-panel]').dataset.count === '1'", timeout=5000)
+        assert sp.locator("[data-watch-panel]").get_attribute("data-changed") == "1"
+        badge_next = sp.locator(".watch-badge").first.inner_text()
+        assert "▲ +10,766원 · 새 주차 2026-52" in badge_next, badge_next
+        note_next = sp.locator(".watch-note").first.inner_text()
+        assert "2026-51 저장 10,000원 → 2026-52 지금 20,766원" in note_next, note_next
+        assert sp.locator("[data-watch-item]").first.get_attribute("data-watch-direction") == "up"
+        assert "변동 1개 (▲1 ▼0)" in sp.locator("[data-watch-summary]").inner_text(), sp.locator("[data-watch-summary]").inner_text()
+        watch_el = sp.locator("[data-watch-panel]")
+        watch_el.scroll_into_view_if_needed()
+        sp.wait_for_timeout(100)
+        write_shot(watch_el.screenshot(), "mobile-390-watch.png", "v9 관심 스택 — 지난주(2026-51) 10,000원으로 담아 둔 Render 카드에 다음 주 재방문 변동 배지 '▲ +10,766원 · 새 주차 2026-52'", readme=True, download_name="deploy_bill_v9_watch.png")
+        # 빼기 → 빈 상태
+        sp.click("[data-watch-remove]")
+        sp.wait_for_timeout(120)
+        assert sp.locator("[data-watch-panel]").get_attribute("data-count") == "0"
+        assert sp.locator("[data-watch-empty]").is_visible()
+        assert json.loads(sp.evaluate("localStorage.getItem('deploy-bill:watch:v1')")) == []
+        assert not spageerrors, spageerrors
+        print(f"  v9 상태 검증 PASS — loading→timeout(4초·시도2회)→재시도 ok · HTTP 503→재시도 ok · API 빈 결과 · /host/ 스켈레톤→timeout→ok→'zzzz' 0곳→지우기 20곳→'무료' {free_n}곳→'vps' {vps_n}곳→네트워크 오류→재시도 ok · 관심 스택 담기/변동 배지 ▲ +10,766원/빼기, pageerror 0")
+        sctx.close()
 
         # v6 저장함·차액 비교·분기 점검 .ics 실동작 검증 (390×844 · /calc/) — v8에서도 유지
         fctx = browser.new_context(viewport={"width": 390, "height": 844}, accept_downloads=True)
@@ -396,7 +563,7 @@ def main():
         saved_shot = fp.locator("[data-bill-save]").screenshot()
         for d in (OUT_SHOTS, OUT_DOCS):
             (d / "mobile-390-saved.png").write_bytes(saved_shot)
-        (OUT_DOWNLOADS / "deploy_bill_v8_m390_saved.png").write_bytes(saved_shot)
+        (OUT_DOWNLOADS / "deploy_bill_v9_m390_saved.png").write_bytes(saved_shot)
         shots.append({"file": "mobile-390-saved.png", "caption": "모바일 390×844 · 내 조건·청구서 저장함 — 닷홈 무료 5,455원 → 바이럴 11,901원 차액(+6,446원)과 분기별 요금 점검 .ics"})
         fp.reload(wait_until="load")
         fp.wait_for_timeout(120)
@@ -413,7 +580,7 @@ def main():
         for line in ics_text.split("\r\n"):
             if line:
                 assert len(line.encode("utf-8")) <= 75, f"ICS 줄이 75옥텟 초과: {line}"
-        (OUT_DOWNLOADS / "deploy_bill_v8_quarterly_reminder_sample.ics").write_bytes(ics_text.encode("utf-8"))
+        (OUT_DOWNLOADS / "deploy_bill_v9_quarterly_reminder_sample.ics").write_bytes(ics_text.encode("utf-8"))
         fp.locator("[data-delete-bill]").first.click()
         fp.wait_for_timeout(80)
         assert fp.locator(".saved-item").count() == 1, "1개 삭제"
@@ -427,7 +594,7 @@ def main():
 
         # ---- 4) 폭 대조 320 / 430 ----
         comparison = []
-        for w, h, name, cap in [(320, 800, "mobile-320-home.png", "320px · v8 홈 상단"), (430, 932, "mobile-430-home.png", "430px · v8 홈 상단")]:
+        for w, h, name, cap in [(320, 800, "mobile-320-home.png", "320px · v9 홈 상단"), (430, 932, "mobile-430-home.png", "430px · v9 홈 상단")]:
             cctx = browser.new_context(viewport={"width": w, "height": h}, device_scale_factor=1)
             cp = cctx.new_page()
             goto_home(cp)
@@ -445,55 +612,69 @@ def main():
         write_shot(
             dp.screenshot(),
             "desktop-1440-home.png",
-            "v8 데스크톱 1440×900 · 첫 화면 — 좌: 시나리오 탭 4개+부검표(20,766원)·바로 실행하기 / 우: AI 답변 30편 × 실제 요금표 교차 부검 3행",
+            "v9 데스크톱 1440×900 · 첫 화면 — 좌: 시나리오 탭 4개+부검표(20,766원)·바로 실행하기 / 우: AI 답변 30편 × 실제 요금표 교차 부검 3행",
             readme=True,
-            download_name="deploy_bill_v8_d1440_home.png",
+            download_name="deploy_bill_v9_d1440_home.png",
         )
         dp.click('[data-autopsy-tab="sns"]')
         dp.wait_for_timeout(250)
         write_shot(
             dp.screenshot(),
             "desktop-1440-autopsy-sns.png",
-            "v8 데스크톱 1440×900 · SNS 떡상(월 20만·390.6GB) — 86,424원 청구서 폭탄 · 0원 Cloudflare Pages · 바로 실행하기",
+            "v9 데스크톱 1440×900 · SNS 떡상(월 20만·390.6GB) — 86,424원 청구서 폭탄 · 0원 Cloudflare Pages · 바로 실행하기",
             readme=True,
-            download_name="deploy_bill_v8_d1440_autopsy_sns.png",
+            download_name="deploy_bill_v9_d1440_autopsy_sns.png",
         )
         dp.evaluate("() => { const el = document.querySelector('.hero-cross'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - 8, behavior: 'instant'}); }")
         dp.wait_for_timeout(150)
         write_shot(
             dp.screenshot(),
             "desktop-1440-cross.png",
-            "v8 데스크톱 1440×900 · 교차 부검 3행 — 무료 19/30·갱신 13/30·정적 3·1·0 + 각 행 GenRank 원문 인라인 링크",
+            "v9 데스크톱 1440×900 · 교차 부검 3행 — 무료 19/30·갱신 13/30·정적 3·1·0 + 각 행 GenRank 원문 인라인 링크",
             readme=True,
-            download_name="deploy_bill_v8_d1440_cross.png",
+            download_name="deploy_bill_v9_d1440_cross.png",
         )
         with dp.expect_download() as dl_d:
             dp.click("#autopsy-png")
         d_d = dl_d.value
-        d_d.save_as(str(OUT_DOWNLOADS / "deploy_bill_v8_d1440_autopsy_sns_card.png"))
-        d_dp = OUT_DOWNLOADS / "deploy_bill_v8_d1440_autopsy_sns_card.png"
+        d_d.save_as(str(OUT_DOWNLOADS / "deploy_bill_v9_d1440_autopsy_sns_card.png"))
+        d_dp = OUT_DOWNLOADS / "deploy_bill_v9_d1440_autopsy_sns_card.png"
         assert png_size(d_dp.read_bytes()) == (1080, 1350)
         dp.evaluate("() => { const el = document.querySelector('.autopsy-receipt'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - 8, behavior: 'instant'}); }")
         dp.wait_for_timeout(150)
         write_shot(
             dp.screenshot(),
             "desktop-1440-png.png",
-            "v8 데스크톱 1440×900 · 영수증 PNG 저장 직후 — 1080×1350 PNG 저장 안내·바로 실행하기 5버튼",
+            "v9 데스크톱 1440×900 · 영수증 PNG 저장 직후 — 1080×1350 PNG 저장 안내·바로 실행하기 5버튼",
             readme=True,
-            download_name="deploy_bill_v8_d1440_png_state.png",
+            download_name="deploy_bill_v9_d1440_png_state.png",
         )
         for name, route in NEW_PAGES:
             dp.goto(base_url + route.lstrip("/"), wait_until="load")
             dp.wait_for_timeout(150)
             png = dp.screenshot()
-            (OUT_DOWNLOADS / f"deploy_bill_v8_d1440_{name}.png").write_bytes(png)
-            print(f"  downloads deploy_bill_v8_d1440_{name}.png")
+            (OUT_DOWNLOADS / f"deploy_bill_v9_d1440_{name}.png").write_bytes(png)
+            print(f"  downloads deploy_bill_v9_d1440_{name}.png")
         dp.goto(base_url + "vs/vercel-vs-cloudflare-pages/", wait_until="load")
         dp.wait_for_timeout(150)
-        (OUT_DOWNLOADS / "deploy_bill_v8_d1440_compare.png").write_bytes(dp.screenshot())
+        (OUT_DOWNLOADS / "deploy_bill_v9_d1440_compare.png").write_bytes(dp.screenshot())
+
+        # v9 데스크톱 — HTTP 503 오류 안내 + 오안내 TOP 3 카드
+        dctx.route(WEEKLY_GLOB, lambda route: route.fulfill(status=503, content_type="application/json", body='{"ok":false}'))
+        dp.goto(base_url, wait_until="load")
+        dp.wait_for_function("document.querySelector('[data-freshness]').dataset.state === 'error'", timeout=8000)
+        dp.evaluate("() => { const el = document.querySelector('[data-freshness]'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - 40, behavior: 'instant'}); }")
+        dp.wait_for_timeout(150)
+        write_shot(dp.screenshot(), "desktop-1440-state-error.png", "v9 데스크톱 1440×900 · 주간 신선도 확인 실패(HTTP 503) 안내와 [다시 시도] 버튼 (관심 스택·오안내 TOP 3 아래)", readme=True, download_name="deploy_bill_v9_d1440_state_error.png")
+        dctx.unroute(WEEKLY_GLOB)
+        dp.goto(base_url, wait_until="load")
+        dp.wait_for_timeout(300)
+        dp.evaluate("() => { const el = document.querySelector('.misinfo'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - 10, behavior: 'instant'}); }")
+        dp.wait_for_timeout(150)
+        write_shot(dp.screenshot(), "desktop-1440-misinfo.png", "v9 데스크톱 1440×900 · 최악의 무료 오안내 TOP 3 비교 카드 — Render 20,766원 · GCP 17,329원 · NCP 8,543원 + 관심 스택에 담기", readme=True, download_name="deploy_bill_v9_d1440_misinfo.png")
         dctx.close()
 
-        # ---- 6) v8 기능 검증: 탭 전환·URL·PNG·공유·저장함·.ics·교차 부검 GenRank 링크 ----
+        # ---- 6) v9 첫 화면 기능 검증: 탭 전환·URL·PNG·공유·저장함·.ics·교차 부검 GenRank 링크 ----
         vctx = browser.new_context(viewport={"width": 390, "height": 844}, accept_downloads=True)
         vp = vctx.new_page()
         verrors = []
@@ -548,7 +729,7 @@ def main():
         png_bytes = Path(dv.path()).read_bytes()
         assert png_size(png_bytes) == (1080, 1350)
         assert len(png_bytes) > 120_000, f"PNG {len(png_bytes)}B"
-        (OUT_DOWNLOADS / "deploy_bill_v8_verify_autopsy_sns.png").write_bytes(png_bytes)
+        (OUT_DOWNLOADS / "deploy_bill_v9_verify_autopsy_sns.png").write_bytes(png_bytes)
 
         # 내 저장함에 보관 → localStorage(BILLS_KEY) + /calc/ 저장함과 공유
         vp.click("#autopsy-save")
@@ -568,14 +749,14 @@ def main():
         unfolded_v8 = ics_v8.replace("\r\n ", "")
         for needle in ["BEGIN:VCALENDAR", "RRULE:FREQ=MONTHLY;INTERVAL=3;BYDAY=1MO", "390.6GB", "Cloudflare Pages Free", "출처: GenRank.com", "END:VCALENDAR"]:
             assert needle in unfolded_v8, needle
-        (OUT_DOWNLOADS / "deploy_bill_v8_quarterly_reminder_sns.ics").write_bytes(ics_v8.encode("utf-8"))
+        (OUT_DOWNLOADS / "deploy_bill_v9_quarterly_reminder_sns.ics").write_bytes(ics_v8.encode("utf-8"))
 
         # 접힘 세부 계산기 저장함에도 바로 반영(이벤트)
         vp.locator(".detail-calc > summary").click()
         vp.wait_for_timeout(200)
         assert vp.locator(".saved-item").count() == 1, "저장함 이벤트 반영"
         assert not verrors, verrors
-        print("  v8 기능 검증 PASS — 탭 4개(3,322→20,766→86,424→217,741원)·공유 URL·PNG 1080×1350·저장함 보관·분기 .ics·교차 부검 링크 3행, 콘솔 오류 0")
+        print("  v9 첫 화면 기능 검증 PASS — 탭 4개(3,322→20,766→86,424→217,741원)·공유 URL·PNG 1080×1350·저장함 보관·분기 .ics·교차 부검 링크 3행, 콘솔 오류 0")
 
         # 쿼리로 진입 ?scenario=sns
         vp.goto(base_url + "?scenario=sns", wait_until="load")
@@ -615,7 +796,7 @@ def main():
             assert vp2.locator(".trap-table").first.locator("tbody tr").count() == 15, "무료 함정 전수 표 15행"
             assert vp2.locator(".trap-table").nth(1).locator("tbody tr").count() == 11, "무료 한도 표 11행"
             vctx2.close()
-            print(f"  v8 첫 화면 {w}×{h} — 탭 {pos['tabs']} · 폭탄 금액 {pos['figure']} · 첫 버튼 {pos['firstAction']} · 교차 부검 {pos['cross']} · 탭 4개·교차 3행·free-traps 15/11행 PASS")
+            print(f"  v9 첫 화면 {w}×{h} — 탭 {pos['tabs']} · 폭탄 금액 {pos['figure']} · 첫 버튼 {pos['firstAction']} · 교차 부검 {pos['cross']} · 탭 4개·교차 3행·free-traps 15/11행 PASS")
         browser.close()
 
     httpd.shutdown()
