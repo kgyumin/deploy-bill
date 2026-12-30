@@ -3,8 +3,8 @@
   "pages": [
     {
       "route": "/",
-      "titleLen": 47,
-      "descLen": 333,
+      "titleLen": 55,
+      "descLen": 456,
       "ogFile": "/og/home.png"
     },
     {
@@ -28,7 +28,7 @@
     {
       "route": "/design/",
       "titleLen": 52,
-      "descLen": 225,
+      "descLen": 217,
       "ogFile": "/og/design.png"
     },
     {
