@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { snapshot, hosts, baseScenario, trafficPresets, scenarioForTraffic, url, genrankCategoryUrl } from '../lib/catalog';
+import { snapshot, hosts, baseScenario, trafficPresets, scenarioForTraffic, url, genrankCategoryUrl, genrankQuestionUrl } from '../lib/catalog';
 import { bandwidthGB, formatKrw, formatNumber } from '../lib/settle';
 import { analyzeFreeTraps, aiCrossCheck, formatMultiplier, type FreeTrapRow, type RenewalRow } from '../lib/free-traps';
 import { breadcrumbLd, datasetLd, faqLd } from '../lib/seo';
@@ -51,6 +51,12 @@ function renewalNote(r: RenewalRow): string {
 }
 function rankText(rank: number | null): string {
   return rank == null ? '50위 밖' : `${rank}위`;
+}
+/** 각 호스팅 옆에 붙이는 GenRank 원문 링크 — 브랜드 엔티티가 있으면 그 페이지, 없으면 카테고리 */
+function genrankForHost(hostId: string): string {
+  const h = hosts.find((x) => x.id === hostId);
+  const b = h?.brandId ? snapshot.category.top.find((x) => x.brandId === h.brandId) : null;
+  return b ? `https://www.genrank.com/ko-kr/e/${b.entitySlug}` : genrankCategoryUrl();
 }
 
 const title = `무료 함정 — 월 $0 표기 15개 플랜 중 6개는 기본 조건부터 청구서가 나온다 (${meta.edition}) | 배포 전 청구서`;
@@ -148,6 +154,7 @@ const jsonLd = [
               <td class="who">
                 <a href={url(`/host/${r.hostId}/`)}>{planLabel(r)}</a>
                 <span class="trap-note">{r.trapLabel}</span>
+                <span class="trap-src"><a href={genrankForHost(r.hostId)} target="_blank" rel="noopener">GenRank 원문 ↗</a> · <a href={genrankQuestionUrl('hosting-best-general-2')} target="_blank" rel="noopener">‘무료’ 답변 원문 질문 ↗</a></span>
                 {r.termsLabel && (
                   <span class={`trap-terms ${r.termsLimited ? 'is-limited' : 'is-open'}`}>{r.termsLimited ? '약관 조건 있음' : '약관 조건 표기 없음'} · {r.termsLabel}</span>
                 )}
@@ -195,7 +202,7 @@ const jsonLd = [
           {board.cliffs.map((r, i) => (
             <tr class={i < 3 ? 'is-top' : ''}>
               <td class="num">{i + 1}</td>
-              <td class="who"><a href={url(`/host/${r.hostId}/`)}>{planLabel(r)}</a></td>
+              <td class="who"><a href={url(`/host/${r.hostId}/`)}>{planLabel(r)}</a><span class="trap-src"><a href={genrankForHost(r.hostId)} target="_blank" rel="noopener">GenRank 원문 ↗</a></span></td>
               <td class="num hide-sm">{includedText(r)}</td>
               <td class="num"><b>{formatNumber(r.ceilingVisits!)}회</b></td>
               <td class="num hide-sm">{overageText(r)}</td>
@@ -258,6 +265,7 @@ const jsonLd = [
               <td class="who">
                 <a href={url(`/host/${r.hostId}/`)}>{r.hostName} {r.planName}</a>
                 <span class="trap-note">{renewalNote(r)} · {r.termNote}</span>
+                <span class="trap-src"><a href={genrankForHost(r.hostId)} target="_blank" rel="noopener">GenRank 원문 ↗</a></span>
               </td>
               <td class="num">{formatKrw(r.firstTotalKrw)}</td>
               <td class="num"><b class="stamp-text">{formatKrw(r.renewalTotalKrw)}</b></td>
@@ -298,7 +306,7 @@ const jsonLd = [
         <tbody>
           {ai.staticPlatforms.map((p) => (
             <tr>
-              <td class="who"><a href={url(`/host/${p.hostId}/`)}>{p.name}</a><span class="trap-note show-sm">GenRank {rankText(p.categoryRank)}</span></td>
+              <td class="who"><a href={url(`/host/${p.hostId}/`)}>{p.name}</a><span class="trap-note show-sm">GenRank {rankText(p.categoryRank)}</span><span class="trap-src"><a href={genrankForHost(p.hostId)} target="_blank" rel="noopener">GenRank 원문 ↗</a></span></td>
               <td class="num">{p.inTextAnswers ?? '—'}/{ai.totalAnswers}편</td>
               <td class="num">{p.mentionCount}편</td>
               <td class="num hide-sm">{rankText(p.categoryRank)}</td>

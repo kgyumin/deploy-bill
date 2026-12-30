@@ -224,7 +224,7 @@ test('v6 UI 배선 — 저장함 마크업·스크립트·홈 첫 화면 대상 
 
 test('v6 README 상단·데이터 섹션 — GenRank API v2 경로 표와 Authorization: Bearer 직접 명시', () => {
   const readme = fs.readFileSync(path.resolve(here, '../README.md'), 'utf8');
-  const top = readme.split('\n').slice(0, 95).join('\n');
+  const top = readme.split('\n').slice(0, 135).join('\n');
   for (const needle of [
     'Authorization: Bearer <GENRANK_API_KEY>',
     'https://www.genrank.com/api/v2',

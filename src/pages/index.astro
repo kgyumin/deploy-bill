@@ -1,6 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
 import Calculator from '../components/Calculator.astro';
+import AutopsyHero from '../components/AutopsyHero.astro';
+import { analyzeAutopsyBoard } from '../lib/autopsy';
 import {
   snapshot,
   answerAudit,
@@ -10,6 +12,7 @@ import {
   url,
   genrankCategoryUrl,
   genrankEntityUrl,
+  genrankQuestionUrl,
   questionBySlug,
   brandByBrandId,
   trafficPresets,
@@ -32,6 +35,9 @@ import { analyzeFreeTraps, formatMultiplier } from '../lib/free-traps';
 
 const meta = snapshot.meta;
 const s = baseScenario;
+
+// v8 첫 화면 — 「청구서 부검표 (AI Answer vs Real Bill Autopsy)」: 4개 시나리오 + 교차 부검 3행
+const autopsyBoard = analyzeAutopsyBoard(hosts, snapshot, s, '2026-12-24~25');
 const results = computeAll(hosts, s);
 const bw = bandwidthGB(s.visitsPerMonth, s.mbPerVisit);
 const best = results.find((r) => r.eligible);
@@ -130,8 +136,8 @@ const verified = hosts.filter((h) => h.pricingStatus === 'verified');
 const partialHosts = hosts.filter((h) => h.pricingStatus === 'partial');
 const unverifiedHosts = hosts.filter((h) => h.pricingStatus === 'unverified' || h.plans.length === 0);
 
-const title = "배포 전 청구서 — 무료 호스팅 월 청구액·바이럴 스트레스 테스트·보안 12항목";
-const description = `첫 사이드 프로젝트·가게 홈페이지를 무료 호스팅에 올리기 전날, 1인 개발자·예비 창업자가 쓰는 청구서. 월 방문·페이지 무게만 넣으면 공개 요금표 55개 플랜의 월 청구액·무료 한도 초과·보안 12항목이 바로 나오고, 조건과 청구액은 이 브라우저에 저장해 이전 저장본과 차액을 비교합니다. 월 5만 회(97.7GB)면 0원 ${zeroPlans.length}개 플랜 중 조건 없는 0원은 ${zeroClean.length}곳, 하루 5만 명이 몰리면 ${viralBlocked.length}곳이 차단되고 Cloudflare Pages 0원·닷홈 무료 ${viralDothome ? formatKrw(viralDothome.totalKrw) : '11,901원'}. 월 $0 표기 ${traps.zeroListCount}개 플랜 중 기본 조건에서 실제 0원은 ${traps.zeroAtBaseCount}개, 무료 한도가 끝나는 첫 지점은 GCP Always Free 512회·Render 2,560회·닷홈 무료 7,680회, 갱신은 IONOS Plus 14.0배. GenRank 2026-52주 1위 카페24(${cafe24.score})·27위 Vercel(${vercel.score}). 출처: GenRank.com`;
+const title = "AI 말 믿고 올렸다가 터진 청구서 — AI 답변 30편 × 실제 요금표 교차 부검표";
+const description = `AI 답변 30편 중 '무료' 19편·갱신 13편 vs 공개 요금표 55개 플랜. 첫 배포 전날 밤, 트래픽 터지면 얼마 나올까? 개인 블로그(1만)·사이드 오픈(5만)·SNS 떡상(20만)·HN 1면(50만) 탭 한 번으로 AI 추천 1위 카페24와 실제 청구서 폭탄(Render 20,766→86,424→217,741원)·차단 3곳·갱신 14.00배가 영수증으로 나오고, 영수증 PNG 저장·조건 링크·공식 요금·저장함·분기 점검 .ics까지 바로 이어집니다. 무료 $0 표기 15개 중 6개는 기본 조건부터 유료. 2026-52주 · 2026-12-20 측정 · 출처: GenRank.com`;
 
 const faqs = [
   {
@@ -161,22 +167,36 @@ const jsonLd = [
 
 <Base title={title} description={description} ogSlug="home" jsonLd={jsonLd}>
   <div class="eyebrow home-eyebrow">
-    <span>배포 D-1 밤 · 바이럴 스트레스 테스트 · 호스팅 월 청구액 · AI 1위 카페24({cafe24.score})·27위 Vercel({vercel.score})</span>
+    <span>청구서 부검표 · 1인 개발자·예비 창업자의 배포 D-1 · 바이럴 스트레스 테스트 · AI 답변 30편 × 실제 요금표 55개 플랜</span>
     <a class="source-line" href={genrankCategoryUrl()} target="_blank" rel="noopener">
       <b>출처: GenRank.com</b><span>· {meta.measuredLabel}</span>
     </a>
   </div>
 
-  <h1 class="page-title">무료 호스팅, 내 조건이면 월 얼마일까</h1>
-  <p class="page-lede home-lede">
-    첫 사이드 프로젝트·가게 홈페이지를 무료 호스팅에 올리기 전날, 1인 개발자·예비 창업자의 청구서.<span class="home-lede-more"> 방문·무게만 넣으면 55개 플랜의 월 청구액과 바이럴 차단·과금까지 전표로 나옵니다.</span>
+  <h1 class="page-title autopsy-title">AI 말 믿고 올렸다가 터진 청구서</h1>
+  <p class="page-lede home-lede home-v8-lede">
+    첫 배포 전날 밤, 트래픽 터지면 얼마 나올까?
   </p>
 
-  <Calculator scenario={s} showReceipt showPresets persist={false} showSave showRevisit headingId="home-calc-title" />
+  <AutopsyHero board={autopsyBoard} />
+
+  <nav class="revisit-bar" aria-label="다시 오는 이유 — 저장함·요금 점검 .ics·주간 변동">
+    <span class="revisit-title">다시 오는 이유</span>
+    <a href={url('/calc/')}><b>내 조건·청구서 저장함</b><span class="revisit-desc"> — 차액 비교</span></a>
+    <a href={url('/calc/')}><b>분기별 요금 점검 .ics</b><span class="revisit-desc"> — 무료 종료 알림</span></a>
+    <a href={url('/weekly/')}><b>주간 요금 변동</b><span class="revisit-desc"> — 매주 월 07:00 .ics</span></a>
+  </nav>
+
+  <details class="detail-calc" id="detail-calc">
+    <summary>세부 조건 직접 조정 — 월 방문·페이지 무게·DB·팀원·환율·가격 기준·전체 55개 플랜 원장</summary>
+    <div class="detail-calc-body">
+      <Calculator scenario={s} showReceipt={false} showPresets={false} persist={false} showSave showRevisit={false} showStates={false} headingId="home-calc-title" />
+    </div>
+  </details>
 
   <section class="section" aria-labelledby="discovery-title">
     <div class="section-head">
-      <h2 id="discovery-title">v7 무료 함정 — 0원 표기 {traps.zeroListCount}개 중 {traps.paidAtBase.length}개는 기본 조건부터 청구서가 나온다</h2>
+      <h2 id="discovery-title">v8 교차 부검 — v7 무료 함정: 0원 표기 {traps.zeroListCount}개 중 {traps.paidAtBase.length}개는 기본 조건부터 청구서가 나온다</h2>
       <span class="count">기본 조건 월 {formatNumber(s.visitsPerMonth)}회 × {s.mbPerVisit}MB = {bw.toFixed(1)}GB · 요금 확인 2026-12-24~25 · 출처: GenRank.com(순위)</span>
     </div>
     <div class="discovery-grid">
@@ -185,6 +205,7 @@ const jsonLd = [
         <span class="k-value deposit">{traps.zeroAtBaseCount}개</span>
         <span class="k-sub">
           나머지 {traps.paidAtBase.length}개는 바로 청구서 — {trapPaidLine}.
+          <a href={genrankQuestionUrl('hosting-best-general-2')} target="_blank" rel="noopener">GenRank 원문: 저렴한 웹호스팅 질문 ↗</a>
         </span>
       </div>
       <div class="discovery-item">
@@ -192,6 +213,7 @@ const jsonLd = [
         <span class="k-value is-alert">{formatNumber(trapTop3[0].ceilingVisits ?? 0)}회</span>
         <span class="k-sub">
           {trapCliffLine}. 다음 NCP 20GB 10,240회·Fly.io 70GB 35,840회, 100GB 3곳은 51,200회에서 차단. Cloudflare Pages만 무제한.
+          <a href={genrankCategoryUrl()} target="_blank" rel="noopener">GenRank 원문 ↗</a>
         </span>
       </div>
       <div class="discovery-item">
@@ -199,6 +221,7 @@ const jsonLd = [
         <span class="k-value">{trapRenew.multiplier.toFixed(1)}배</span>
         <span class="k-sub">
           {trapRenewLine} · {trapRenew.hostName} {renewPriceText(trapRenew)} · NCP Micro-g1 첫 1년 0원 → 13,000원.
+          <a href={genrankEntityUrl('ionos')} target="_blank" rel="noopener">GenRank IONOS 원문 ↗</a>
         </span>
       </div>
     </div>
@@ -213,6 +236,7 @@ const jsonLd = [
           {zeroStorageOver.length > 0 && ` 스토리지 초과 ${zeroStorageOver.length}곳(${zeroStorageOver.map((r) => planLabel(r)).join(' · ')}, 포함 0.5GB)`}{zeroStorageOver.length > 0 && zeroBwUnknown.length > 0 ? ',' : ''}
           {zeroBwUnknown.length > 0 && ` 포함 트래픽 미공개 ${zeroBwUnknown.length}곳(${zeroBwUnknown.map((r) => planLabel(r)).join(' · ')})`}.
           공개 약관에 상업·기간 제한 표기가 없는 곳은 <strong>{traps.cleanZeroUnconditional.map((r) => trapPlanLabel(r)).join(' · ') || '—'} 1곳</strong> — GitHub Pages는 상업 거래·SaaS 금지, Vercel Hobby는 개인·비상업 중심, Azure App Service F1은 SLA 없음·프로덕션 미지원.
+          <a href={genrankCategoryUrl()} target="_blank" rel="noopener">GenRank 원문 ↗</a>
         </span>
       </div>
       <div class="discovery-item">
@@ -221,6 +245,7 @@ const jsonLd = [
         <span class="k-sub">
           월 {formatNumber(dothomeFreeCeiling)}회에서 무료 한도가 끝나 5만 회엔 초과 {dothomeFree.overageGB.toFixed(1)}GB가 붙습니다.
           Cloudflare Pages Free는 정적 무제한 {formatKrw(cfFree.totalKrw)}, 0원 다음 최저 유료 플랜은 {cheapestPaid ? `${planLabel(cheapestPaid)} ${formatKrw(cheapestPaid.totalKrw)}(최저가만 확인)` : '—'}입니다.
+          <a href={genrankEntityUrl('dothome')} target="_blank" rel="noopener">GenRank 닷홈 원문 ↗</a>
         </span>
       </div>
       <div class="discovery-item">
@@ -228,6 +253,7 @@ const jsonLd = [
         <span class="k-value is-alert">{viralBlocked.length}곳 차단</span>
         <span class="k-sub">
           {viralBlocked.map((r) => planLabel(r)).join(' · ')} 차단 · Cloudflare Pages {viralCf ? formatKrw(viralCf.totalKrw) : '0원'} · 닷홈 무료 {viralDothome ? formatKrw(viralDothome.totalKrw) : '—'}(초과 {viralDothome ? viralDothome.overageGB.toFixed(1) : '—'}GB).
+          <a href={genrankCategoryUrl()} target="_blank" rel="noopener">GenRank 원문 ↗</a>
         </span>
       </div>
     </div>
@@ -268,6 +294,7 @@ const jsonLd = [
         <div class="proof-links">
           <a class="proof-go" href={url('/weekly/')}>주간 변동 보드 → /weekly/</a>
           <a class="proof-go" href={url('/downloads/genrank-weekly-reminder.ics')} download>매주 월 07:00 .ics</a>
+          <a class="proof-go" href={genrankCategoryUrl()} target="_blank" rel="noopener">GenRank 원문: 주간 호스팅 지수 ↗</a>
         </div>
       </div>
 
@@ -291,6 +318,7 @@ const jsonLd = [
         <p class="tiny" style="margin:0 0 2px">기본 조건 · 본 사이트 20곳 중 가장 싼 적합 플랜 · 양수 = AI보다 내 지갑에 싸다</p>
         <div class="proof-links">
           <a class="proof-go" href={url('/reversal/')}>반전 지수 전체 보기 → /reversal/</a>
+          <a class="proof-go" href={genrankCategoryUrl()} target="_blank" rel="noopener">GenRank 원문: 호스팅 지수 ↗</a>
         </div>
       </div>
     </div>
@@ -311,13 +339,16 @@ const jsonLd = [
             <blockquote>“{q.excerpt}”</blockquote>
             <p class="proof-qmeta">
               {q.metricLabel} · {q.service}{q.model ? ` (${q.model})` : ''} ·{' '}
-              <a href={url(`/q/${q.questionSlug}/`)}>{q.questionTitle}</a>
+              <a href={url(`/q/${q.questionSlug}/`)}>{q.questionTitle}</a> ·{' '}
+              <a href={genrankQuestionUrl(q.questionSlug)} target="_blank" rel="noopener">GenRank 원문 ↗</a>
             </p>
           </li>
         ))}
       </ul>
       <div class="proof-links">
         <a class="proof-go" href={url('/audit/')}>AI 답변 {audit.totalAnswers}편 해부 전체 보기 → /audit/</a>
+        <a class="proof-go" href={qCheap.url} target="_blank" rel="noopener">GenRank 원문: {qCheap.title} ↗</a>
+        <a class="proof-go" href={qVps.url} target="_blank" rel="noopener">GenRank 원문: 클라우드 서버 질문 ↗</a>
         <span class="tiny">문맥 미검증 · 100자 이내 인용 2개 · 원문 30편은 저장하지 않음</span>
       </div>
     </div>
@@ -343,7 +374,10 @@ const jsonLd = [
         </p>
         <p class="tiny" style="margin:0">
           답변 원문 {audit.totalAnswers}편을 센 결과입니다 · {meta.edition}주 · {meta.measuredAt} 측정 · 방법론 {meta.methodology} ·
-          <a href={genrankCategoryUrl()} target="_blank" rel="noopener">출처: GenRank.com</a> (키워드 기준 카운트·문맥 미검증)
+          <a href={genrankCategoryUrl()} target="_blank" rel="noopener">출처: GenRank.com</a> ·
+          <a href={genrankQuestionUrl('hosting-best-general-2')} target="_blank" rel="noopener">GenRank 원문: 저렴한 웹호스팅 질문 ↗</a> ·
+          <a href={genrankQuestionUrl('hosting-best-general-3')} target="_blank" rel="noopener">클라우드 서버 질문 ↗</a>
+          (키워드 기준 카운트·문맥 미검증)
         </p>
       </li>
       <li>
@@ -356,6 +390,7 @@ const jsonLd = [
         <p class="small muted" style="margin:0">
           GitHub Pages(100GB 소프트)와 Vercel Hobby(100GB)는 월 {formatNumber(ghCeiling)}회가 한도선 — 지금 {formatNumber(s.visitsPerMonth)}회({bw.toFixed(1)}GB)는 간신히 안에 있습니다.
           Cloudflare Pages는 정적 자산 요청 무제한입니다.
+          <a href={genrankEntityUrl('dothome')} target="_blank" rel="noopener">GenRank 원문: 닷홈 ↗</a>
         </p>
       </li>
       <li>
@@ -368,7 +403,9 @@ const jsonLd = [
         <p class="tiny" style="margin:0">
           근거: <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits" target="_blank" rel="noopener">GitHub Pages limits</a> ·
           <a href="https://vercel.com/docs/pricing/networking" target="_blank" rel="noopener">Vercel CDN pricing</a> ·
-          <a href="https://developers.cloudflare.com/pages/functions/pricing/" target="_blank" rel="noopener">Cloudflare Pages pricing</a> (2026-12-24 확인)
+          <a href="https://developers.cloudflare.com/pages/functions/pricing/" target="_blank" rel="noopener">Cloudflare Pages pricing</a> (2026-12-24 확인) ·
+          <a href={genrankEntityUrl('cloudflare-2')} target="_blank" rel="noopener">GenRank 원문: Cloudflare ↗</a> ·
+          <a href={genrankEntityUrl('vercel-2')} target="_blank" rel="noopener">Vercel ↗</a>
         </p>
       </li>
       <li>
@@ -400,7 +437,9 @@ const jsonLd = [
           <a href={url('/traffic/viral-100k/')}>바이럴 폭탄 청구서 →</a>
         </p>
         <p class="tiny" style="margin:0">
-          바이럴 프리셋: {viralPreset.description} · 청구액은 공개 요금표 기준 · 출처: GenRank.com
+          바이럴 프리셋: {viralPreset.description} · 청구액은 공개 요금표 기준 · 출처: GenRank.com ·
+          <a href={genrankCategoryUrl()} target="_blank" rel="noopener">GenRank 원문: 호스팅 지수 ↗</a> ·
+          <a href={genrankQuestionUrl('hosting-best-general-2')} target="_blank" rel="noopener">저렴한 웹호스팅 질문 ↗</a>
         </p>
       </li>
     </ul>
@@ -466,6 +505,9 @@ const jsonLd = [
             </span>
             <span class="row-meta">질문 점수 {q.questionIndex}</span>
           </a>
+          <span class="row-ext-line">
+            <a href={q.url} target="_blank" rel="noopener">GenRank 원문: {q.title} ↗</a>
+          </span>
         </li>
       ))}
     </ul>
@@ -494,6 +536,9 @@ const jsonLd = [
               </span>
               <span class="row-meta">{b ? `${b.rank}위 · ${b.score.toFixed(1)}` : '카테고리 50위 밖'}</span>
             </a>
+            <span class="row-ext-line">
+              <a href={b ? genrankEntityUrl(b.entitySlug) : genrankCategoryUrl()} target="_blank" rel="noopener">GenRank 원문: {h.name} ↗</a>
+            </span>
           </li>
         );
       })}

@@ -3,9 +3,9 @@
 로컬 dist/ 실측 + 스크린샷 캡처 (Playwright Chromium, Python)
 
 - 폭 320·360·390·412·430·1440px × 전체 정적 페이지: 가로 넘침 0·최소 글꼴·44px 미만 터치 대상·콘솔/페이지 오류
-- 390×844(모바일) · 1440×900(데스크톱) 주요 페이지 스크린샷 → downloads/deploy_bill_v7_*.png · screens/(README 대표 8장)
+- 390×844(모바일) · 1440×900(데스크톱) 주요 페이지 스크린샷 → downloads/deploy_bill_v8_*.png · screens/(README 대표 8장)
 - v6 저장함 실동작 검증(유지): 저장 2개(닷홈 무료 5,455원 → 바이럴 11,901원) → 새로고침 유지 → 차액 +6,446원 → .ics 내려받기 → 1개 삭제 → 모두 삭제
-- v7 확인: 첫 화면 「다시 오는 이유」 바(저장함·분기 .ics·주간 변동) 링크 3개 · /free-traps/ 월 $0 표기 15개 표 · 첫 화면 실측 좌표
+- v8 확인: 첫 화면 「청구서 부검표」 시나리오 탭 4개 전환(1만 3,322원·5만 20,766원·20만 86,424원·50만 217,741원)·영수증 PNG(1080×1350)·조건 링크·저장함 보관·분기 .ics·교차 부검 3행 GenRank 원문 링크·첫 화면 실측 좌표
 - /design/ 갤러리용 스크린샷 → public/screens/ · docs/screens/
 - 실측 결과 → src/data/design-metrics.json
 
@@ -60,13 +60,13 @@ NEW_PAGES = [
 # README 최상단에 바로 렌더링되는 대표 스크린샷(저장소 루트 screens/)
 README_SHOTS = {
     "mobile-390-home.png",
-    "mobile-390-saved.png",
-    "mobile-390-reversal.png",
-    "mobile-390-traps.png",
+    "mobile-390-autopsy-sns.png",
+    "mobile-390-cross.png",
+    "mobile-390-png.png",
     "desktop-1440-home.png",
-    "desktop-1440-compare.png",
-    "desktop-1440-traps.png",
-    "desktop-1440-saved.png",
+    "desktop-1440-autopsy-sns.png",
+    "desktop-1440-cross.png",
+    "desktop-1440-png.png",
 }
 
 MEASURE_JS = r"""
@@ -175,6 +175,14 @@ def list_routes():
     return routes
 
 
+def png_size(data: bytes) -> tuple[int, int]:
+    """PNG IHDR 에서 (width, height) — 외부 라이브러리 없이 확인"""
+    assert data[:8] == b"\x89PNG\r\n\x1a\n", "PNG 시그니처 아님"
+    w = int.from_bytes(data[16:20], "big")
+    h = int.from_bytes(data[20:24], "big")
+    return w, h
+
+
 def main():
     if not DIST.exists():
         print("dist/ 없음 — 먼저 npm run build", file=sys.stderr)
@@ -191,6 +199,8 @@ def main():
     all_small_samples = {}
     with sync_playwright() as p:
         browser = p.chromium.launch()
+
+        # ---- 1) 6개 폭 × 전체 페이지: 가로 넘침·최소 글꼴·44px 미만 터치·콘솔 오류 ----
         for label, width, height in VIEWPORTS:
             ctx = browser.new_context(viewport={"width": width, "height": height}, device_scale_factor=1)
             page = ctx.new_page()
@@ -248,49 +258,114 @@ def main():
             print(f"{label}: pages={len(routes)} overflow={overflows} minFont={min_font} smallTargets={small_max} consoleErr={console_errors} pageErr={page_errors}")
             ctx.close()
 
-        # ---- 스크린샷 (390×844 모바일) ----
+        # ---- 2) 스크린샷 디렉터리 ----
         OUT_SHOTS.mkdir(parents=True, exist_ok=True)
         OUT_DOCS.mkdir(parents=True, exist_ok=True)
         OUT_README.mkdir(parents=True, exist_ok=True)
         OUT_DOWNLOADS.mkdir(parents=True, exist_ok=True)
         shots = []
 
-        def save_shot(page, route, filename, caption, full=False, wide=False, clip_sel=None):
-            page.goto(base_url + route.lstrip("/"), wait_until="load")
-            page.wait_for_timeout(120)
-            if clip_sel:
-                el = page.locator(clip_sel).first
-                el.scroll_into_view_if_needed()
-                page.wait_for_timeout(80)
-                data = el.screenshot()
-            else:
-                data = page.screenshot(full_page=full)
+        def write_shot(data: bytes, filename: str, caption: str, readme: bool = False, wide: bool = False, download_name: str | None = None):
             for d in (OUT_SHOTS, OUT_DOCS):
                 (d / filename).write_bytes(data)
-            if filename in README_SHOTS:
+            if readme:
                 (OUT_README / filename).write_bytes(data)
+            if download_name:
+                (OUT_DOWNLOADS / download_name).write_bytes(data)
             shots.append({"file": filename, "caption": caption, "wide": wide})
             print(f"  shot {filename} ({len(data)//1024}KB)")
 
-        mctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=1)
-        mp = mctx.new_page()
-        save_shot(mp, "/", "mobile-390-home.png", "모바일 390×844 · 홈 첫 화면 — 대상·시점 히어로 → 월 청구액 전표·빠른 프리셋")
-        save_shot(mp, "/", "mobile-390-home-full.png", "모바일 390×844 · 홈 전체(계산기·저장함·배포 전 발견·실측 보드·FAQ까지)", full=True, wide=True)
-        save_shot(mp, "/", "mobile-390-discovery.png", "모바일 390×844 · '배포 전 발견' — 실제 청구액 격차 요약 카드", clip_sel="[aria-labelledby='discovery-title']")
-        save_shot(mp, "/calc/", "mobile-390-calc.png", "모바일 390×844 · 계산기 — 전표·프리셋·슬라이더·KPI·상태 체험")
-        save_shot(mp, "/calc/", "mobile-390-ledger.png", "모바일 390×844 · 원장 상위 8행 + '전체 55개 플랜 보기' 토글", clip_sel="[data-ledger-wrap]")
-        save_shot(mp, "/ops/", "mobile-390-ops.png", "모바일 390×844 · 보안 12항목 체크리스트")
-        save_shot(mp, "/audit/", "mobile-390-audit.png", "모바일 390×844 · AI 답변 30편 해부")
-        save_shot(mp, "/weekly/", "mobile-390-weekly.png", "모바일 390×844 · 주간 변동 보드")
-        save_shot(mp, "/reversal/", "mobile-390-reversal.png", "모바일 390×844 · 반전 지수")
-        save_shot(mp, "/free-traps/", "mobile-390-traps.png", "모바일 390×844 · 무료 함정 — 월 $0 표기 15개 플랜 전수 표·무료 한도가 끝나는 지점")
-        save_shot(mp, "/kit/", "mobile-390-kit.png", "모바일 390×844 · 다음 동작 키트")
-        save_shot(mp, "/traffic/viral-100k/", "mobile-390-viral.png", "모바일 390×844 · 바이럴 폭탄 청구서")
-        save_shot(mp, "/sources/", "mobile-390-sources.png", "모바일 390×844 · 출처·기준일 — GenRank API 경로 11종 표")
-        save_shot(mp, "/design/", "mobile-390-design.png", "모바일 390×844 · 디자인·실측")
-        mctx.close()
+        def goto_home(pg, query: str = ""):
+            pg.goto(base_url + query, wait_until="load")
+            pg.wait_for_timeout(200)
 
-        # ---- v6 저장함·차액 비교·분기 점검 .ics 실동작 검증 (390×844) ----
+        # ---- 3) 모바일 390×844 대표 4장(v8) + 갤러리 ----
+        mctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=1, accept_downloads=True)
+        mp = mctx.new_page()
+
+        goto_home(mp)
+        write_shot(
+            mp.screenshot(),
+            "mobile-390-home.png",
+            "v8 모바일 390×844 · 첫 화면 — AI 말 믿고 올렸다가 터진 청구서 · 시나리오 탭 4개(사이드 오픈 선택) · 부검표(20,766원 폭탄·바로 실행하기)",
+            readme=True,
+            download_name="deploy_bill_v8_m390_home.png",
+        )
+        # 시나리오 SNS 떡상 — 탭 1번에 영수증이 바뀐다
+        mp.click('[data-autopsy-tab="sns"]')
+        mp.wait_for_timeout(250)
+        assert mp.locator('[data-autopsy-field="bombAmount"]').inner_text() == "86,424원", "SNS 떡상 탭 → 86,424원"
+        write_shot(
+            mp.screenshot(),
+            "mobile-390-autopsy-sns.png",
+            "v8 모바일 390×844 · SNS 떡상(월 20만·390.6GB) 탭 클릭 직후 — Render 86,424원 청구서 폭탄 · 0원 Cloudflare Pages · 차단 3곳·바로 실행하기",
+            readme=True,
+            download_name="deploy_bill_v8_m390_autopsy_sns.png",
+        )
+        # 교차 부검 3행 — 섹션 머리로 스크롤한 뷰포트
+        mp.evaluate("() => { const el = document.querySelector('.hero-cross'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - 8, behavior: 'instant'}); }")
+        mp.wait_for_timeout(150)
+        write_shot(
+            mp.screenshot(),
+            "mobile-390-cross.png",
+            "v8 모바일 390×844 · AI 답변 30편 × 실제 요금표 교차 부검(19/30·13/30·3·1·0) — 각 행 옆 GenRank 원문 인라인 링크·2026-12-20 측정",
+            readme=True,
+            download_name="deploy_bill_v8_m390_cross.png",
+        )
+        # 영수증 PNG 저장 상태
+        with mp.expect_download() as dl_png:
+            mp.click("#autopsy-png")
+        d_png = dl_png.value
+        card_path = OUT_DOWNLOADS / "deploy_bill_v8_autopsy_sns_card.png"
+        d_png.save_as(str(card_path))
+        card_bytes = card_path.read_bytes()
+        cw, ch = png_size(card_bytes)
+        assert (cw, ch) == (1080, 1350), f"영수증 PNG 크기 {cw}×{ch}"
+        assert d_png.suggested_filename == "deploy-bill-autopsy-sns.png", d_png.suggested_filename
+        (OUT_SHOTS / "autopsy-card-sns.png").write_bytes(card_bytes)
+        (OUT_DOCS / "autopsy-card-sns.png").write_bytes(card_bytes)
+        (OUT_README / "autopsy-card-sns.png").write_bytes(card_bytes)
+        shots.append({"file": "autopsy-card-sns.png", "caption": "v8 영수증 PNG 저장 결과(Canvas 1080×1350, 외부 의존 0) — SNS 떡상 · 86,424원 청구서 폭탄 · 소견", "wide": True})
+        mp.evaluate("() => { const el = document.querySelector('.autopsy-receipt'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - 8, behavior: 'instant'}); }")
+        mp.wait_for_timeout(150)
+        assert "deploy-bill-autopsy-sns.png" in mp.locator("#autopsy-feedback").inner_text()
+        write_shot(
+            mp.screenshot(),
+            "mobile-390-png.png",
+            "v8 모바일 390×844 · 영수증 PNG 저장 직후 — 1080×1350 PNG 226KB 저장 안내와 바로 실행하기 5버튼(PNG·조건 링크·공식 요금·저장함·분기 .ics)",
+            readme=True,
+            download_name="deploy_bill_v8_m390_png_state.png",
+        )
+
+        # 모바일 갤러리 나머지
+        save_gallery_mobile = [
+            ("mobile-390-home-full.png", "/", "v8 모바일 390×844 · 홈 전체(v8 부검표·교차 부검·접힘 세부 계산기·무료 함정·실측 보드·FAQ)", True, None),
+            ("mobile-390-discovery.png", "/", "v8 모바일 390×844 · '무료 함정' 교차 발견 카드 — 월 $0 표기 15개·한도 종료 TOP3·갱신 14.0배", False, "[aria-labelledby='discovery-title']"),
+            ("mobile-390-calc.png", "/calc/", "모바일 390×844 · 계산기 — 전표·프리셋·슬라이더·KPI·상태 체험", False, None),
+            ("mobile-390-ledger.png", "/calc/", "모바일 390×844 · 원장 상위 8행 + '전체 55개 플랜 보기' 토글", False, "[data-ledger-wrap]"),
+            ("mobile-390-ops.png", "/ops/", "모바일 390×844 · 보안 12항목 체크리스트", False, None),
+            ("mobile-390-audit.png", "/audit/", "모바일 390×844 · AI 답변 30편 해부", False, None),
+            ("mobile-390-weekly.png", "/weekly/", "모바일 390×844 · 주간 변동 보드", False, None),
+            ("mobile-390-reversal.png", "/reversal/", "모바일 390×844 · 반전 지수", False, None),
+            ("mobile-390-traps.png", "/free-traps/", "모바일 390×844 · 무료 함정 — 월 $0 표기 15개 플랜 전수 표·GenRank 원문 인라인 링크", False, None),
+            ("mobile-390-kit.png", "/kit/", "모바일 390×844 · 다음 동작 키트", False, None),
+            ("mobile-390-viral.png", "/traffic/viral-100k/", "모바일 390×844 · 바이럴 폭탄 청구서", False, None),
+            ("mobile-390-sources.png", "/sources/", "모바일 390×844 · 출처·기준일 — GenRank API 경로 11종 표", False, None),
+            ("mobile-390-design.png", "/design/", "모바일 390×844 · 디자인·실측", False, None),
+        ]
+        for filename, route, caption, full, clip_sel in save_gallery_mobile:
+            mp.goto(base_url + route.lstrip("/"), wait_until="load")
+            mp.wait_for_timeout(150)
+            if clip_sel:
+                el = mp.locator(clip_sel).first
+                el.scroll_into_view_if_needed()
+                mp.wait_for_timeout(100)
+                data = el.screenshot()
+            else:
+                data = mp.screenshot(full_page=full)
+            write_shot(data, filename, caption, wide=full)
+
+        # v6 저장함·차액 비교·분기 점검 .ics 실동작 검증 (390×844 · /calc/) — v8에서도 유지
         fctx = browser.new_context(viewport={"width": 390, "height": 844}, accept_downloads=True)
         fp = fctx.new_page()
         ferrors = []
@@ -319,10 +394,9 @@ def main():
         fp.locator("[data-bill-save]").scroll_into_view_if_needed()
         fp.wait_for_timeout(80)
         saved_shot = fp.locator("[data-bill-save]").screenshot()
-        (OUT_SHOTS / "mobile-390-saved.png").write_bytes(saved_shot)
-        (OUT_DOCS / "mobile-390-saved.png").write_bytes(saved_shot)
-        (OUT_README / "mobile-390-saved.png").write_bytes(saved_shot)
-        (OUT_DOWNLOADS / "deploy_bill_v7_m390_saved.png").write_bytes(saved_shot)
+        for d in (OUT_SHOTS, OUT_DOCS):
+            (d / "mobile-390-saved.png").write_bytes(saved_shot)
+        (OUT_DOWNLOADS / "deploy_bill_v8_m390_saved.png").write_bytes(saved_shot)
         shots.append({"file": "mobile-390-saved.png", "caption": "모바일 390×844 · 내 조건·청구서 저장함 — 닷홈 무료 5,455원 → 바이럴 11,901원 차액(+6,446원)과 분기별 요금 점검 .ics"})
         fp.reload(wait_until="load")
         fp.wait_for_timeout(120)
@@ -331,23 +405,15 @@ def main():
         with fp.expect_download() as dl:
             fp.click("#download-ics")
         d = dl.value
-        ics_text = Path(d.path()).read_bytes().decode("utf-8")  # CRLF 보존(유니버설 개행 변환 금지)
+        ics_text = Path(d.path()).read_bytes().decode("utf-8")
         assert d.suggested_filename == "deploy-bill-quarterly-reminder.ics", d.suggested_filename
         unfolded = ics_text.replace("\r\n ", "")
-        for needle in [
-            "BEGIN:VCALENDAR",
-            "RRULE:FREQ=MONTHLY;INTERVAL=3;BYDAY=1MO",
-            "DTSTART;TZID=Asia/Seoul:",
-            "11\\,901원",
-            "Dothome 무료 호스팅",
-            "출처: GenRank.com",
-            "END:VCALENDAR",
-        ]:
+        for needle in ["BEGIN:VCALENDAR", "RRULE:FREQ=MONTHLY;INTERVAL=3;BYDAY=1MO", "DTSTART;TZID=Asia/Seoul:", "11\\,901원", "Dothome 무료 호스팅", "출처: GenRank.com", "END:VCALENDAR"]:
             assert needle in unfolded, needle
         for line in ics_text.split("\r\n"):
             if line:
                 assert len(line.encode("utf-8")) <= 75, f"ICS 줄이 75옥텟 초과: {line}"
-        (OUT_DOWNLOADS / "deploy_bill_v7_quarterly_reminder_sample.ics").write_bytes(ics_text.encode("utf-8"))
+        (OUT_DOWNLOADS / "deploy_bill_v8_quarterly_reminder_sample.ics").write_bytes(ics_text.encode("utf-8"))
         fp.locator("[data-delete-bill]").first.click()
         fp.wait_for_timeout(80)
         assert fp.locator(".saved-item").count() == 1, "1개 삭제"
@@ -355,15 +421,16 @@ def main():
         fp.wait_for_timeout(80)
         assert fp.locator(".saved-item").count() == 0 and fp.locator("#saved-bills").is_hidden(), "모두 삭제"
         assert not ferrors, ferrors
-        print(f"  v6 기능 검증 PASS — 저장 2개·새로고침 유지·차액 +6,446원·.ics {len(ics_text)}B·삭제·모두 삭제, 콘솔 오류 0")
+        print(f"  v6 저장함 기능 검증 PASS — 저장 2개·새로고침 유지·차액 +6,446원·.ics {len(ics_text)}B·삭제·모두 삭제, 콘솔 오류 0")
         fctx.close()
+        mctx.close()
 
+        # ---- 4) 폭 대조 320 / 430 ----
         comparison = []
-        for w, h, name, cap in [(320, 800, "mobile-320-home.png", "320px · 홈 상단"), (430, 932, "mobile-430-home.png", "430px · 홈 상단")]:
+        for w, h, name, cap in [(320, 800, "mobile-320-home.png", "320px · v8 홈 상단"), (430, 932, "mobile-430-home.png", "430px · v8 홈 상단")]:
             cctx = browser.new_context(viewport={"width": w, "height": h}, device_scale_factor=1)
             cp = cctx.new_page()
-            cp.goto(base_url, wait_until="load")
-            cp.wait_for_timeout(120)
+            goto_home(cp)
             data = cp.screenshot()
             for d in (OUT_SHOTS, OUT_DOCS):
                 (d / name).write_bytes(data)
@@ -371,85 +438,184 @@ def main():
             print(f"  shot {name}")
             cctx.close()
 
-        # ---- 주요 신규 페이지 390×844 · 1440×900 스크린샷 → downloads/deploy_bill_v7_*.png · README용 screens/ ----
-        for w, h, prefix in [(390, 844, "m390"), (1440, 900, "d1440")]:
-            dctx = browser.new_context(viewport={"width": w, "height": h}, accept_downloads=True)
-            dp = dctx.new_page()
-            for name, route in NEW_PAGES:
-                dp.goto(base_url + route.lstrip("/"), wait_until="load")
-                dp.wait_for_timeout(150)
-                png = dp.screenshot()
-                out = OUT_DOWNLOADS / f"deploy_bill_v7_{prefix}_{name}.png"
-                out.write_bytes(png)
-                print(f"  downloads {out.name}")
-                if prefix == "d1440" and name == "traps":
-                    (OUT_README / "desktop-1440-traps.png").write_bytes(png)
-            dp.goto(base_url, wait_until="load")
+        # ---- 5) 데스크톱 1440×900 대표 4장(v8) + 다른 페이지 ----
+        dctx = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=1, accept_downloads=True)
+        dp = dctx.new_page()
+        goto_home(dp)
+        write_shot(
+            dp.screenshot(),
+            "desktop-1440-home.png",
+            "v8 데스크톱 1440×900 · 첫 화면 — 좌: 시나리오 탭 4개+부검표(20,766원)·바로 실행하기 / 우: AI 답변 30편 × 실제 요금표 교차 부검 3행",
+            readme=True,
+            download_name="deploy_bill_v8_d1440_home.png",
+        )
+        dp.click('[data-autopsy-tab="sns"]')
+        dp.wait_for_timeout(250)
+        write_shot(
+            dp.screenshot(),
+            "desktop-1440-autopsy-sns.png",
+            "v8 데스크톱 1440×900 · SNS 떡상(월 20만·390.6GB) — 86,424원 청구서 폭탄 · 0원 Cloudflare Pages · 바로 실행하기",
+            readme=True,
+            download_name="deploy_bill_v8_d1440_autopsy_sns.png",
+        )
+        dp.evaluate("() => { const el = document.querySelector('.hero-cross'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - 8, behavior: 'instant'}); }")
+        dp.wait_for_timeout(150)
+        write_shot(
+            dp.screenshot(),
+            "desktop-1440-cross.png",
+            "v8 데스크톱 1440×900 · 교차 부검 3행 — 무료 19/30·갱신 13/30·정적 3·1·0 + 각 행 GenRank 원문 인라인 링크",
+            readme=True,
+            download_name="deploy_bill_v8_d1440_cross.png",
+        )
+        with dp.expect_download() as dl_d:
+            dp.click("#autopsy-png")
+        d_d = dl_d.value
+        d_d.save_as(str(OUT_DOWNLOADS / "deploy_bill_v8_d1440_autopsy_sns_card.png"))
+        d_dp = OUT_DOWNLOADS / "deploy_bill_v8_d1440_autopsy_sns_card.png"
+        assert png_size(d_dp.read_bytes()) == (1080, 1350)
+        dp.evaluate("() => { const el = document.querySelector('.autopsy-receipt'); window.scrollTo({top: el.getBoundingClientRect().top + window.scrollY - 8, behavior: 'instant'}); }")
+        dp.wait_for_timeout(150)
+        write_shot(
+            dp.screenshot(),
+            "desktop-1440-png.png",
+            "v8 데스크톱 1440×900 · 영수증 PNG 저장 직후 — 1080×1350 PNG 저장 안내·바로 실행하기 5버튼",
+            readme=True,
+            download_name="deploy_bill_v8_d1440_png_state.png",
+        )
+        for name, route in NEW_PAGES:
+            dp.goto(base_url + route.lstrip("/"), wait_until="load")
             dp.wait_for_timeout(150)
-            home_png = dp.screenshot()
-            out = OUT_DOWNLOADS / f"deploy_bill_v7_{prefix}_home.png"
-            out.write_bytes(home_png)
-            print(f"  downloads {out.name}")
-            if prefix == "d1440":
-                (OUT_README / "desktop-1440-home.png").write_bytes(home_png)
-                # 데스크톱 1:1 비교 화면 → README 대표 스크린샷
-                dp.goto(base_url + "vs/vercel-vs-cloudflare-pages/", wait_until="load")
-                dp.wait_for_timeout(150)
-                cmp_png = dp.screenshot()
-                (OUT_DOWNLOADS / "deploy_bill_v7_d1440_compare.png").write_bytes(cmp_png)
-                (OUT_README / "desktop-1440-compare.png").write_bytes(cmp_png)
-                print("  downloads deploy_bill_v7_d1440_compare.png")
-                # 데스크톱 저장함 스크린샷 — 같은 2회 저장 흐름
-                dp.goto(base_url + "calc/", wait_until="load")
-                dp.evaluate("localStorage.clear()")
-                dp.reload(wait_until="load")
-                dp.wait_for_timeout(120)
-                dp.select_option("[data-save-plan]", "dothome-free")
-                dp.click("#save-bill")
-                dp.wait_for_timeout(80)
-                dp.locator(".calc-quick [data-preset]", has_text="바이럴 하루 5만 명").click()
-                dp.wait_for_timeout(120)
-                dp.click("#save-bill")
-                dp.wait_for_timeout(80)
-                dp.locator("[data-bill-save]").scroll_into_view_if_needed()
-                dp.wait_for_timeout(80)
-                saved_png = dp.locator("[data-bill-save]").screenshot()
-                out = OUT_DOWNLOADS / "deploy_bill_v7_d1440_saved.png"
-                out.write_bytes(saved_png)
-                (OUT_README / "desktop-1440-saved.png").write_bytes(saved_png)
-                print(f"  downloads {out.name}")
-            dctx.close()
+            png = dp.screenshot()
+            (OUT_DOWNLOADS / f"deploy_bill_v8_d1440_{name}.png").write_bytes(png)
+            print(f"  downloads deploy_bill_v8_d1440_{name}.png")
+        dp.goto(base_url + "vs/vercel-vs-cloudflare-pages/", wait_until="load")
+        dp.wait_for_timeout(150)
+        (OUT_DOWNLOADS / "deploy_bill_v8_d1440_compare.png").write_bytes(dp.screenshot())
+        dctx.close()
 
-        # ---- v7 확인: 첫 화면 「다시 오는 이유」 바 · /free-traps/ 전수 표 · 첫 화면 실측 좌표 ----
+        # ---- 6) v8 기능 검증: 탭 전환·URL·PNG·공유·저장함·.ics·교차 부검 GenRank 링크 ----
+        vctx = browser.new_context(viewport={"width": 390, "height": 844}, accept_downloads=True)
+        vp = vctx.new_page()
+        verrors = []
+        vp.on("console", lambda m: verrors.append(f"console: {m.text}") if m.type == "error" else None)
+        vp.on("pageerror", lambda e: verrors.append(f"pageerror: {e}"))
+        vp.goto(base_url, wait_until="load")
+        vp.evaluate("localStorage.clear()")
+        vp.reload(wait_until="load")
+        vp.wait_for_timeout(200)
+
+        tabs = vp.locator("[data-autopsy-tab]")
+        assert tabs.count() == 4, f"시나리오 탭 {tabs.count()}개"
+        assert vp.locator('[data-autopsy-tab="side"]').get_attribute("aria-selected") == "true"
+        assert vp.locator('[data-autopsy-field="bombAmount"]').inner_text() == "20,766원"
+        assert vp.locator("#autopsy-official").get_attribute("href") == "https://developers.cloudflare.com/pages/functions/pricing/"
+        assert "Cloudflare Pages 공식 요금" in vp.locator("#autopsy-official").inner_text()
+        assert vp.locator(".cross-row").count() == 3, "교차 부검 3행"
+        for i in range(3):
+            row = vp.locator(".cross-row").nth(i)
+            ext = row.locator('a[href^="https://www.genrank.com/"]')
+            assert ext.count() >= 2, f"교차 부검 {i+1}행 GenRank 원문 링크 {ext.count()}개"
+            assert "2026-52주 · 2026-12-20 측정 · 출처: GenRank.com" in row.inner_text()
+        assert vp.locator(".revisit-bar a").count() == 3, "다시 오는 이유 링크 3개"
+        for needle in ["19/30", "13/30", "3·1·0", "AI 답변 30편", "호출 경로 11종", "apiSynced: true"]:
+            assert needle in vp.locator(".hero-cross").inner_text(), needle
+
+        # 탭 4개 전환
+        for tid, expected in [("blog", "3,322원"), ("sns", "86,424원"), ("hn", "217,741원"), ("side", "20,766원")]:
+            vp.click(f'[data-autopsy-tab="{tid}"]')
+            vp.wait_for_timeout(150)
+            got = vp.locator('[data-autopsy-field="bombAmount"]').inner_text()
+            assert got == expected, f"{tid} 탭 → {got} (기대 {expected})"
+            assert vp.locator('[data-autopsy-receipt]').get_attribute("data-scenario") == tid
+        vp.click('[data-autopsy-tab="sns"]')
+        vp.wait_for_timeout(200)
+        assert "?scenario=sns&v=200000&mb=2" in vp.url, vp.url
+        assert "Vercel Pro 95,015원" in vp.locator('[data-autopsy-field="blockedLine"]').inner_text()
+        assert "390.6GB" in vp.locator('[data-autopsy-field="scenarioLine"]').inner_text()
+
+        # 공유 URL — 로컬 미리보기에서도 공개 기준 주소(canonical)로 복사·표시
+        vp.click("#autopsy-share")
+        vp.wait_for_timeout(250)
+        share_fb = vp.locator("#autopsy-feedback").inner_text()
+        assert "?scenario=sns&v=200000&mb=2" in share_fb and "127.0.0.1" not in share_fb, share_fb
+        assert "https://" in share_fb, share_fb
+
+        # 영수증 PNG 다시 내려받아 실제 1080×1350 확인(모바일 390 문맥)
+        with vp.expect_download() as dl_v:
+            vp.click("#autopsy-png")
+        dv = dl_v.value
+        assert dv.suggested_filename == "deploy-bill-autopsy-sns.png"
+        png_bytes = Path(dv.path()).read_bytes()
+        assert png_size(png_bytes) == (1080, 1350)
+        assert len(png_bytes) > 120_000, f"PNG {len(png_bytes)}B"
+        (OUT_DOWNLOADS / "deploy_bill_v8_verify_autopsy_sns.png").write_bytes(png_bytes)
+
+        # 내 저장함에 보관 → localStorage(BILLS_KEY) + /calc/ 저장함과 공유
+        vp.click("#autopsy-save")
+        vp.wait_for_timeout(200)
+        save_fb = vp.locator("#autopsy-feedback").inner_text()
+        assert "저장함에 보관했습니다" in save_fb and "저장본 1/10개" in save_fb, save_fb
+        stored = json.loads(vp.evaluate("localStorage.getItem('deploy-bill:bills:v1')"))
+        assert len(stored) == 1 and stored[0]["planId"] == "cf-pages-free" and stored[0]["monthlyGB"] == 390.6, stored
+        assert stored[0]["scenario"]["visitsPerMonth"] == 200000
+
+        # 분기 점검 .ics
+        with vp.expect_download() as dl_ics:
+            vp.click("#autopsy-ics")
+        dics = dl_ics.value
+        assert dics.suggested_filename == "deploy-bill-quarterly-reminder.ics", dics.suggested_filename
+        ics_v8 = Path(dics.path()).read_bytes().decode("utf-8")
+        unfolded_v8 = ics_v8.replace("\r\n ", "")
+        for needle in ["BEGIN:VCALENDAR", "RRULE:FREQ=MONTHLY;INTERVAL=3;BYDAY=1MO", "390.6GB", "Cloudflare Pages Free", "출처: GenRank.com", "END:VCALENDAR"]:
+            assert needle in unfolded_v8, needle
+        (OUT_DOWNLOADS / "deploy_bill_v8_quarterly_reminder_sns.ics").write_bytes(ics_v8.encode("utf-8"))
+
+        # 접힘 세부 계산기 저장함에도 바로 반영(이벤트)
+        vp.locator(".detail-calc > summary").click()
+        vp.wait_for_timeout(200)
+        assert vp.locator(".saved-item").count() == 1, "저장함 이벤트 반영"
+        assert not verrors, verrors
+        print("  v8 기능 검증 PASS — 탭 4개(3,322→20,766→86,424→217,741원)·공유 URL·PNG 1080×1350·저장함 보관·분기 .ics·교차 부검 링크 3행, 콘솔 오류 0")
+
+        # 쿼리로 진입 ?scenario=sns
+        vp.goto(base_url + "?scenario=sns", wait_until="load")
+        vp.wait_for_timeout(200)
+        assert vp.locator('[data-autopsy-tab="sns"]').get_attribute("aria-selected") == "true"
+        assert vp.locator('[data-autopsy-field="bombAmount"]').inner_text() == "86,424원"
+        vctx.close()
+
+        # ---- 7) 첫 화면 실측 좌표 (v8) + /free-traps/ 표 확인 ----
         POS_JS = r"""
         () => {
           const pick = (sel) => { const el = document.querySelector(sel); if (!el) return null; const r = el.getBoundingClientRect(); return [Math.round(r.top + window.scrollY), Math.round(r.bottom + window.scrollY)]; };
           return {
-            title: pick('h1.page-title'), lede: pick('.home-lede'), receipt: pick('.receipt'), revisit: pick('.revisit-bar'),
-            calcHead: pick('.calc-head'), firstPreset: pick('.calc-quick .btn'), slider: pick('[data-field="visitsRange"]'),
-            discovery: pick('#discovery-title'), proof: pick('.proof-board'), scrollHeight: document.documentElement.scrollHeight
+            h1: pick('h1.page-title'), lede: pick('.home-lede'), tabs: pick('.scenario-tabs'), receipt: pick('.autopsy-receipt'),
+            figure: pick('.autopsy-figure-row'), receiptActions: pick('.autopsy-actions'), firstAction: pick('#autopsy-png'),
+            cross: pick('.hero-cross'), revisit: pick('.revisit-bar'), detail: pick('.detail-calc'), scrollHeight: document.documentElement.scrollHeight
           };
         }
         """
         first_screen = []
         for w, h in [(390, 844), (1440, 900)]:
-            vctx = browser.new_context(viewport={"width": w, "height": h}, device_scale_factor=1)
-            vp = vctx.new_page()
-            vp.goto(base_url, wait_until="load")
-            vp.wait_for_timeout(120)
-            bars = vp.locator(".revisit-bar a")
-            assert bars.count() == 3, f"다시 오는 이유 링크 3개여야 함: {bars.count()}"
-            bar_texts = bars.all_inner_texts()
-            assert "내 조건·청구서 저장함" in bar_texts[0] and "분기별 요금 점검 .ics" in bar_texts[1] and "주간 요금 변동" in bar_texts[2], bar_texts
-            pos = vp.evaluate(POS_JS)
-            assert pos["firstPreset"][1] <= h + 1, f"{w}×{h} 첫 프리셋 줄이 첫 화면 밖: {pos['firstPreset']}"
+            vctx2 = browser.new_context(viewport={"width": w, "height": h}, device_scale_factor=1)
+            vp2 = vctx2.new_page()
+            vp2.goto(base_url, wait_until="load")
+            vp2.wait_for_timeout(200)
+            pos = vp2.evaluate(POS_JS)
+            assert pos["tabs"] and pos["tabs"][0] < h, f"{w}×{h} 탭이 첫 화면 밖: {pos['tabs']}"
+            assert pos["figure"] and pos["figure"][1] <= h + 1, f"{w}×{h} 청구서 폭탄 금액이 첫 화면 밖: {pos['figure']}"
+            assert pos["firstAction"] and pos["firstAction"][1] <= h + 1, f"{w}×{h} 첫 실행 버튼이 첫 화면 밖: {pos['firstAction']}"
+            if w >= 900:
+                assert pos["cross"] and pos["cross"][0] < h, f"{w}×{h} 교차 부검 카드가 첫 화면에 없음: {pos['cross']}"
+            else:
+                assert pos["cross"] and 0 <= pos["cross"][0] - pos["receipt"][1] <= 80, f"{w}×{h} 교차 부검 카드가 부검표 바로 아래 첫 섹션이 아님: receipt {pos['receipt']} cross {pos['cross']}"
             first_screen.append({"label": f"{w}×{h}", "height": h, **pos})
-            vp.goto(base_url + "free-traps/", wait_until="load")
-            vp.wait_for_timeout(120)
-            assert vp.locator(".trap-table").first.locator("tbody tr").count() == 15, "무료 함정 전수 표 15행"
-            assert vp.locator(".trap-table").nth(1).locator("tbody tr").count() == 11, "무료 한도 표 11행"
-            vctx.close()
-            print(f"  v7 확인 {w}×{h} — 다시 오는 이유 링크 3개 · free-traps 표 15행/11행 · 첫 프리셋 {pos['firstPreset']} PASS")
+            vp2.goto(base_url + "free-traps/", wait_until="load")
+            vp2.wait_for_timeout(150)
+            assert vp2.locator(".trap-table").first.locator("tbody tr").count() == 15, "무료 함정 전수 표 15행"
+            assert vp2.locator(".trap-table").nth(1).locator("tbody tr").count() == 11, "무료 한도 표 11행"
+            vctx2.close()
+            print(f"  v8 첫 화면 {w}×{h} — 탭 {pos['tabs']} · 폭탄 금액 {pos['figure']} · 첫 버튼 {pos['firstAction']} · 교차 부검 {pos['cross']} · 탭 4개·교차 3행·free-traps 15/11행 PASS")
         browser.close()
 
     httpd.shutdown()
@@ -461,6 +627,13 @@ def main():
         "shots": shots,
         "comparison": comparison,
         "firstScreen": first_screen,
+        "card": {
+            "file": "autopsy-card-sns.png",
+            "width": cw,
+            "height": ch,
+            "bytes": len(card_bytes),
+            "caption": "영수증 PNG 저장 결과 — SNS 떡상(월 20만·390.6GB) · 86,424원 청구서 폭탄 · 소견",
+        },
     }
     METRICS_PATH.write_text(json.dumps(metrics, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"metrics → {METRICS_PATH.relative_to(ROOT)}")

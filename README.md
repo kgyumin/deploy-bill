@@ -1,35 +1,44 @@
-# 배포 전 청구서 (Deploy Bill)
+# 배포 전 청구서 (Deploy Bill) — v8 「청구서 부검표 (AI Answer vs Real Bill Autopsy)」
 
-**AI가 꼽은 '저렴한 웹호스팅' 1위는 카페24(167.4) — 정작 이 공모전 상위 작품 주소는 Vercel이다.**
-월 방문·페이지 무게·DB·스토리지·팀원·환율·카드 수수료·부가세 10%·초과 요금을 넣으면, GenRank.com이 꼽은 호스팅과 '무료' 정적 플랫폼의 **실제 월 청구액**과 **그 호스팅에서 내가 직접 해야 할 보안 12항목 수**가 같이 바뀝니다.
+**AI 말 믿고 올렸다가 터진 청구서 — AI 답변 30편 × 실제 요금표 55개 플랜 교차 부검표.**
+첫 배포 전날 밤, 트래픽 터지면 얼마 나올까? 시나리오 탭(`개인 블로그 1만` · `사이드 오픈 5만` · `SNS 떡상 20만` · `HN/커뮤니티 1면 50만`)을 누르면 **A면 AI가 말한 것(GenRank 2026-52)** 과 **B면 실제 청구서(공개 요금표)** 가 영수증 한 장으로 갈라집니다. 전표 안 **바로 실행하기**(영수증 PNG 저장 · 조건 링크 복사 · 공식 요금 페이지 ↗ · 내 저장함에 보관 · 분기 점검 `.ics`)까지 3초 안에 이어집니다.
 
-> 상태: **공개 배포** — 라이브 https://kgyumin.github.io/deploy-bill/ · 소스 https://github.com/kgyumin/deploy-bill (Astro 5 정적 SSG · 정적 HTML 61쪽(색인 대상 60쪽) · 플랜 55개 · 단위테스트 66개 통과 · `npm run build` 검증 PASS)
-> 소스는 `main` 브랜치, GitHub Pages가 서빙하는 정적 산출물은 `gh-pages` 브랜치에 있습니다. GitHub Actions 워크플로 파일은 `.github/workflows-template/`에 템플릿으로 두었습니다(`.github/workflows/`에 그대로 복사하면 사용 가능 — 공개 저장소에 푸시하는 토큰에 `workflows` 권한이 없어 그 경로에는 올리지 못했습니다).
-> GenRank.com 데이터 표기: 모든 데이터 화면에 **"출처: GenRank.com" 원문 링크 + 측정 주(2026-52주 · 2026-12-20 측정 · 방법론 v7.2)** 를 붙였습니다.
+> 상태: **공개 배포** — 라이브 https://kgyumin.github.io/deploy-bill/ · 소스 https://github.com/kgyumin/deploy-bill (Astro 5 정적 SSG · 정적 HTML 61쪽(색인 대상 60쪽) · 플랜 55개 · 단위테스트 **78개** 통과 · `npm run build` 검증 PASS)
+> 소스는 `main` 브랜치, GitHub Pages 정적 산출물은 `gh-pages` 브랜치. 주간 자동 갱신 워크플로 **`.github/workflows/weekly-genrank-sync.yml`** (매주 월 07:00 KST = `cron: '0 22 * * 0'` + `workflow_dispatch`, `secrets.GENRANK_API_KEY` → 스냅샷 갱신 → `npm test` → `npm run build` → main 커밋 → `gh-pages` 배포). 토큰에 `workflows` 권한이 없으면 같은 파일이 `.github/workflows-template/weekly-genrank-sync.yml`에도 있습니다.
+> GenRank.com 데이터 표기: 모든 주요 데이터 행·카드 **바로 옆에** `GenRank 원문 ↗` 인라인 링크 + `2026-52주 · 2026-12-20 측정 · 출처: GenRank.com`.
 
-**v7 교차 발견(2026-12-29)** — 공개 요금표(`src/data/hosts.json`)의 **월 $0 표기 15개 플랜**(13개 사업자)을 기본 조건(월 5만 회 × 2MB = 97.7GB)에 넣으면 실제 0원은 **9개**, 나머지 **6개는 1,653~20,766원**의 청구서가 나옵니다(Render Static·Web Free 20,766원 · GCP Always Free 17,329원 · NCP Micro-g1 8,543원 · 닷홈 무료 5,455원 · Fly.io Free 1,653원). **무료 한도가 끝나는 첫 지점 TOP 3**는 GCP Always Free **512회**(1GB) → Render **2,560회**(5GB) → 닷홈 무료 **7,680회**(15GB)이고, 100GB 3곳(GitHub Pages·Vercel Hobby·Azure Static Web Apps Free)은 **51,200회**에서 차단됩니다. **갱신 반전**은 IONOS Plus **$1→$14 = 14.00배**(1,494→20,918원), Hostinger Unlimited 4.26배·Premium 3.68배, NCP Micro-g1 첫 1년 0원→월 13,000원. 조건 없는 0원 4곳 중 공개 약관에 상업·기간 제한 표기가 없는 곳은 **Cloudflare Pages Free 1곳**(GitHub Pages 상업 거래·SaaS 금지 · Vercel Hobby 비상업 중심 · Azure F1 SLA 없음·프로덕션 미지원). 전수 표는 [`/free-traps/`](https://kgyumin.github.io/deploy-bill/free-traps/).
+## 휴대폰 390×844 실제 화면 4장 — v8 로컬 빌드 · Playwright Chromium · `screens/`
 
-## 스크린샷 — 실제 화면 (v7 로컬 빌드 · Playwright Chromium · `screens/`)
-
-| 모바일 390×844 — 첫 화면 | 모바일 390×844 — 저장함·차액 비교 |
+| 모바일 390×844 — 첫 화면 (사이드 오픈 5만) | 모바일 390×844 — SNS 떡상(20만) 탭 클릭 직후 |
 |---|---|
-| ![모바일 390×844 첫 화면 — 전표·다시 오는 이유 바·프리셋](screens/mobile-390-home.png) | ![모바일 390×844 내 조건·청구서 저장함 — 닷홈 무료 5,455원 → 바이럴 11,901원 차액 +6,446원](screens/mobile-390-saved.png) |
-| **모바일 390×844 — 무료 함정 전수 표** | **모바일 390×844 — 반전 지수** |
-| ![모바일 390×844 무료 함정 — 월 $0 표기 15개 플랜 전수 표](screens/mobile-390-traps.png) | ![모바일 390×844 반전 지수 — AI 순위 vs 월 청구액 순위](screens/mobile-390-reversal.png) |
+| ![v8 모바일 390×844 첫 화면 — AI 말 믿고 올렸다가 터진 청구서 · 시나리오 탭 4개 · 부검표 20,766원 폭탄 · 바로 실행하기](screens/mobile-390-home.png) | ![v8 모바일 390×844 SNS 떡상 — 86,424원 청구서 폭탄 · 0원 Cloudflare Pages · 차단 3곳 · 바로 실행하기](screens/mobile-390-autopsy-sns.png) |
+| **모바일 390×844 — AI 답변 30편 × 실제 요금표 교차 부검** | **모바일 390×844 — 영수증 PNG 저장 직후** |
+| ![v8 모바일 390×844 교차 부검 3행 — 무료 19/30 · 갱신 13/30 · 정적 3·1·0 · 각 행 옆 GenRank 원문 인라인 링크](screens/mobile-390-cross.png) | ![v8 모바일 390×844 영수증 PNG 저장 상태 — deploy-bill-autopsy-sns.png 1080×1350 저장 안내와 바로 실행하기 5버튼](screens/mobile-390-png.png) |
 
-| 데스크톱 1440×900 — 첫 화면 | 데스크톱 1440×900 — 1:1 비교 (`/vs/vercel-vs-cloudflare-pages/`) |
+**휴대폰 화면에서 바로 보이는 것 (v8 · 390×844 실측)**
+- **첫 화면 844px 안**: 제목(191–223px) → 타깃 한 줄(229–256px) → 시나리오 탭 4개(264–319px) → 부검표(327–1127px)의 **청구서 폭탄 금액 20,766원(587–678px)** → **첫 실행 버튼 「영수증 PNG 저장」·「조건 링크 복사」(713–757px)** 까지 스크롤 없이 보입니다.
+- **탭 1번에 숫자가 바뀐다**: 개인 블로그 **3,322원** · 사이드 오픈 **20,766원** · SNS 떡상 **86,424원** · HN/커뮤니티 1면 **217,741원** — 같은 화면에서 도장·공식 요금 링크·주소창 `?scenario=sns&v=200000&mb=2` 가 함께 바뀝니다(Playwright로 4개 전환 전수 검증).
+- **영수증 PNG**: 전표 안 「영수증 PNG 저장」을 누르면 이 브라우저에서만 Canvas **1080×1350** 영수증을 그려 내려받습니다(외부 의존 0 · 251KB · 개인정보 0). 결과물은 아래 `screens/autopsy-card-sns.png`.
+- **교차 부검 3행**: 부검표 **바로 아래 첫 섹션**에 `19/30` `'무료'` · `13/30` 갱신 · `3·1·0` 정적 무료 플랫폼 — 각 행 옆에 `GenRank 질문/카테고리/브랜드 원문 ↗` 인라인 링크와 `2026-52주 · 2026-12-20 측정 · 출처: GenRank.com`.
+- **다이어트**: 1,600px짜리 설명·슬라이더·원장·저장함은 전표 아래 **접힘** 「세부 조건 직접 조정」으로 내려 첫 화면은 탭·영수증·액션만 남겼습니다.
+
+| 영수증 PNG 저장 결과 (Canvas 1080×1350 · 외부 의존 0) |
+|---|
+| ![영수증 PNG — SNS 떡상 86,424원 청구서 폭탄 · 소견 · GenRank API v2 apiSynced:true](screens/autopsy-card-sns.png) |
+
+| 데스크톱 1440×900 — 첫 화면 (좌 부검표 · 우 교차 부검) | 데스크톱 1440×900 — SNS 떡상(20만) |
 |---|---|
-| ![데스크톱 1440×900 첫 화면 — 전표·다시 오는 이유 바·프리셋·슬라이더](screens/desktop-1440-home.png) | ![데스크톱 1440×900 1:1 비교 화면](screens/desktop-1440-compare.png) |
-| **데스크톱 1440×900 — 무료 함정** | **데스크톱 1440×900 — 저장함** |
-| ![데스크톱 1440×900 무료 함정 페이지](screens/desktop-1440-traps.png) | ![데스크톱 1440×900 저장함 — 차액 +6,446원](screens/desktop-1440-saved.png) |
+| ![v8 데스크톱 1440×900 첫 화면 — 좌측 시나리오 탭·부검표, 우측 AI 답변 30편 × 실제 요금표 교차 부검](screens/desktop-1440-home.png) | ![v8 데스크톱 1440×900 SNS 떡상 — 86,424원 폭탄·차단 3곳·바로 실행하기](screens/desktop-1440-autopsy-sns.png) |
+| **데스크톱 1440×900 — 교차 부검 3행** | **데스크톱 1440×900 — 영수증 PNG 저장 직후** |
+| ![v8 데스크톱 1440×900 교차 부검 3행과 GenRank 원문 인라인 링크](screens/desktop-1440-cross.png) | ![v8 데스크톱 1440×900 영수증 PNG 저장 상태와 바로 실행하기 5버튼](screens/desktop-1440-png.png) |
 
-전체 390×844 갤러리 15장 + 320·430 대조 2장은 [`docs/screens/`](docs/screens/)·[`public/screens/`](public/screens/), 웹 갤러리는 [`/design/`](https://kgyumin.github.io/deploy-bill/design/). 캡처·실측 스크립트는 `scripts/measure.py`(Playwright Chromium, Python).
+전체 갤러리(390×844 18장 + 1080×1350 영수증 카드 + 데스크톱 4장 = 23장, 폭 대조 2장)는 [`docs/screens/`](docs/screens/)·[`public/screens/`](public/screens/), 웹 갤러리는 [`/design/`](https://kgyumin.github.io/deploy-bill/design/). 캡처·실측 스크립트 `scripts/measure.py`(Playwright Chromium, Python).
 
 ## 3줄 로컬 실행·검증 (Node 22)
 
 ```bash
 git clone https://github.com/kgyumin/deploy-bill.git && cd deploy-bill && npm install
-npm test                                  # 단위 테스트 66/66 통과
+npm test                                  # 단위 테스트 78/78 통과
 npm run build                             # astro build → meta-table → verify PASS (정적 HTML 61쪽)
 npm run dev                               # http://localhost:4321 (빌드 산출물 미리보기: npm run preview → http://127.0.0.1:4321)
 ```
@@ -37,40 +46,40 @@ npm run dev                               # http://localhost:4321 (빌드 산출
 | 명령 (`package.json` 실제 스크립트) | 하는 일 | 기대 결과 |
 |---|---|---|
 | `npm install` (또는 `npm ci`) | 의존성 설치 — Astro 5.18 · satori · sharp · @fontsource IBM Plex | — |
-| `npm test` | `node --experimental-strip-types --test tests/*.test.ts` | 66/66 통과 |
+| `npm test` | `node --experimental-strip-types --test tests/*.test.ts` | **78/78** 통과 |
 | `npm run build` | `astro build && node scripts/meta-table.mjs && node scripts/verify.mjs` | `결과: PASS` (HTML 61쪽 · OG 61장 · 깨진 링크 0) |
 | `npm run dev` | `astro dev` (샌드박스용 `scripts/localhost-shim.cjs` 포함) | http://localhost:4321 |
 | `npm run preview` | `astro preview --host 127.0.0.1 --port 4321` | 빌드 산출물 미리보기 |
 | `npm run snapshot` | `node scripts/fetch_genrank.mjs` (`GENRANK_API_KEY` 필요) | GenRank API v2 스냅샷 갱신 |
 
-## 디자인 실측 한눈에 (v7 · Playwright Chromium · `src/data/design-metrics.json`)
+## 디자인 실측 한눈에 (v8 · Playwright Chromium · `src/data/design-metrics.json`)
 
-| 항목 | 실제 확인값 | 근거 파일 |
+| 항목 | 실제 확인값 (2026-12-30 실측) | 근거 파일 |
 |---|---|---|
 | 테마 팔레트 | 종이 `--paper #f4f1e8` · 먹색 `--ink #1a1d1c`(대비 15.04:1) · 보조 `--ink-2 #454b47`(7.91:1) · 입금 초록 `--deposit #0f6b4f`(5.75:1) · 도장 `--stamp #8c2f1f`(7.32:1) — 그라데이션 0 | `src/styles/global.css`, `/design/` |
-| 활자 | IBM Plex Sans KR · IBM Plex Mono 자체 호스팅(OFL) · 제목 `clamp(26px,6vw,40px)` · 전표 금액 `clamp(34px,9vw,56px)` tabular-nums · 본문 16px · 각주 12px | `/design/` |
+| 활자 | IBM Plex Sans KR · IBM Plex Mono 자체 호스팅(OFL) · 제목 `clamp(26px,6vw,40px)` · 부검표 금액 `clamp(36px,10.2vw,56px)`(모바일)~64px · tabular-nums · 본문 16px · 각주 12px | `/design/` |
 | 최소 글꼴 / 터치 대상 | 최소 글꼴 **11px** · 44px 미만 터치 대상 **0개**(버튼·링크·입력·체크 라벨 기준, 6개 폭) | `scripts/measure.py` |
-| 가로 넘침 | 6개 폭(320·360·390·412·430·1440px) × 60쪽 = **360회 측정 전부 0회** | `src/data/design-metrics.json` |
-| 콘솔·페이지 오류 | **0건** (위 360회 페이지 로드) | `src/data/design-metrics.json` |
-| 첫 화면 위치 (v7) | 390×844 — 전표 375–629px · 다시 오는 이유 635–676px · 첫 프리셋 줄 778–822px(뷰포트 844 안) / 1440×900 — 전표 359–600px · 다시 오는 이유 606–637px · 슬라이더 843–887px(900 안) | `scripts/measure.py` 실측 출력 |
+| 가로 넘침 | 6개 폭(320·360·390·412·430·1440px) × **60쪽 = 360회 측정 전부 0회** | `src/data/design-metrics.json` |
+| 콘솔·페이지 오류 | **0건** (위 360회 페이지 로드 + v8 인터랙션 검증) | `src/data/design-metrics.json` |
+| 첫 화면 위치 (v8) | **390×844** — 제목 191–223 · 탭 264–319 · 부검표 327–1127 · **청구서 폭탄 금액 587–678** · **첫 실행 버튼 713–757(844 안)** · 교차 부검 첫 섹션 1145 / **1440×900** — 탭 329–377 · 부검표 385–1146 · 폭탄 금액 621–747 · **첫 버튼 781–825(900 안)** · **교차 부검 우측 329(900 안)** | `scripts/measure.py` 실측 출력 |
 | 금지 AI 디자인 | gradient 0 · 이모지 0 · backdrop-filter 0 · 입체 그림자 0 · 4px 초과 radius 0 · 외부 이미지 0 | `verify.mjs` + `/design/` 빌드 타임 검사 |
-| 스크린샷 | 390×844 **15장** + 320·430 대조 2장 + 데스크톱 1440×900 4장(`screens/`) | `screens/`, `docs/screens/`, `/design/` |
+| 스크린샷 | 모바일 390×844 **18장** + 영수증 PNG 1080×1350 **1장** + 데스크톱 1440×900 **4장** = 23장 · 320·430 대조 2장 | `screens/`, `docs/screens/`, `/design/` |
 
-**v7 업그레이드(2026-12-29)** — v6 재심사 58.9/80 이후: ① **무료 함정 교차 분석 `/free-traps/`** — 월 $0 표기 15개 플랜 전수 표(무료가 끝나는 지점·기본/바이럴 청구액·공식 조건)·갱신가 반전 9개·팀원 5명 좌석 반전(51/55)·요청 수 명시 4개·AI 답변 30편 대조. 첫 화면 「v7 무료 함정」 카드 3종 추가. ② **첫 화면 「다시 오는 이유」 바** — 전표 바로 아래에 저장함·분기 점검 `.ics`·주간 변동 링크 3개. ③ **README 최상단 시각 자료** — 실제 캡처 8장(`screens/`)·디자인 실측 표·3줄 로컬 실행·검증 안내. ④ **`/design/` 갤러리 15장** · 첫 화면 실측 좌표를 `design-metrics.json`에 기록.
+## v8이 정조준한 4가지 감점 (v7 64.1/80 → v8)
 
-**v6 업그레이드(2026-12-28)** — v5 재심사 60.6/80 이후: ① **내 조건·청구서 저장함 + 이전 저장본과 차액 비교**(`localStorage`, 새로고침·재방문 뒤에도 유지, 저장 시각 표시·삭제·조건 불러오기, 최대 10개) — 플랜을 고르고 저장하면 조건이 바뀔 때마다 같은 플랜의 월 청구액 차액(예: 닷홈 무료 5,455원 → 바이럴 11,901원, +6,446원)을 보여 줍니다. ② **분기별 요금 점검 리마인더 `.ics`** — 가장 최근 저장본(없으면 지금 조건)의 조건·예상 금액을 메모에 담아 브라우저에서 바로 생성(서버·이메일 수집 0). ③ **첫 화면에 대상·시점 명시** — "첫 사이드 프로젝트·가게 홈페이지를 무료 호스팅에 올리기 전날, 1인 개발자·예비 창업자의 청구서" + 「바이럴 스트레스 테스트」 정체성(발견 카드·전용 링크). ④ **첫 화면 실측 보드 순서** — GenRank API v2 주간 순위 변동·반전 지수 먼저, AI 답변 30편 키워드 집계는 참고 블록으로. ⑤ **README 상단·데이터 섹션에 GenRank API v2 호출 경로 표 + `Authorization: Bearer` 직접 명시**.
-
-**v4 업그레이드(2026-12-26)** — v3 재심사 59.5/80(+5.2) 피드백 반영: ① **첫 화면(`/`)에 실측 보드 직접 노출** — 「AI 답변 30편 해부」 4단 깔때기(`'무료'` 19/30 → GB 8/30 → 초과기준 2/30 → 운영보안 1/30) + 실제 AI 근거 인용 2개(100자 이내) + 「주간 순위 변동 2026-51→52」 미니 보드(닷홈 18→8 (+10) · Oracle Cloud 20→15 (+5) · Gabia 3→10 (-7) · Vercel 6→밖 + 매주 월 07:00 `.ics`) + 「반전 지수」 요약 바(GitHub Pages +47 · Vercel +19 vs Gabia −17 · Cafe24 −8) ② **README·`/sources/`에 GenRank API v2 실제 호출 경로와 인증 헤더 표기**(`Authorization: Bearer <GENRANK_API_KEY>`, 키 값 없음) ③ **시연 영상 v3**(`downloads/deploy_bill_demo_60s_v3.mp4` — 로컬 v4 화면으로 다시 촬영, 60초 1080p, 자체 합성 BGM·무내레이션).
-
-**v3 업그레이드(2026-12-26)** — GenRank 1차 심사 54.3/80 이후: ① **AI 답변 30편 해부 `/audit/`** (원문 30편 키워드 카운트 — `'무료'` 19편 · `'무료'+GB` 8편 · `GB+초과기준` 2편 · 운영 보안 1편) ② **모바일 실측 증거 패키지 + 상태 체험 `/design/`** (스크린샷 13장 · 320~1440px 가로 넘침 0 · 최소 글꼴 11px · 터치 대상 44px) ③ **다음 동작 키트 `/kit/`** (보안 헤더 설정 4종 복사·다운로드 · `.md` 결재 보고서 · 공유 카드 PNG 1080×1350 · 조건 공유 URL) ④ **주간 변동 보드 `/weekly/`** (9주 추이에서 전주 대비 급등·급락 · 지난 방문 스냅샷 · `.ics` 2종) ⑤ **반전 지수 `/reversal/`** + **바이럴 폭탄 청구서 `/traffic/viral-100k/`**.
+- **독창성 +5.0 (v7 0/5)** — '요금 계산기'에서 **「청구서 부검표」 + 원클릭 시나리오 4개 + 영수증 PNG/공유 URL** 로 재정의. 탭 1번에 AI 1위 카페24(167.4) vs 실제 청구서(0원 Cloudflare Pages / Render 86,424원 폭탄 / 차단 3곳 / IONOS Plus 14.00배 갱신)가 영수증으로 반전됩니다. 전표 테마(종이·먹색·입금 초록·도장) 그대로, 그라데이션·이모지·입체 그림자 0.
+- **데이터의 새 쓰임 +2.5 (v7 2.5/5)** — 첫 화면 **「AI 답변 30편 × 실제 요금표 교차 부검」 3행**: `'무료'` 19/30 ↔ $0 표기 15개 중 6개는 1,653~20,766원 · 갱신 13/30 ↔ IONOS Plus 14.00배 · 정적 3·1·0 ↔ Cloudflare 17위(35.5)·Vercel 27위(18.0)·GitHub Pages 50위 밖 + Vercel Pro 95,015/226,331원. 각 행에 GenRank API v2 응답 근거 인용(≤100자)과 **`apiSynced: true` · 호출 경로 11종 배지**.
+- **사용자와 문제 +2.5 (v7 2.5/5)** — 첫 화면을 제목 한 줄 + 타깃 한 줄 + 탭 4개 + 영수증으로 줄이고, 슬라이더·원장·저장함은 접힘 「세부 조건 직접 조정」으로 이동. 다시 오는 이유 바(저장함·분기 `.ics`·주간 변동)는 부검표 아래 유지.
+- **디자인과 만듦새 +2.5 (v7 2.5/5)** — 휴대폰 **390×844 실제 화면 4장**을 README 최상단 표에 크게 배치(첫 화면·SNS 떡상 영수증·교차 부검·PNG 저장 상태) + 영수증 PNG 1080×1350 + `/design/` 갤러리 23장.
+- **핵심 기능 · GenRank 연결 · 안정성** — 전표 안 **바로 실행하기** 5버튼(영수증 PNG · 조건 링크 · 공식 요금 페이지 ↗ · 저장함 보관 · 분기 `.ics`) · 자료 옆 **GenRank 원문 인라인 링크 90개** · 주간 자동 갱신 워크플로 활성화 · README 최상단 API 경로 11종 표.
 
 ## 한눈에
 
-- **v7 교차 발견 1줄**: 공개 요금표에 월 $0로 적힌 15개 플랜 중 기본 조건(97.7GB)에서 실제 0원은 9개, 6개는 1,653~20,766원 — 무료 한도가 끝나는 첫 지점은 GCP Always Free 512회(1GB) → Render 2,560회(5GB) → 닷홈 무료 7,680회(15GB), 갱신은 IONOS Plus 14.00배($1→$14, 1,494→20,918원). 출처: GenRank.com(순위) · 공개 요금표 2026-12-24~25 확인.
-- **실제 데이터 발견 1줄**: GenRank API v2 응답 원문 30편 중 AI는 19편에서 '무료'라 했지만 같은 답변에 GB 숫자까지 말한 답변은 8편, '넘으면' 기준은 2편, 운영 보안 항목은 1편뿐 — 같은 주 순위는 닷홈 18→8위(+10) 급등, AI 순위와 내 조건 청구액의 반전 지수는 GitHub Pages +47 · Gabia −17이 가장 큽니다 (2026-52주 · 2026-12-20 측정 · 방법론 v7.2 · 출처: GenRank.com).
+- **v8 교차 발견 1줄**: AI 답변 30편 중 19편이 '무료'라 했지만 월 $0 표기 15개 플랜을 기본 97.7GB에 넣으면 실제 0원 9개·6개는 1,653~20,766원. 첫 화면 시나리오를 SNS 떡상(20만·390.6GB)으로 바꾸면 Render 86,424원·차단 3곳(Vercel Hobby·GitHub Pages·Azure SWA → Vercel Pro 95,015원), HN 1면(50만·976.6GB)이면 217,741원·Vercel Pro 226,331원. 갱신은 IONOS Plus $1→$14(1,494→20,918원, 14.00배). 조건 없는 0원은 Cloudflare Pages 1곳. 출처: GenRank.com · 2026-52주 · 2026-12-20 측정 · 요금 확인 2026-12-24~25.
+- **실제 데이터 발견 1줄**: GenRank API v2 응답 원문 30편 중 GB 숫자 8편 · '넘으면' 기준 2편 · 운영 보안 1편뿐, 정적 무료 플랫폼 본문 언급은 Cloudflare Pages 3편·GitHub Pages 1편·Vercel 0편. 같은 주 순위는 닷홈 18→8위(+10) 급등, 반전 지수는 GitHub Pages +47 · Gabia −17이 가장 큽니다.
 - **라이브**: https://kgyumin.github.io/deploy-bill/ · **소스**: https://github.com/kgyumin/deploy-bill
 
-### GenRank API v2 호출 경로 (README 상단 요약 — `scripts/fetch_genrank.mjs`가 실제로 부르는 것)
+### GenRank API v2 호출 경로 (README 상단 요약 — `scripts/fetch_genrank.mjs`가 실제로 부르는 것 · 11종)
 
 - **Base URL**: `https://www.genrank.com/api/v2` · `GET` 읽기 전용 · 모든 요청에 `language=ko` 자동 부착
 - **인증 헤더**: **`Authorization: Bearer <GENRANK_API_KEY>`** (`X-API-Key` 헤더는 쓰지 않습니다. 키 값은 저장소·화면·문서 어디에도 없고 실행 시 환경변수 또는 로컬 `.env`·GitHub Actions Secret에서만 읽습니다) · `Accept: application/json` · 요청 간 2초 간격, `429`를 받으면 `Retry-After`초 대기 후 최대 3회 재시도
@@ -87,7 +96,7 @@ npm run dev                               # http://localhost:4321 (빌드 산출
 | 7 | `/categories/services-hosting/history?weeks=9&top=15&language=ko` | 9주 카테고리 순위 추이 → 주간 변동 보드·반전 지수 |
 | 8 | `/categories/services-hosting/matrix?limit=50&language=ko` | AI 서비스별 언급 수(최근 4주) |
 | 9 | `/categories/services-hosting/citations?limit=20&urls=3&language=ko` | 카테고리 답변이 인용한 출처 |
-| 10 | `/questions/{slug}/results?language=ko` ×5 | 질문별 AI 답변 원문 → `answerAudit` 파생 카운트·≤100자 인용 |
+| 10 | `/questions/{slug}/results?language=ko` ×5 | 질문별 AI 답변 원문 → `answerAudit` 파생 카운트·≤100자 인용 (첫 화면 교차 부검 3행의 A면) |
 | 11 | `/questions/{slug}/history?weeks=9&language=ko` ×5 | 질문 주별·모델별 언급·순위 → 질문 점수·95% 신뢰구간 |
 
 질문 slug 5개: `hosting-best-general-2` · `hosting-best-general-3` · `web-hosting-providers-ko` · `hosting-choose-general` · `hosting-best-general`. 전체 요청·응답 표와 주간 갱신 절차는 아래 「3. 데이터 구조와 주간 갱신」에 있습니다.
@@ -96,26 +105,26 @@ npm run dev                               # http://localhost:4321 (빌드 산출
 
 | 경로 | 화면 |
 |---|---|
-| [`/`](https://kgyumin.github.io/deploy-bill/) | 첫 화면 — 히어로(누가·언제: 첫 배포 전날 1인 개발자·예비 창업자) → **월 청구액 전표·「다시 오는 이유」 바(저장함·분기 점검 .ics·주간 변동)·빠른 프리셋(바이럴 하루 5만 명)·계산기** → **v7 무료 함정** 교차 발견 3종 + 청구액 격차 → 실측 보드(GenRank API v2 주간 변동·반전 지수 → AI 답변 30편 해부 참고) → 발견 00~04 |
-| [`/free-traps/`](https://kgyumin.github.io/deploy-bill/free-traps/) | **v7 무료 함정 전수 표** — 월 $0 표기 15개 플랜(기본 0원 9·유료 6) · 무료 한도가 끝나는 지점 11개(TOP 3: 512·2,560·7,680회) · 팀원 5명 좌석 반전 51/55 · 요청 수 명시 4개 · 갱신가 반전 9개(IONOS Plus 14.00배) · AI 답변 30편 대조 |
-| [`/calc/`](https://kgyumin.github.io/deploy-bill/calc/) | 내 조건 계산기 — 조건 `localStorage` 자동 저장 · **내 조건·청구서 저장함(이전 저장본과 차액 비교·삭제·조건 불러오기)** · **분기별 요금 점검 `.ics`** |
-| [`/audit/`](https://kgyumin.github.io/deploy-bill/audit/) | AI 답변 30편 해부 — 19/30 → 8/30 → 2/30 → 1/30 · 질문×지표 표 · 100자 이내 근거 인용 9개 · 규칙과 한계 |
+| [`/`](https://kgyumin.github.io/deploy-bill/) | 첫 화면 — **v8 청구서 부검표**: 제목 → 타깃 한 줄 → 시나리오 탭 4개 → 부검표(A면 GenRank vs B면 공개 요금표 · 청구서 폭탄 금액 · 무료 표기 청구·한도 종료·차단 지점·갱신 폭탄 · 바로 실행하기 5버튼) → 교차 부검 3행 → 다시 오는 이유 바 → 접힘 세부 계산기(슬라이더·원장·저장함) → v7 무료 함정 교차 발견 → 실측 보드(주간 변동·반전 지수·AI 답변 30편 해부) → 발견 00~04 → GenRank 순위·질문·호스팅 |
+| [`/free-traps/`](https://kgyumin.github.io/deploy-bill/free-traps/) | **무료 함정 전수 표** — 월 $0 표기 15개 플랜 · 한도 종료 11개(512·2,560·7,680회) · 팀원 5명 51/55 · 갱신 9개(IONOS Plus 14.00배) · AI 답변 30편 대조 · 각 행 옆 GenRank 원문 링크 |
+| [`/calc/`](https://kgyumin.github.io/deploy-bill/calc/) | 내 조건 계산기 — 조건 `localStorage` 저장 · **저장함(이전 저장본과 차액 비교)** · **분기별 요금 점검 `.ics`** (첫 화면 「내 저장함에 보관」과 같은 저장소) |
+| [`/audit/`](https://kgyumin.github.io/deploy-bill/audit/) | AI 답변 30편 해부 — 19/30 → 8/30 → 2/30 → 1/30 · 질문×지표 표 · 100자 이내 근거 인용 9개 |
 | [`/weekly/`](https://kgyumin.github.io/deploy-bill/weekly/) | 주간 순위 변동 2026-51→52 · 질문별 변동 · 지난 방문 비교 · `.ics` 2종 |
 | [`/reversal/`](https://kgyumin.github.io/deploy-bill/reversal/) | 반전 지수 — AI 순위 vs 내 조건 월 청구액 순위 |
 | [`/kit/`](https://kgyumin.github.io/deploy-bill/kit/) | 다음 동작 키트 — 보안 헤더 4종 · `.md` 결재 보고서 · 공유 카드 PNG · 조건 URL |
 | [`/traffic/viral-100k/`](https://kgyumin.github.io/deploy-bill/traffic/viral-100k/) | 바이럴 하루 5만 명 — 무료 3곳 차단 · Cloudflare Pages 0원 · 이 사이트 97.7% 자기참조 |
 | [`/sources/`](https://kgyumin.github.io/deploy-bill/sources/) | 출처·기준일 + **GenRank API v2 호출 경로 표**(`Authorization: Bearer`, 키 값 없음) |
-| [`/design/`](https://kgyumin.github.io/deploy-bill/design/) | 모바일 실측 — 390×844 스크린샷 15장(저장함·차액 비교·v7 무료 함정 포함) · 320~1440px 가로 넘침 0 · 최소 글꼴 11px · 44px 터치 대상 · 전 페이지 메타 표 |
+| [`/design/`](https://kgyumin.github.io/deploy-bill/design/) | 모바일 실측 — 390×844 스크린샷 18장 + 영수증 PNG 1080×1350 + 데스크톱 4장 · 320~1440px 가로 넘침 0 · 최소 글꼴 11px · 44px 터치 0 · 전 페이지 메타 표 |
 
 ### 실행 · 테스트 (Node 22 · 3줄 실행은 위 참고)
 
 ```bash
-npm test          # 66/66 통과 — 계산 15 · 호스팅 5 · 답변 해부 7 · 주간 6 · 반전 4 · 키트 4 · 첫 화면 실측 8 · 저장함·차액 비교·.ics 7 · 무료 함정·v7 교차 10
+npm test          # 78/78 통과 — 계산 15 · 호스팅 5 · 답변 해부 7 · 주간 6 · 반전 4 · 키트 4 · 첫 화면 실측 8 · 저장함·차액·.ics 7 · 무료 함정 10 · v8 부검표 12
 SITE_URL=https://kgyumin.github.io BASE_PATH=/deploy-bill npm run build   # astro build → meta-table → verify PASS
-BASE_PATH=/deploy-bill python3 scripts/measure.py   # Playwright 실측 + screens/·design 갤러리 + downloads/deploy_bill_v7_*.png
+BASE_PATH=/deploy-bill python3 scripts/measure.py   # Playwright 실측 + screens/·design 갤러리 + downloads/deploy_bill_v8_*.png
 ```
 
-- 390×844 갤러리 15장 + 320·430 대조 2장: [`docs/screens/`](docs/screens/)·[`public/screens/`](public/screens/) · 웹 갤러리 [`/design/`](https://kgyumin.github.io/deploy-bill/design/) · README 대표 8장: [`screens/`](screens/).
+- 대표 8장은 [`screens/`](screens/), 전체 갤러리 23장 + 대조 2장은 [`docs/screens/`](docs/screens/)·[`public/screens/`](public/screens/) · 웹 갤러리 [`/design/`](https://kgyumin.github.io/deploy-bill/design/).
 - `npm run build`를 로컬 기본값(`site=https://deploy-bill.github.io`, `base=/`)으로 실행해도 그대로 PASS합니다. GitHub Pages용은 `SITE_URL=https://kgyumin.github.io BASE_PATH=/deploy-bill`을 붙입니다. 캡처·실측 스크립트 `scripts/measure.py`는 Playwright Chromium(Python)이 필요합니다.
 
 ---
@@ -125,6 +134,7 @@ BASE_PATH=/deploy-bill python3 scripts/measure.py   # Playwright 실측 + screen
 | 기능 | 주소 | 내용 |
 |---|---|---|
 | 메인 계산기 | `/` | 기본 시나리오(월 방문 5만·2MB = 97.7GB·DB 없음·1인)가 미리 계산된 전표 + 실시간 계산기 |
+| **v8 청구서 부검표** | `/` | 첫 화면: 원클릭 시나리오 탭 4개(개인 블로그 1만·사이드 오픈 5만·SNS 떡상 20만·HN/커뮤니티 1면 50만) → A면 GenRank AI 말 vs B면 공개 요금표 청구서 · 청구서 폭탄 금액(3,322/20,766/86,424/217,741원)·차단 지점·갱신 폭탄 · **바로 실행하기**(영수증 PNG 1080×1350·조건 링크·공식 요금↗·저장함 보관·분기 .ics) · 교차 부검 3행(19/30·13/30·3·1·0) |
 | 내 조건 계산기 | `/calc/` | 방문(로그 슬라이더)·페이지 MB·스토리지·DB·팀원·카드 수수료·첫 결제/갱신가·부가세 10%·설치비. 조건은 localStorage 저장 |
 | **내 조건·청구서 저장함 (v6)** | `/`, `/calc/` | `localStorage`에 조건+고른 플랜의 월 청구액 스냅샷 저장(최대 10개·저장 시각·삭제·조건 불러오기). 직전 저장본과 차액 비교(예: 닷홈 무료 5,455원 → 바이럴 11,901원 +6,446원) · **분기별 요금 점검 `.ics`**(저장 조건·예상 금액을 메모에 담은 캘린더 파일을 브라우저에서 생성, 이메일·연락처 수집 0) |
 | 호스팅 20곳 | `/host/`, `/host/{id}/` | GenRank 순위 + 공개 요금표(19곳 전체 확인 + Cafe24 최저가만) + 기본 시나리오 청구액 + 직접 할 보안 항목 + 주의점 |
@@ -157,13 +167,13 @@ Node 22 기준 (Astro 5.18 · TypeScript).
 ```bash
 cd projects/deploy-bill
 npm ci
-npm test          # 계산 엔진 15 + 호스팅 데이터 5 + 답변 해부 7 + 주간 변동 6 + 반전 지수 4 + 키트 4 + 첫 화면 실측 8 + 저장함·차액 비교·.ics 7 + 무료 함정·v7 교차 10 = 66개 (node --experimental-strip-types --test)
+npm test          # 계산 엔진 15 + 호스팅 데이터 5 + 답변 해부 7 + 주간 변동 6 + 반전 지수 4 + 키트 4 + 첫 화면 실측 8 + 저장함·차액 비교·.ics 7 + 무료 함정 10 + v8 부검표 12 = 78개 (node --experimental-strip-types --test)
 npm run dev       # http://localhost:4321
 npm run build     # astro build → scripts/meta-table.mjs(/design/ 전 페이지 메타 표) → scripts/verify.mjs
 npm run preview   # http://127.0.0.1:4321  (dist/ 정적 프리뷰)
 
 # 모바일·데스크톱 실측 + 스크린샷 (Playwright Chromium · Python)
-BASE_PATH=/deploy-bill python3 scripts/measure.py   # → src/data/design-metrics.json · public/screens/ · docs/screens/ · screens/ · downloads/deploy_bill_v7_*.png (v6 저장함 실동작 + v7 확인 포함)
+BASE_PATH=/deploy-bill python3 scripts/measure.py   # → src/data/design-metrics.json · public/screens/ · docs/screens/ · screens/ · downloads/deploy_bill_v8_*.png (v6 저장함 실동작 + v8 확인 포함)
 ```
 
 - `npm run build` 마지막에 `scripts/verify.mjs`가 돌면서 페이지 수·sitemap·첫 HTML 핵심 숫자·고유 title/description·og:image 파일·깨진 링크·`grk_` 키 패턴 0건·CSS gradient 0건을 검사합니다. 실패 시 exit 1.
@@ -187,7 +197,7 @@ src/data/
 - **CORS 우회**: GenRank API는 CORS 헤더가 없으므로 브라우저에서 절대 호출하지 않습니다. 데이터는 빌드 시점 JSON 스냅샷(`src/data/`)이고, 화면은 정적 HTML로 렌더됩니다. 클라이언트 JS는 계산과 localStorage만 다룹니다.
 - **답변 해부(answerAudit)**: `scripts/fetch_genrank.mjs`가 `/questions/{slug}/results`의 응답 원문(`response_text`) 30편을 수집 시점에 `scripts/audit-rules.mjs` 규칙으로 세어 파생 카운트(`metrics`·`subKeywords`·`perQuestion`)와 100자 이내 근거 인용(`evidence`)만 스냅샷에 넣습니다. 원문 전체는 저장·커밋·배포하지 않습니다. 규칙은 `tests/audit.test.ts`로 고정(무료 19 · 무료+GB 8 · GB+초과기준 2 · 운영보안 1 · Vercel 본문 0 · GitHub Pages 1 · Cloudflare Pages 3).
 - **API 키 노출 0**: `GENRANK_API_KEY`는 `scripts/fetch_genrank.mjs`가 실행될 때 환경변수(또는 로컬 `.env`)에서만 읽습니다. 스크립트는 응답을 필드 화이트리스트로 정규화하고 `authorization/api_key/token/secret` 키와 `grk_` 패턴을 제거합니다. `.env.example` 외에 키 리터럴 0건, `dist/` 전체 `grk_` 0건(verify 자동 검사).
-- **주간 갱신**: `.github/workflows-template/weekly-snapshot.yml`(→ `.github/workflows/`에 복사해 사용) — 매주 **월요일 06:30 KST**(`cron: '30 21 * * 0'`, 일요일 00:00 KST 측정 완료 후·일요일 일일 한도 회피) ① `GET /runs`로 새 완료 주차 확인 ② 새 주차가 있으면 질문 5개 등 재수집 ③ `src/data/snapshot-YYYY-WW.json` 저장·`current.json` 갱신 ④ 키 패턴 grep 가드 ⑤ 변경 시 커밋·푸시 ⑥ `npm run build` 검증. 실패하면 이전 스냅샷 유지 + `current.json.stale=true` → 화면 상단 스테일 배지(예시: `/states/stale/`).
+- **주간 갱신**: **`.github/workflows/weekly-genrank-sync.yml`** (같은 파일이 `.github/workflows-template/`에도 있음) — 매주 **월요일 07:00 KST**(`cron: '0 22 * * 0'`, 일요일 22:00 UTC) + `workflow_dispatch`: ① `secrets.GENRANK_API_KEY`로 `node scripts/fetch_genrank.mjs` → `src/data` 스냅샷 갱신(새 완료 주차 확인·질문 5개 재수집·`current.json` 갱신) ② 키 패턴 grep 가드 ③ `npm test` ④ `npm run build`(verify PASS) ⑤ 변경 시 `main` 커밋·푸시 ⑥ `peaceiris/actions-gh-pages`로 `dist`를 `gh-pages`에 배포. 실패하면 이전 스냅샷 유지 + `current.json.stale=true` → 스테일 배지(예시: `/states/stale/`).
 - 수동 실행: `GENRANK_API_KEY=grk_... node scripts/fetch_genrank.mjs [--dry-run] [--force] [--out src/data]`. 429를 받으면 `Retry-After`초 대기 후 최대 3회 재시도(즉시 재시도 없음), 요청 간 2초 간격.
 - `deploy.yml`은 `main` 푸시 시 `npm test → npm run build → GitHub Pages 배포`, `ci.yml`은 PR 빌드 검증입니다. (현재 공개 배포는 `gh-pages` 브랜치의 정적 산출물로 서빙됩니다.)
 
@@ -293,49 +303,47 @@ src/data/
 
 ---
 
-## 6. 심사 항목 ↔ 화면/코드 대응표
+## 6. 심사 항목 ↔ 화면/코드 대응표 (v8)
 
 | 심사 항목(각 10점) | 화면 | 코드·파일 |
 |---|---|---|
-| **독창성** — 감점 4형식(순위 대시보드·AI 추천 점검 리포트·AI별 비교·챗봇) 아님, 입력마다 결과가 다름, "이런 것도 되는구나" | **v7 무료 함정 교차 발견**: 공개 요금표 월 $0 표기 15개 중 기본 조건 0원 9개·유료 6개(1,653~20,766원) · 무료 한도 첫 지점 GCP 512회→Render 2,560회→닷홈 7,680회 · 갱신 IONOS Plus 14.00배 · 팀원 5명 51/55 좌석 초과 · AI 답변 30편 대조(`/free-traps/`) + **v4 첫 화면 실측 보드**: AI 답변 30편 해부 4단 깔때기(19→8→2→1) + 근거 인용 2개 · 주간 순위 변동 미니 보드 · 반전 지수 요약 바(GitHub Pages +47·Vercel +19 vs Gabia −17·Cafe24 −8) → 발견 00~04 · 조건 공유 URL `?v=…` | `src/pages/index.astro`, `src/pages/free-traps.astro`, `src/lib/free-traps.ts`, `src/lib/home-proof.ts`, `src/pages/audit.astro`, `src/pages/reversal.astro`, `src/pages/traffic/[slug].astro`, `src/lib/settle.ts` |
-| **데이터의 새 쓰임** — 다른 데이터(가격·환율·VAT·영업일 대신 보안 노동) 결합, 핵심 결과가 GenRank 응답에서, 서비스 아니면 모르는 사실 | **v7 교차 분석 `/free-traps/`**: GenRank API v2 응답 30편의 '무료' 19편·갱신 13편·정적 무료 4곳 본문 언급(Cloudflare Pages 3·GitHub Pages 1·Vercel 0)을 공개 요금표 15개 플랜의 한도·초과단가·갱신가와 대조 → 무료가 끝나는 지점·갱신 배수·약관 조건 · **첫 화면(`/`)** 에 `answerAudit` 4수·근거 인용 2개·주간 변동·반전 지수 직접 노출 · 가격×환율×부가세×보안 항목 수 결합 | `src/data/snapshot-2026-52.json`(answerAudit), `src/data/hosts.json`, `src/lib/free-traps.ts`, `scripts/audit-rules.mjs`, `src/lib/home-proof.ts`, `src/lib/weekly.ts`, `src/lib/reversal.ts`, `src/lib/catalog.ts` |
-| **사용자와 문제** — 한 순간·한 줄·설명 없이 첫 화면에서 사용·다시 찾아올 이유 | "첫 사이드 프로젝트·가게 홈페이지를 무료 호스팅에 올리기 전날, 1인 개발자·예비 창업자의 청구서" / **첫 화면 전표 바로 아래 「다시 오는 이유」 바** — 내 조건·청구서 저장함(재방문 차액 비교) · 분기별 요금 점검 `.ics` · 주간 요금 변동(매주 월 `.ics`) 링크 3개 / **첫 화면 주간 변동 미니 보드 + 매주 월 07:00 `.ics`** / **주간 변동 보드 `/weekly/`** · **지난 방문 스냅샷 대비 배지**(localStorage) · **캘린더 `.ics` 2종** · 상태 화면·`/week/2026-52/` | `index.astro`, `src/components/Calculator.astro`, `src/scripts/calc.ts`, `src/scripts/weekly.ts`, `src/pages/weekly.astro`, `public/downloads/*.ics` |
-| **핵심 기능** — 실제 데이터로 의미 있는 결과, 입력에 따라 달라짐, 바로 할 일이 화면에서 이어짐 | 계산기 입력 → 55개 플랜 실시간 갱신 → **다음 동작 키트 `/kit/`**: 보안 헤더 설정 4종(`vercel.json`·`_headers`·`netlify.toml`·`nginx-security-headers.conf`) 복사·다운로드(GitHub Pages 제약 명시) · `.md` 결재 보고서 복사·다운로드(현재 조건·상위 5플랜·남은 보안 리스크) · **공유 카드 PNG 1080×1350** · **조건 공유 URL `?v=…`** 복사·복원 | `src/scripts/calc.ts`, `src/components/Calculator.astro`, `src/lib/report.ts`, `src/lib/kit-snippets.ts`, `src/pages/kit.astro`, `src/pages/reports/deploy-bill-default.md.ts`, `src/pages/kit/files/[file].ts` |
-| **디자인과 만듦새** — 금지 AI 디자인 0, 서비스 전용 문구, 모바일 완성도 | 전표(영수증) 테마: 종이 #f4f1e8·먹색·입금 초록 하나, IBM Plex Sans KR/Mono 자체 호스팅, tabular-nums, 도장 "무료 한도 내"·"무료 한도 97.7% 소진". **README 최상단 실제 캡처 8장(`screens/` — 모바일 390×844 4장·데스크톱 1440×900 4장) + 디자인 실측 표 + 3줄 로컬 실행 안내** · **`/design/` 실측 증거 페이지**: 스크린샷 15장(v6 저장함·v7 무료 함정 포함) · 폭별 실측 표(320·360·390·412·430·1440 × 60쪽=360회) · 팔레트 대비비 · 금지 AI 디자인 6요소 0건 · `.revisit-bar`·`.trap-table` 컴포넌트 | `src/styles/global.css`, `src/pages/design.astro`, `src/data/design-metrics.json`, `screens/`, `README.md`, `scripts/measure.py`, `scripts/verify.mjs` |
-| **검색 노출** — noindex 없음, 첫 HTML에 내용, 페이지별 title·description·og:image, 브랜드/카테고리/질문별 주소 | 61쪽 전부 SSG(첫 HTML에 금액·순위·표 포함), 고유 title 61/61·description 61/61·OG PNG 61장·canonical·hreflang, `sitemap-index.xml`(60 URL)·`robots.txt` Allow, JSON-LD(WebApplication·FAQPage·BreadcrumbList·Dataset), **전 페이지 메타 표** `/design/`(`scripts/meta-table.mjs`가 빌드 후 자동 생성, 60쪽) | `src/layouts/Base.astro`, `src/pages/og/[slug].png.ts`, `src/lib/seo.ts`, `scripts/meta-table.mjs`, `scripts/verify.mjs` |
-| **GenRank.com 연결** — 데이터 옆 원문 링크·측정 주·저장·주간 갱신 | 모든 수치 옆 `출처: GenRank.com` 링크 + "2026-52주 · 2026-12-20 측정 · 방법론 v7.2", 질문·브랜드·카테고리 원문 `/q/`·`/e/`·`/c/` 링크, 질문 페이지마다 **AI 답변 해부 배지**, `snapshot-2026-52.json` 저장(answerAudit 포함), `fetch_genrank.mjs`+Actions 주간 갱신, 스테일 배지 | `src/layouts/Base.astro`, `src/lib/catalog.ts`, `src/pages/q/[slug].astro`, `scripts/fetch_genrank.mjs`, `.github/workflows-template/weekly-snapshot.yml` |
-| **안정성** — 키 비노출, 빈 결과·느림·오류 안내, README | 키는 스크립트 환경변수만·화이트리스트·grep 가드, 상태 4종 `/states/*` + 계산기 인라인 상태 체험 토글, **README 최상단 3줄 로컬 실행·검증(`git clone`→`npm install`→`npm test`→`npm run build`→`npm run dev`) + 디자인 실측 표 + 실제 스크린샷 8장**, 테스트 66/66·verify PASS | `scripts/fetch_genrank.mjs`, `src/pages/states/[mode].astro`, `src/components/Calculator.astro`, `src/scripts/calc.ts`, `scripts/verify.mjs`, `README.md` |
-| **확산(인기상)** | 공개 저장소 https://github.com/kgyumin/deploy-bill · 라이브 https://kgyumin.github.io/deploy-bill/ · 공유 카드 PNG(1080×1350)·조건 공유 URL·스크린샷 · **시연 영상 v3** `downloads/deploy_bill_demo_60s_v3.mp4`(60.7초·1920×1080·25fps·자체 합성 BGM·무내레이션·개인정보 0) · 16컷 컨택트시트 `downloads/deploy_bill_demo_v3_contactsheet.jpg` (YouTube 업로드·제출은 아직) | — |
+| **독창성** — 감점 4형식(순위 대시보드·AI 추천 점검 리포트·AI별 비교·챗봇) 아님, 입력마다 결과가 다름, "이런 것도 되는구나" | **v8 「청구서 부검표 (AI Answer vs Real Bill Autopsy)」**: 첫 화면 제목 `AI 말 믿고 올렸다가 터진 청구서` + 타깃 한 줄 + **원클릭 시나리오 탭 4개**(개인 블로그 1만·사이드 오픈 5만·SNS 떡상 20만·HN/커뮤니티 1면 50만) → 탭 1번에 A면 AI 말(카페24 167.4) vs B면 실제 청구서·**청구서 폭탄 금액**(3,322→20,766→86,424→217,741원)·차단 3곳·갱신 14.00배가 영수증으로 반전 + **영수증 PNG 1080×1350**·조건 공유 URL(`?scenario=sns&v=200000&mb=2`) | `src/components/AutopsyHero.astro`, `src/scripts/autopsy.ts`, `src/lib/autopsy.ts`, `src/pages/index.astro`, `src/styles/global.css` |
+| **데이터의 새 쓰임** — 다른 데이터 결합, 핵심 결과가 GenRank 응답에서, 서비스 아니면 모르는 사실 | **첫 화면 「AI 답변 30편 × 실제 요금표 교차 부검」 3행**: `'무료'` 19/30 ↔ $0 표기 15개 중 6개는 1,653~20,766원 · 갱신 13/30 ↔ IONOS Plus 14.00배(1,494→20,918원) · 정적 3·1·0 ↔ Cloudflare 17위(35.5)·Vercel 27위(18.0)·GitHub Pages 50위 밖 + Vercel Pro 95,015/226,331원 · 각 행에 GenRank API v2 응답 인용(≤100자)·**`apiSynced: true`·호출 경로 11종 배지** · `/free-traps/` 전수 표 · `answerAudit` 4수 | `src/lib/autopsy.ts`(`buildCrossRows`), `src/data/snapshot-2026-52.json`(answerAudit), `src/data/hosts.json`, `src/lib/free-traps.ts`, `scripts/audit-rules.mjs` |
+| **사용자와 문제** — 한 순간·한 줄·설명 없이 첫 화면에서 사용·다시 찾아올 이유 | 제목 `AI 말 믿고 올렸다가 터진 청구서` + 타깃 `첫 배포 전날 밤, 트래픽 터지면 얼마 나올까?` + 대상 `1인 개발자·예비 창업자` · **첫 화면 844px 안**에 탭(264–319px)·폭탄 금액(587–678px)·첫 실행 버튼(713–757px) · 설명·슬라이더·원장은 **접힘 「세부 조건 직접 조정」** · 「다시 오는 이유」 바(저장함·분기 `.ics`·주간 변동) 유지 | `src/pages/index.astro`, `src/components/AutopsyHero.astro`, `src/components/Calculator.astro`, `src/scripts/calc.ts`, `src/scripts/weekly.ts` |
+| **핵심 기능** — 실제 데이터로 의미 있는 결과, 입력에 따라 달라짐, 바로 할 일이 화면에서 이어짐 | 전표 안 **바로 실행하기** 5버튼: ① 영수증 PNG 저장(Canvas 1080×1350) ② 조건 링크 복사(`?scenario=…&v=…&mb=…`) ③ **공식 요금 페이지 ↗**(Cloudflare Pages 공식) ④ 내 저장함에 보관(localStorage·저장함 차액 비교와 공유) ⑤ 분기 점검 `.ics` · 조건 탭 4개에 청구액·차단·갱신 반전 · `/kit/` 보안 헤더 4종·`.md` 결재 보고서 | `src/scripts/autopsy.ts`, `src/lib/autopsy.ts`, `src/lib/bills.ts`, `src/components/AutopsyHero.astro`, `src/scripts/calc.ts`, `src/pages/kit.astro` |
+| **디자인과 만듦새** — 금지 AI 디자인 0, 서비스 전용 문구, 모바일 완성도 | 전표 테마: 종이 #f4f1e8·먹색·입금 초록·도장 붉은색, IBM Plex 자체 호스팅, tabular-nums. **README 최상단 휴대폰 390×844 실제 화면 4장**(첫 화면·SNS 떡상·교차 부검·PNG 저장 상태) + 영수증 PNG 1080×1350 + 데스크톱 4장 + 디자인 실측 표 + 3줄 실행 · **`/design/`**: 스크린샷 23장 · 폭별 실측 표(6폭×60쪽=360회) · 팔레트 대비비 · 금지 AI 디자인 6요소 0건 | `src/styles/global.css`, `src/pages/design.astro`, `src/data/design-metrics.json`, `screens/`, `README.md`, `scripts/measure.py`, `scripts/verify.mjs` |
+| **검색 노출** — noindex 없음, 첫 HTML에 내용, 페이지별 title·description·og:image, 브랜드/카테고리/질문별 주소 | 61쪽 전부 SSG(첫 HTML에 탭·부검표 숫자·교차 부검 3행 포함), 고유 title 61/61·description 61/61·OG PNG 61장·canonical·hreflang, `sitemap-index.xml`(60 URL)·`robots.txt` Allow, JSON-LD(WebApplication·FAQPage·BreadcrumbList·Dataset), 전 페이지 메타 표 `/design/` | `src/layouts/Base.astro`, `src/pages/og/[slug].png.ts`, `src/lib/seo.ts`, `scripts/meta-table.mjs`, `scripts/verify.mjs` |
+| **GenRank.com 연결** — 데이터 옆 원문 링크·측정 주·저장·주간 갱신 | 첫 화면 **GenRank 원문 인라인 링크 90개**(교차 부검 각 행 `GenRank 질문/카테고리/브랜드 원문 ↗` · 부검표 A면 `GenRank 원문 ↗` · 무료 함정 카드·실측 보드·발견·질문 5개·호스팅 20곳 행 옆) · `/free-traps/` 표 각 행 옆 `GenRank 원문 ↗` · `2026-52주 · 2026-12-20 측정 · 출처: GenRank.com` · **주간 자동 갱신 워크플로 `.github/workflows/weekly-genrank-sync.yml`**(`cron: '0 22 * * 0'` = 월 07:00 KST · `workflow_dispatch` · `secrets.GENRANK_API_KEY` · 스냅샷→테스트→빌드→main 커밋→gh-pages 배포) | `src/components/AutopsyHero.astro`, `src/lib/autopsy.ts`, `src/pages/index.astro`, `src/pages/free-traps.astro`, `scripts/fetch_genrank.mjs`, `.github/workflows/weekly-genrank-sync.yml`, `.github/workflows-template/weekly-genrank-sync.yml` |
+| **안정성** — 키 비노출, 빈 결과·느림·오류 안내, README | 키는 스크립트 환경변수만·화이트리스트·grep 가드(워크플로에 키 값 0), 상태 4종 `/states/*` + 계산기 인라인 상태 체험, **README 최상단 3줄 로컬 실행·제한(`git clone`→`npm install`→`npm test` 78/78→`npm run build`→`npm run dev`) + GenRank API v2 호출 경로 11종 표(`Authorization: Bearer <GENRANK_API_KEY>`) + 디자인 실측 표 + 실제 스크린샷 8장**, 테스트 78/78·verify PASS | `scripts/fetch_genrank.mjs`, `src/pages/states/[mode].astro`, `src/components/Calculator.astro`, `src/scripts/calc.ts`, `scripts/verify.mjs`, `README.md` |
+| **확산(인기상)** | 공개 저장소 https://github.com/kgyumin/deploy-bill · 라이브 https://kgyumin.github.io/deploy-bill/ · **영수증 PNG 1080×1350**(`?scenario=` 공유 URL 포함)·조건 공유 URL·교차 부검·스크린샷 · **시연 영상 v3** `downloads/deploy_bill_demo_60s_v3.mp4`(60.7초·1920×1080·25fps·자체 합성 BGM·무내레이션·개인정보 0) | — |
 
 ---
 
-## 7. 검증 결과 (2026-12-29 로컬 · v7)
+## 7. 검증 결과 (2026-12-30 로컬 · v8)
 
 ### `npm run build` (Astro build → meta-table → verify) — PASS
 - 정적 HTML **61쪽**(색인 대상 60쪽 + 404), `dist/og/*.png` **61장**, sitemap-0.xml **60 URL**, `robots.txt` Allow + Sitemap
-- 첫 HTML(JS 없이) 핵심 문자열 34개 항목(32쪽) 확인 — 신규 `/free-traps/`(`무료 함정`·`월 $0 표기 15개`·`실제 0원`·`512회`·`2,560회`·`7,680회`·`14.00배`·`20,766원`·`17,329원`·`8,543원`·`5,455원`·`1,653원`·`51/55`·`19/8/2/13`) · `/`에는 첫 화면 실측 보드·v7 무료 함정 문자열(`다시 오는 이유`·`무료 함정`·`월 $0 표기 15개`·`512회`·`14.0배`·`/free-traps/`) · `/sources/`에는 `Authorization: Bearer`·`X-API-Key`·`/categories/services-hosting/history?weeks=9&top=15`·`/questions/{slug}/results`·`language=ko`
+- 첫 HTML(JS 없이) 핵심 문자열 확인 — `/`에 **v8 부검표 문자열 26종**(`청구서 부검표`·`AI 말 믿고 올렸다가 터진 청구서`·`첫 배포 전날 밤, 트래픽 터지면 얼마 나올까?`·시나리오 4개·`교차 부검`·`19/30`·`13/30`·`3·1·0`·`20,766원`·`86,424원`·`217,741원`·`95,015원`·`226,331원`·`바로 실행하기`·`영수증 PNG 저장`·`조건 링크 복사`·`Cloudflare Pages 공식 요금`·`내 저장함에 보관`·`분기 점검 .ics`·`GenRank API v2`·`apiSynced: true`·`호출 경로 11종`·`scenario=sns&v=200000&mb=2`) + 기존 실측 보드·무료 함정 문자열 · `/free-traps/`·`/sources/` 검사 유지
+- **v8 가드레일**: 첫 화면 `GenRank 원문` 링크 **90개(>=40)** · 교차 부검 3행 · 원클릭 시나리오 탭 4개 · 주간 자동 갱신 워크플로 파일 존재
 - 고유 `<title>` 61/61, 고유 `description` 61/61, `og:image` 누락 0·파일 누락 0, canonical 누락 0, JSON-LD 없는 페이지 0, noindex는 `404.html`만
 - 이모지 0 · 깨진 내부 링크 0 · 깨진 정적 자산 0 · `grk_` 키 0 · API 키 리터럴 0 · CSS `gradient(` 0 · HTML 인라인 gradient 0 · 외부 이미지 `<img>` 0
-- 잔존 문구 `스냅샷 예시 / API 연동 예정` 0건 · 산출물 확인(`/reports/deploy-bill-default.md`, `/kit/files/*` 4종, `/downloads/*.ics` 2종, `/pages-meta.json` 60쪽, `screens/*.png` 17장)
 - `answerAudit` 가드: totalAnswers 30 · 핵심 4수(19·8·2·1) · 근거 인용 9개 모두 ≤100자(최대 100자) · `response_text` 원문 키 없음
 
-### 단위 테스트 — 66/66 통과
-`npm test` (Node 22 `--experimental-strip-types --test`) — 계산 엔진 15 + 호스팅 데이터 5 + **답변 해부 7** + **주간 변동 6** + **반전 지수 4** + **키트 4** + **첫 화면 실측 8** + **v6 저장함·차액 비교·.ics 7** + **v7 무료 함정·교차 10**(`tests/free-traps.test.ts`: 월 $0 표기 15개 중 실제 0원 9개·유료 6개(20,766/17,329/8,543/5,455/1,653원) · 조건 없는 0원 4곳 중 약관 제한 3곳·제한 없는 1곳(Cloudflare Pages) · 무료 한도 TOP 3(512·2,560·7,680회)·cliffs 11개 · 바이럴 195.3GB 3곳 차단·청구액 · 갱신 9개(IONOS Plus 14.00배 1,494→20,918원·Hostinger 4.26/3.68/3.25배·NCP 0→13,000원) · 팀원 5명 51/55 좌석 초과·좌석 무제한 4개·최저 29,882원 · 요청 수 명시 4개 · AI 답변 30편 대조(무료 19·갱신 13·Cloudflare Pages 본문 3·GitHub Pages 1·Vercel 0·카테고리 17/27/50위 밖) · 공식 조건 라벨 15+4개의 hosts.json 원문 포함 검사 · UI·OG·verify 배선 · README 최상단 스크린샷 8장 파일 존재·디자인 실측 표·3줄 실행)
+### 단위 테스트 — **78/78** 통과
+`npm test` (Node 22 `--experimental-strip-types --test`) — 계산 엔진 15 + 호스팅 데이터 5 + 답변 해부 7 + 주간 변동 6 + 반전 지수 4 + 키트 4 + 첫 화면 실측 8 + 저장함·차액 비교·.ics 7 + 무료 함정 10 + **v8 부검표 12**(`tests/autopsy.test.ts`: 시나리오 4개·공유 쿼리 · API 배지(`apiSynced:true`·11종·19회·30편·55플랜·20곳) · 블로그 3,322원/유료 4 · 사이드 20,766원/유료 6 · SNS 86,424원/유료 8/차단 3곳→Vercel Pro 95,015원 · HN 217,741원/Vercel Pro 226,331원 · A면 Cafe24 167.4·495원~ vs B면 Cloudflare Pages 0원·한도 종료 512/2,560/7,680회·갱신 IONOS Plus 14.00배(1,494→20,918원) · 교차 부검 3행(19/30·13/30·3·1·0) 수치·인용 ≤100자·GenRank 원문 URL·측정 주 · 저장함 요약 = `createSavedBill` 일치 · UI 배선(탭·PNG·공유·공식 링크·저장함·.ics·교차 행) · 워크플로 YAML(`cron: '0 22 * * 0'`·`workflow_dispatch`·`secrets.GENRANK_API_KEY`·`npm test`·`npm run build`·`gh-pages`) · JSON 직렬화)
 
-### 브라우저 실측 (Playwright Chromium, 로컬 `dist/` 프리뷰 · `scripts/measure.py`)
-- **60개 페이지 × 6개 폭(320·360·390·412·430·1440px) = 360회 측정**: 가로 넘침 **0회** · 최소 글꼴 **11px** · 44px 미만 터치 대상 **0개**(전 폭) · 콘솔 오류 **0** · 페이지 오류 **0** — v7 `/free-traps/`·첫 화면 「다시 오는 이유」 바·무료 함정 교차 카드 포함
-- **v7 확인 PASS**: 첫 화면 `.revisit-bar` 링크 3개(내 조건·청구서 저장함 / 분기별 요금 점검 .ics / 주간 요금 변동) · `/free-traps/` 전수 표 **15행**·무료 한도 표 **11행** · 첫 프리셋 줄 390×844 `778–822px` · 1440×900 `718–762px` (뷰포트 안)
-- **v6 저장함 실동작 검증 PASS (390×844, 유지)**: `/calc/`에서 `localStorage` 초기화 → 플랜 선택 `dothome-free` → 「이 조건·청구서 저장」(5,455원, 첫 저장본) → 빠른 프리셋 「바이럴 하루 5만 명」 → 비교 문장에 `+6,446원`·`무료 한도 초과 0곳 → 3곳` → 두 번째 저장(11,901원, `직전 저장본 대비 +6,446원`) → **새로고침 뒤에도 저장본 2개 유지** → 「분기별 요금 점검 .ics」 다운로드(`deploy-bill-quarterly-reminder.ics` 1,018자(UTF-8 1,328B)) → 1개 삭제 → 모두 삭제 → 콘솔 오류 0
-- **첫 화면 실측 위치 (v7)**: 390×844 — 히어로 241–365px · 전표 375–629px · 다시 오는 이유 635–676px · 계산기 머리 697–749px · 첫 프리셋 줄 778–822px(완전 노출) · 슬라이더 955px~ / 1440×900 — 전표 359–600px · 다시 오는 이유 606–637px · 프리셋 718–762px · 슬라이더 843–887px(뷰포트 900 이내). 좌표는 `src/data/design-metrics.json` `firstScreen`에 기록
-- **인터랙션(유지)**: 계산기 인라인 상태 토글 4종 · 모바일 원장 접기(8행↔55행) · 조건 URL 복원 · `.md` 보고서 다운로드 · 공유 카드 PNG 다운로드 · 지난 방문 배지 · `/weekly/` 지난 방문 패널 · `/kit/` 탭 전환·복사 · `/audit/` 근거 카드 9개 · `/design/` 메타 표 60행
-- 질문 5개 복사 버튼 · 체크박스·세그먼트·내비·행 링크·원장 호스트 링크(모바일 44×44) · `.revisit-bar` 인라인 문장 링크 등 주요 조작 요소 최소 44px(인라인 문장 링크는 실측 제외 기준)
+### 브라우저 실측 (Playwright Chromium, 로컬 `dist/` 프리뷰 · `scripts/measure.py`) — 2026-12-30
+- **60개 페이지 × 6개 폭(320·360·390·412·430·1440px) = 360회 측정**: 가로 넘침 **0회** · 최소 글꼴 **11px** · 44px 미만 터치 대상 **0개**(전 폭) · 콘솔 오류 **0** · 페이지 오류 **0**
+- **v8 기능 검증 PASS**: 시나리오 탭 4개 전환(블로그 **3,322원** → 사이드 **20,766원** → SNS **86,424원** → HN **217,741원**, `data-scenario`·주소창 `?scenario=sns&v=200000&mb=2` 함께 변경) · `?scenario=sns` 진입 시 SNS 탭 선택·86,424원 · 공유 URL 이 공개 기준 주소(`https://…/?scenario=sns&v=200000&mb=2`, 로컬 127.0.0.1 아님) · **영수증 PNG 다운로드 `deploy-bill-autopsy-sns.png` 실제 1080×1350 · 251,214B** · 저장함 보관(`localStorage` 1건·`cf-pages-free`·`monthlyGB 390.6`·`visitsPerMonth 200000`)이 접힘 저장함 목록에 즉시 반영 · **분기 점검 .ics**(`deploy-bill-quarterly-reminder.ics` 1,263B · `390.6GB`·`Cloudflare Pages Free`·`출처: GenRank.com`) · 교차 부검 3행 각각 GenRank 원문 링크 ≥2개·측정 주 표기 · 공식 요금 링크 `https://developers.cloudflare.com/pages/functions/pricing/` · 콘솔 오류 0
+- **첫 화면 실측 좌표 (v8)**: **390×844** — 제목 191–223 · 타깃 한 줄 229–256 · 탭 264–319 · 부검표 327–1127 · **청구서 폭탄 금액 587–678** · **첫 실행 버튼 713–757(뷰포트 844 안)** · 교차 부검 첫 섹션 1145–2476 / **1440×900** — 탭 329–377 · 부검표 385–1146 · 폭탄 금액 621–747 · **첫 버튼 781–825** · **교차 부검 우측 329–1593(첫 화면 안)**. 좌표는 `src/data/design-metrics.json` `firstScreen`에 기록
+- **v6 저장함 실동작 검증 PASS (390×844, 유지)**: `/calc/` 저장 2개(닷홈 무료 5,455원 → 바이럴 11,901원, `직전 저장본 대비 +6,446원`) → 새로고침 유지 → `.ics` 1,018자 → 삭제 → 모두 삭제 → 콘솔 오류 0
+- **유지 기능**: `/free-traps/` 전수 표 15행·무료 한도 11행(각 행 GenRank 원문 링크) · 계산기 인라인 상태 토글 4종 · 모바일 원장 접기 · 조건 URL 복원 · `.md` 보고서 · 공유 카드 PNG · `/weekly/` · `/kit/` · `/audit/` · `/design/` 메타 표 60행
 
-### 스크린샷 — 저장소 포함 (`screens/` 8장 · `docs/screens/`·`public/screens/` 15장 + 대조 2장, `/design/` 갤러리)
-- README 대표 8장(`screens/`): `mobile-390-home.png` · `mobile-390-saved.png` · `mobile-390-reversal.png` · `mobile-390-traps.png` · `desktop-1440-home.png` · `desktop-1440-compare.png` · `desktop-1440-traps.png` · `desktop-1440-saved.png`(전부 v7 빌드 Playwright 캡처)
-- 390×844 갤러리: `mobile-390-home.png` · `mobile-390-home-full.png`(전체) · `mobile-390-discovery.png` · `mobile-390-calc.png` · `mobile-390-ledger.png` · `mobile-390-ops.png` · `mobile-390-audit.png` · `mobile-390-weekly.png` · `mobile-390-reversal.png` · **`mobile-390-traps.png`**(v7 무료 함정) · `mobile-390-kit.png` · `mobile-390-viral.png` · `mobile-390-sources.png` · `mobile-390-design.png` · **`mobile-390-saved.png`**(v6 저장함 — 차액 +6,446원)
+### 스크린샷 — 저장소 포함 (`screens/` 8장 · `docs/screens/`·`public/screens/` 23장 + 대조 2장, `/design/` 갤러리)
+- **README 대표 8장(v8, `screens/`)**: `mobile-390-home.png` · `mobile-390-autopsy-sns.png` · `mobile-390-cross.png` · `mobile-390-png.png` · `desktop-1440-home.png` · `desktop-1440-autopsy-sns.png` · `desktop-1440-cross.png` · `desktop-1440-png.png` (+ 영수증 PNG `screens/autopsy-card-sns.png` 1080×1350)
+- 390×844 갤러리: `mobile-390-home.png` · `mobile-390-autopsy-sns.png` · `mobile-390-cross.png` · `mobile-390-png.png` · `mobile-390-home-full.png` · `mobile-390-discovery.png` · `mobile-390-calc.png` · `mobile-390-ledger.png` · `mobile-390-ops.png` · `mobile-390-audit.png` · `mobile-390-weekly.png` · `mobile-390-reversal.png` · `mobile-390-traps.png` · `mobile-390-kit.png` · `mobile-390-viral.png` · `mobile-390-sources.png` · `mobile-390-design.png` · `mobile-390-saved.png`
 - 폭 대조: `mobile-320-home.png` · `mobile-430-home.png`
-- 검증용 390×844·1440×900 주요 페이지: `downloads/deploy_bill_v7_{m390,d1440}_{audit,kit,weekly,reversal,design,viral,traps,home}.png` · `downloads/deploy_bill_v7_m390_saved.png` · `downloads/deploy_bill_v7_d1440_saved.png` · `downloads/deploy_bill_v7_d1440_compare.png` · `.ics` 표본 `downloads/deploy_bill_v7_quarterly_reminder_sample.ics`
-- 시연 영상 v3(유지): `downloads/deploy_bill_demo_60s_v3.mp4` — 60.68초 · 1920×1080 · 25fps · 자체 합성 BGM(무내레이션) · 16컷 컨택트시트 `downloads/deploy_bill_demo_v3_contactsheet.jpg`
+- 검증용: `downloads/deploy_bill_v8_{m390,d1440}_{home,autopsy_sns,cross,png_state}.png` · `downloads/deploy_bill_v8_autopsy_sns_card.png`(1080×1350) · `downloads/deploy_bill_v8_quarterly_reminder_sns.ics` · `downloads/deploy_bill_v8_d1440_{audit,kit,weekly,reversal,design,viral,traps,compare}.png`
 
 ---
 
@@ -359,14 +367,15 @@ grep -rn "genrank.com/api" dist/_astro || echo "0건"
 ## 9. 남은 일 (다음 단계)
 
 1. (완료 2026-12-26) GenRank API 키를 볼트에 저장하고 `GENRANK_API_KEY` 주입으로 `scripts/fetch_genrank.mjs --force` 실행 → API v2 스냅샷(`apiSynced=true`) 재수집·재배포
-2. (남음·사용자) GitHub 저장소 Actions Secret `GENRANK_API_KEY` 등록 + `.github/workflows-template/weekly-snapshot.yml`을 `.github/workflows/`에 복사하면 주간 자동 갱신 활성화(토큰의 `workflows` 권한 필요)
+2. (남음·사용자) GitHub 저장소 Actions Secret `GENRANK_API_KEY` 등록 — 워크플로 `.github/workflows/weekly-genrank-sync.yml`은 저장소에 반영했고(토큰의 `workflows` 권한이 없으면 `.github/workflows-template/weekly-genrank-sync.yml`을 그대로 복사), Secret만 등록하면 매주 월 07:00 KST 자동 갱신이 돕니다
 3. (완료) GitHub Pages 배포 — 소스 `main` · 정적 산출물 `gh-pages` 브랜치, `npm run build` 검증 유지
 4. (완료 2026-12-26) 시연 영상 v3 — `downloads/deploy_bill_demo_60s_v3.mp4`(로컬 v4 화면 기준 60.7초·무내레이션 BGM+자막·개인정보 0) · YouTube 업로드·GenRank 재제출은 별도 승인 후
 5. (완료 2026-12-25) 가격 미수집 8곳(IONOS·AWS·GCP·Azure·NCP·Render·Railway·Fly.io)을 공식 요금표에서 확인해 `hosts.json`에 반영 — 미수집 0곳. 남은 것: Cafe24 상세 플랜 사양 보강(현재 최저가만 확인), AWS EC2 등 종량제 세부 단가·GCP 서울 리전 단가 추가 확인
 6. (남음·로컬만 완료) v4 업그레이드 — 첫 화면 실측 보드 · README·`/sources/` API 경로 표 · 시연 영상 v3. `main` 로컬 커밋까지만 하고 GitHub 푸시·`gh-pages` 배포·GenRank 재제출·시트 수정은 하지 않았습니다. 다음 주(2027-01) 스냅샷을 받으면 `answerAudit`·`weekly`(`2026-52→2027-01`) 표가 자동으로 새 주 기준으로 바뀝니다.
 6. (남음·승인 필요) GitHub 푸시(`main`→`gh-pages` 배포) · YouTube 업로드(`deploy_bill_demo_60s_v3.mp4`) · GenRank 재제출
 7. (남음·로컬만 완료 2026-12-28) v6 업그레이드 — 내 조건·청구서 저장함·차액 비교 · 분기별 요금 점검 `.ics` · 첫 화면 대상·시점 문장 · README 상단 API 경로 표. 로컬 커밋까지만 했고 GitHub 푸시·`gh-pages` 배포·GenRank 재제출은 하지 않았습니다.
-8. (남음·로컬만 완료 2026-12-29) v7 업그레이드 — 무료 함정 교차 분석 `/free-traps/` · 첫 화면 「다시 오는 이유」 바 · README 최상단 캡처 8장·디자인 실측 표·3줄 로컬 실행. 로컬 커밋까지만 했고 GitHub 푸시·`gh-pages` 배포·GenRank 재제출은 하지 않았습니다.
+8. (완료 2026-12-29) v7 업그레이드 — 무료 함정 교차 분석 `/free-traps/` · 첫 화면 「다시 오는 이유」 바 · README 최상단 캡처 8장·디자인 실측 표·3줄 로컬 실행. 2026-12-30 00:00 재심사 **64.1/80**(148위/355, 평균 57.4).
+9. (완료 2026-12-30) **v8 업그레이드** — 청구서 부검표·원클릭 시나리오 4개·영수증 PNG 1080×1350·조건 링크·공식 요금↗·저장함 보관·분기 .ics·교차 부검 3행·GenRank 원문 인라인 90개·README 휴대폰 4장 최상단·주간 자동 갱신 워크플로. `main` 푸시 → `gh-pages` 배포 → `0790` 재제출.
 
 ---
 

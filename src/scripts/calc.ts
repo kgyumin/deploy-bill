@@ -1011,6 +1011,23 @@ export function initCalc(): void {
     }
   });
 
+  // v8 첫 화면 부검표의 「내 저장함에 보관」과 같은 저장함(BILLS_KEY)을 쓴다 — 바뀌면 바로 다시 읽는다
+  window.addEventListener('deploy-bill:bills-changed', () => {
+    if (!saveBox) return;
+    try {
+      savedBills = parseSavedBills(localStorage.getItem(BILLS_KEY), initial);
+    } catch {
+      savedBills = [];
+    }
+    const latest = savedBills[savedBills.length - 1];
+    if (latest) {
+      setSaveFeedback(
+        `저장본 ${savedBills.length}개 — 최신 저장 ${formatSavedAt(latest.at)} · ${latest.planLabel} ${latest.totalKrw != null ? formatKrw(latest.totalKrw) : '—'}.`,
+      );
+    }
+    renderSaved(currentResults(), true);
+  });
+
   writeInputs();
   render();
   if (saveBox && savedBills.length > 0) {

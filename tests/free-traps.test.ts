@@ -243,19 +243,19 @@ test('v7 UI 배선 — 첫 화면 v7 발견·다시 오는 이유 바·/free-tra
   assert.ok(verify.includes("'free-traps/index.html'"));
 });
 
-test('v7 README 최상단 — 실제 screens/ 이미지·디자인 실측 표·3줄 로컬 실행이 바로 렌더링된다', () => {
+test('v7→v8 README 최상단 — 실제 screens/ v8 이미지 8장·디자인 실측 표·3줄 로컬 실행이 바로 렌더링된다', () => {
   const readme = fs.readFileSync(path.resolve(repo, 'README.md'), 'utf8');
   const top = readme.split('\n').slice(0, 140).join('\n');
   // 이미지 8장이 상대 경로 screens/ 로 들어가고 파일이 실제 존재
   for (const img of [
     'screens/mobile-390-home.png',
-    'screens/mobile-390-saved.png',
-    'screens/mobile-390-reversal.png',
-    'screens/mobile-390-traps.png',
+    'screens/mobile-390-autopsy-sns.png',
+    'screens/mobile-390-cross.png',
+    'screens/mobile-390-png.png',
     'screens/desktop-1440-home.png',
-    'screens/desktop-1440-compare.png',
-    'screens/desktop-1440-traps.png',
-    'screens/desktop-1440-saved.png',
+    'screens/desktop-1440-autopsy-sns.png',
+    'screens/desktop-1440-cross.png',
+    'screens/desktop-1440-png.png',
   ]) {
     assert.ok(top.includes(`](${img})`), `README 상단 이미지 링크 누락: ${img}`);
     assert.ok(fs.existsSync(path.resolve(repo, img)), `이미지 파일 없음: ${img}`);

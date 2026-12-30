@@ -1,0 +1,205 @@
+---
+/**
+ * v8 첫 화면 — 「청구서 부검표 (AI Answer vs Real Bill Autopsy)」
+ *  - 원클릭 시나리오 탭 4개(개인 블로그 1만 · 사이드 오픈 5만 · SNS 떡상 20만 · HN/커뮤니티 1면 50만)
+ *  - 탭을 누르면 커다란 영수증 전표의 숫자·도장·공식 링크가 즉시 바뀐다(client: scripts/autopsy.ts)
+ *  - 전표 바로 안에 「바로 실행하기」 액션 바: 영수증 PNG 저장 · 조건 링크 복사 · 공식 요금 페이지 · 저장함 보관 · 분기 점검 .ics
+ *  - 오른쪽(모바일은 바로 아래)에 「AI 답변 30편 × 실제 요금표 교차 부검」 3행 + GenRank 원문 인라인 링크
+ */
+import type { AutopsyBoard } from '../lib/autopsy';
+import { DEFAULT_AUTOPSY_ID, autopsyDef, autopsyFields } from '../lib/autopsy';
+import { formatKrw, formatNumber } from '../lib/settle';
+import { url, genrankCategoryUrl } from '../lib/catalog';
+import { absoluteUrl } from '../lib/seo';
+
+interface Props {
+  board: AutopsyBoard;
+}
+
+const { board } = Astro.props;
+const meta = board.meta;
+const api = board.api;
+const def = autopsyDef(DEFAULT_AUTOPSY_ID);
+const initial = board.scenarios.find((s) => s.id === def.id) ?? board.scenarios[1];
+const f = autopsyFields(initial);
+const data = {
+  board: {
+    meta,
+    api,
+    scenarios: board.scenarios,
+    ai: { free: board.ai.free, renewal: board.ai.renewal, staticPlatforms: board.ai.staticPlatforms },
+  },
+  siteUrl: absoluteUrl('/'),
+};
+---
+
+<section class="hero-v8" aria-label="청구서 부검표" data-autopsy data-default={def.id}>
+  <div class="hero-grid">
+    <div class="hero-main">
+      <div class="scenario-tabs" role="tablist" aria-label="트래픽 시나리오 — 탭 1번에 영수증이 바뀝니다">
+        {board.scenarios.map((sc) => (
+          <button
+            type="button"
+            role="tab"
+            id={`scn-tab-${sc.id}`}
+            class:list={['scenario-tab', { 'is-active': sc.id === def.id }]}
+            aria-selected={sc.id === def.id ? 'true' : 'false'}
+            aria-controls="autopsy-receipt"
+            tabindex={sc.id === def.id ? 0 : -1}
+            data-autopsy-tab={sc.id}
+          >
+            <span class="scenario-tab-label">{sc.label}</span>
+            <span class="scenario-tab-visits">월 {sc.visitsShort} 방문</span>
+          </button>
+        ))}
+      </div>
+
+      <article
+        class="receipt autopsy-receipt"
+        id="autopsy-receipt"
+        role="tabpanel"
+        aria-labelledby={`scn-tab-${def.id}`}
+        data-autopsy-receipt
+        data-scenario={def.id}
+      >
+        <div class="receipt-head">
+          <div>
+            <p class="receipt-title">청구서 부검표 <span class="rt-en">· BILL AUTOPSY</span></p>
+            <p class="autopsy-motto">AI 말 믿고 올렸다가 터진 청구서</p>
+          </div>
+          <div class="receipt-no">
+            {meta.edition} · {meta.measuredAt} 측정<br />
+            <a href={genrankCategoryUrl()} target="_blank" rel="noopener">출처: GenRank.com ↗</a>
+          </div>
+        </div>
+
+        <p class="autopsy-scenario">
+          <span class="stamp ink" data-autopsy-field="scenarioStamp">{f.scenarioStamp}</span>
+          <span data-autopsy-field="scenarioLine">{f.scenarioLine}</span>
+        </p>
+
+        <div class="autopsy-duel">
+          <div class="autopsy-side">
+            <span class="figure-label">A면 · AI가 말한 것</span>
+            <p class="autopsy-side-main">
+              <span data-autopsy-field="aiTopLine">{f.aiTopLine}</span>
+              <a class="inline-src" href={initial.aiTopEntityUrl} target="_blank" rel="noopener">GenRank 원문 ↗</a>
+            </p>
+            <p class="autopsy-side-note" data-autopsy-field="aiTopCostLine">{f.aiTopCostLine}</p>
+          </div>
+          <div class="autopsy-side">
+            <span class="figure-label">B면 · 실제 청구서</span>
+            <p class="autopsy-side-main">
+              <span data-autopsy-field="bestLine">{f.bestLine}</span>
+              <a class="inline-src" id="autopsy-best-tab" href={url('/free-traps/')}>요금표 근거 ↗</a>
+            </p>
+            <p class="autopsy-side-note"><span class="deposit" data-autopsy-field="bestCostLine">{f.bestCostLine}</span></p>
+          </div>
+        </div>
+
+        <div class="figure-row autopsy-figure-row">
+          <div class="figure-block">
+            <span class="figure-label">무료라던 호스팅에 붙은 이 달 청구서 (최대)</span>
+            <div class="figure is-alert" data-autopsy-field="bombAmount">{f.bombAmount}</div>
+            <p class="figure-note" data-autopsy-field="bombNote">{f.bombNote}</p>
+          </div>
+          <span class="stamp warn" data-autopsy-field="bombStamp">{f.bombStamp}</span>
+        </div>
+
+        <div class="autopsy-actions" data-autopsy-actions aria-label="바로 실행하기">
+          <span class="autopsy-action-label">바로 실행하기</span>
+          <div class="autopsy-action-grid">
+            <button type="button" class="btn" id="autopsy-png">영수증 PNG 저장</button>
+            <button type="button" class="btn btn-ghost" id="autopsy-share">조건 링크 복사</button>
+            <a class="btn btn-ghost" id="autopsy-official" href={initial.bestOfficialUrl} target="_blank" rel="noopener" data-autopsy-field="officialLabel">{f.officialLabel}</a>
+            <button type="button" class="btn btn-ghost" id="autopsy-save">내 저장함에 보관</button>
+            <button type="button" class="btn btn-ghost" id="autopsy-ics">분기 점검 .ics</button>
+          </div>
+          <p class="tiny" id="autopsy-feedback" aria-live="polite">영수증은 이 브라우저에서 그립니다 · 외부 전송 0 · 개인정보 0</p>
+        </div>
+
+        <dl class="autopsy-lines">
+          <div>
+            <dt>무료 표기 청구</dt>
+            <dd data-autopsy-field="paidLine">{f.paidLine}</dd>
+          </div>
+          <div>
+            <dt>무료 한도 종료</dt>
+            <dd data-autopsy-field="cliffLine">{f.cliffLine}</dd>
+          </div>
+          <div>
+            <dt>차단 지점</dt>
+            <dd data-autopsy-field="blockedLine">{f.blockedLine}</dd>
+          </div>
+          <div>
+            <dt>1년 뒤 갱신 폭탄</dt>
+            <dd data-autopsy-field="renewalLine">{f.renewalLine}</dd>
+          </div>
+        </dl>
+        <p class="tiny autopsy-audience">1인 개발자·예비 창업자 · 첫 사이드 프로젝트·가게 홈페이지 배포 D-1 · 무료 호스팅 청구서 부검표</p>
+      </article>
+    </div>
+
+    <aside class="hero-cross" id="cross" aria-labelledby="cross-title" data-cross-autopsy>
+      <div class="cross-head">
+        <div>
+          <p class="cross-kicker">AI 답변 {api.totalAnswers}편 × 실제 요금표 {api.plans}개 플랜</p>
+          <h2 id="cross-title">교차 부검 — AI는 이렇게 말했고, 청구서는 이렇게 나왔다</h2>
+        </div>
+        <a class="source-line" href={genrankCategoryUrl()} target="_blank" rel="noopener">
+          <b>출처: GenRank.com</b><span>· {meta.measuredLabel}</span>
+        </a>
+      </div>
+      <p class="cross-api">
+        <span class="tag ok">GenRank API v2</span> apiSynced: {api.apiSynced ? 'true' : 'false'} · 호출 경로 {api.callPaths}종 · 응답 {api.calls}회 HTTP 200 · 응답 원문 {api.totalAnswers}편 × 공개 요금표 {api.plans}개 플랜({api.hosts}곳) · 요금 확인 {api.pricingCheckedAt}
+        <a href={url('/sources/')}>API 경로 11종 →</a>
+      </p>
+      <ol class="cross-rows">
+        {board.cross.map((row) => (
+          <li class={`cross-row cross-${row.id}`} data-cross-row={row.id}>
+            <div class="cross-figure">
+              <span class="cross-num">{row.figure}</span>
+              <span class="cross-fig-label">{row.figureLabel}</span>
+            </div>
+            <div class="cross-body">
+              <p class="cross-line"><span class="cross-tag">AI 말</span> {row.aiText}</p>
+              <p class="cross-line"><span class="cross-tag real">실제 요금표</span> {row.realText}</p>
+              <p class="cross-detail">{row.realDetail.join(' · ')}</p>
+              {row.quote && (
+                <p class="cross-quote">
+                  “{row.quote.text}”
+                  <span class="cross-qmeta">
+                    — {row.quote.service} {row.quote.model} · <a href={url(`/q/${row.quote.questionSlug}/`)}>{row.quote.questionTitle}</a>
+                  </span>
+                </p>
+              )}
+              <p class="cross-links">
+                {row.genrankLinks.map((l, i) => (
+                  <>
+                    {i > 0 && <span class="cross-sep" aria-hidden="true"> · </span>}
+                    <a href={l.url} target="_blank" rel="noopener">{l.label}</a>
+                  </>
+                ))}
+                <span class="cross-sep" aria-hidden="true"> · </span>
+                {row.internalLinks.map((l, i) => (
+                  <>
+                    {i > 0 && <span class="cross-sep" aria-hidden="true"> · </span>}
+                    <a href={url(l.href)}>{l.label}</a>
+                  </>
+                ))}
+              </p>
+              <p class="tiny">{row.measured}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <p class="tiny cross-foot">
+        AI 답변 30편은 GenRank API v2 응답 원문을 빌드 타임에 키워드로 센 값(문맥 미검증)이고, 요금은 각 호스팅 공개 요금표(확인일 {api.pricingCheckedAt})에 환율 1 USD={formatNumber(initial.scenario.usdKrw)}원·카드 {initial.scenario.cardFeePct}%·부가세 {initial.scenario.vatPct}%를 넣어 계산했습니다.
+      </p>
+      <script type="application/json" id="autopsy-data" set:html={JSON.stringify(data)} />
+    </aside>
+  </div>
+</section>
+<script>
+  import '../scripts/autopsy';
+</script>

@@ -1,5 +1,5 @@
 {
-  "measuredAt": "2026-12-29",
+  "measuredAt": "2026-12-30",
   "tool": "Playwright Chromium · 로컬 dist/ 프리뷰 (BASE_PATH=/deploy-bill)",
   "viewports": [
     {
@@ -72,17 +72,37 @@
   "shots": [
     {
       "file": "mobile-390-home.png",
-      "caption": "모바일 390×844 · 홈 첫 화면 — 대상·시점 히어로 → 월 청구액 전표·빠른 프리셋",
+      "caption": "v8 모바일 390×844 · 첫 화면 — AI 말 믿고 올렸다가 터진 청구서 · 시나리오 탭 4개(사이드 오픈 선택) · 부검표(20,766원 폭탄·바로 실행하기)",
+      "wide": false
+    },
+    {
+      "file": "mobile-390-autopsy-sns.png",
+      "caption": "v8 모바일 390×844 · SNS 떡상(월 20만·390.6GB) 탭 클릭 직후 — Render 86,424원 청구서 폭탄 · 0원 Cloudflare Pages · 차단 3곳·바로 실행하기",
+      "wide": false
+    },
+    {
+      "file": "mobile-390-cross.png",
+      "caption": "v8 모바일 390×844 · AI 답변 30편 × 실제 요금표 교차 부검(19/30·13/30·3·1·0) — 각 행 옆 GenRank 원문 인라인 링크·2026-12-20 측정",
+      "wide": false
+    },
+    {
+      "file": "autopsy-card-sns.png",
+      "caption": "v8 영수증 PNG 저장 결과(Canvas 1080×1350, 외부 의존 0) — SNS 떡상 · 86,424원 청구서 폭탄 · 소견",
+      "wide": true
+    },
+    {
+      "file": "mobile-390-png.png",
+      "caption": "v8 모바일 390×844 · 영수증 PNG 저장 직후 — 1080×1350 PNG 226KB 저장 안내와 바로 실행하기 5버튼(PNG·조건 링크·공식 요금·저장함·분기 .ics)",
       "wide": false
     },
     {
       "file": "mobile-390-home-full.png",
-      "caption": "모바일 390×844 · 홈 전체(계산기·저장함·배포 전 발견·실측 보드·FAQ까지)",
+      "caption": "v8 모바일 390×844 · 홈 전체(v8 부검표·교차 부검·접힘 세부 계산기·무료 함정·실측 보드·FAQ)",
       "wide": true
     },
     {
       "file": "mobile-390-discovery.png",
-      "caption": "모바일 390×844 · '배포 전 발견' — 실제 청구액 격차 요약 카드",
+      "caption": "v8 모바일 390×844 · '무료 함정' 교차 발견 카드 — 월 $0 표기 15개·한도 종료 TOP3·갱신 14.0배",
       "wide": false
     },
     {
@@ -117,7 +137,7 @@
     },
     {
       "file": "mobile-390-traps.png",
-      "caption": "모바일 390×844 · 무료 함정 — 월 $0 표기 15개 플랜 전수 표·무료 한도가 끝나는 지점",
+      "caption": "모바일 390×844 · 무료 함정 — 월 $0 표기 15개 플랜 전수 표·GenRank 원문 인라인 링크",
       "wide": false
     },
     {
@@ -143,100 +163,135 @@
     {
       "file": "mobile-390-saved.png",
       "caption": "모바일 390×844 · 내 조건·청구서 저장함 — 닷홈 무료 5,455원 → 바이럴 11,901원 차액(+6,446원)과 분기별 요금 점검 .ics"
+    },
+    {
+      "file": "desktop-1440-home.png",
+      "caption": "v8 데스크톱 1440×900 · 첫 화면 — 좌: 시나리오 탭 4개+부검표(20,766원)·바로 실행하기 / 우: AI 답변 30편 × 실제 요금표 교차 부검 3행",
+      "wide": false
+    },
+    {
+      "file": "desktop-1440-autopsy-sns.png",
+      "caption": "v8 데스크톱 1440×900 · SNS 떡상(월 20만·390.6GB) — 86,424원 청구서 폭탄 · 0원 Cloudflare Pages · 바로 실행하기",
+      "wide": false
+    },
+    {
+      "file": "desktop-1440-cross.png",
+      "caption": "v8 데스크톱 1440×900 · 교차 부검 3행 — 무료 19/30·갱신 13/30·정적 3·1·0 + 각 행 GenRank 원문 인라인 링크",
+      "wide": false
+    },
+    {
+      "file": "desktop-1440-png.png",
+      "caption": "v8 데스크톱 1440×900 · 영수증 PNG 저장 직후 — 1080×1350 PNG 저장 안내·바로 실행하기 5버튼",
+      "wide": false
     }
   ],
   "comparison": [
     {
       "file": "mobile-320-home.png",
-      "caption": "320px · 홈 상단"
+      "caption": "320px · v8 홈 상단"
     },
     {
       "file": "mobile-430-home.png",
-      "caption": "430px · 홈 상단"
+      "caption": "430px · v8 홈 상단"
     }
   ],
   "firstScreen": [
     {
       "label": "390×844",
       "height": 844,
-      "title": [
-        241,
-        306
+      "h1": [
+        191,
+        223
       ],
       "lede": [
-        312,
-        365
+        229,
+        256
+      ],
+      "tabs": [
+        264,
+        319
       ],
       "receipt": [
-        375,
-        629
+        327,
+        1127
+      ],
+      "figure": [
+        587,
+        678
+      ],
+      "receiptActions": [
+        689,
+        883
+      ],
+      "firstAction": [
+        713,
+        757
+      ],
+      "cross": [
+        1145,
+        2476
       ],
       "revisit": [
-        635,
-        676
+        2479,
+        2521
       ],
-      "calcHead": [
-        697,
-        749
+      "detail": [
+        2535,
+        2594
       ],
-      "firstPreset": [
-        778,
-        822
-      ],
-      "slider": [
-        955,
-        999
-      ],
-      "discovery": [
-        4579,
-        4627
-      ],
-      "proof": [
-        6140,
-        7189
-      ],
-      "scrollHeight": 14356
+      "scrollHeight": 13181
     },
     {
       "label": "1440×900",
       "height": 900,
-      "title": [
+      "h1": [
         222,
         272
       ],
       "lede": [
         282,
-        341
+        311
+      ],
+      "tabs": [
+        329,
+        377
       ],
       "receipt": [
-        359,
-        600
+        385,
+        1146
+      ],
+      "figure": [
+        621,
+        747
+      ],
+      "receiptActions": [
+        757,
+        950
+      ],
+      "firstAction": [
+        781,
+        825
+      ],
+      "cross": [
+        329,
+        1593
       ],
       "revisit": [
-        606,
-        637
+        1597,
+        1627
       ],
-      "calcHead": [
-        659,
-        690
+      "detail": [
+        1641,
+        1691
       ],
-      "firstPreset": [
-        718,
-        762
-      ],
-      "slider": [
-        843,
-        887
-      ],
-      "discovery": [
-        6098,
-        6128
-      ],
-      "proof": [
-        6892,
-        7514
-      ],
-      "scrollHeight": 13419
+      "scrollHeight": 9633
     }
-  ]
+  ],
+  "card": {
+    "file": "autopsy-card-sns.png",
+    "width": 1080,
+    "height": 1350,
+    "bytes": 251214,
+    "caption": "영수증 PNG 저장 결과 — SNS 떡상(월 20만·390.6GB) · 86,424원 청구서 폭탄 · 소견"
+  }
 }

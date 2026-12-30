@@ -92,7 +92,7 @@ const jsonLd = [
   <section class="section prose">
     <div class="section-head"><h2>다음 주 갱신 규칙</h2></div>
     <ul class="small">
-      <li>실행: 매주 월요일 06:30 KST (일요일 00:00 KST 측정 시작 후, 일요일 일일 한도 기본값 회피) — GitHub Actions <code class="mono">.github/workflows/weekly-snapshot.yml</code>.</li>
+      <li>실행: 매주 월요일 07:00 KST (일요일 22:00 UTC, <code class="mono">cron: '0 22 * * 0'</code>) — GitHub Actions <code class="mono">.github/workflows/weekly-genrank-sync.yml</code> (또는 수동 <code class="mono">npm run snapshot</code>). 스냅샷 갱신 → 테스트 → 빌드 → main 커밋 → gh-pages 배포.</li>
       <li>확인: <code class="mono">GET /runs?language=ko</code>로 새 완료 주차가 있으면 스냅샷 재수집 → 커밋 → 재빌드·배포.</li>
       <li>실패 시: 이전 스냅샷 유지 + 화면 상단 스테일 배지. <a href={url('/states/stale/')}>스테일 상태 화면 보기 →</a></li>
       <li>API 키: <code class="mono">GENRANK_API_KEY</code>는 GitHub Actions Secret(또는 로컬 <code class="mono">.env</code>)에만 저장하고, 산출 JSON에는 키·헤더를 남기지 않습니다.</li>

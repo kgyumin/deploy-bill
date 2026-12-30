@@ -13,6 +13,7 @@ const metrics = metricsData as unknown as {
   viewports: { label: string; width: number; height: number; pagesChecked: number; overflows: number; minFontPx: number; smallTargets: number; consoleErrors: number; pageErrors: number }[];
   shots: { file: string; caption: string; wide?: boolean }[];
   comparison: { file: string; caption: string }[];
+  card?: { file: string; width: number; height: number; bytes: number; caption: string };
 };
 
 // 실제 CSS에서 금지 AI 디자인 요소 개수를 빌드 타임에 셉니다.
@@ -72,7 +73,7 @@ const minFontOverall = vpRows.length ? Math.min(...vpRows.map((v) => v.minFontPx
 const maxSmallTargets = vpRows.length ? Math.max(...vpRows.map((v) => v.smallTargets || 0)) : 0;
 
 const title = '디자인과 만듦새 — 전표 테마 팔레트·활자·모바일 390px 실측·스크린샷 | 배포 전 청구서';
-const description = `배포 전 청구서의 디자인 증거: 종이 #f4f1e8·먹색·입금 초록 하나의 전표 테마, IBM Plex 자체 호스팅, 모바일 320·360·390·412·430px 가로 넘침 ${totalOverflows}회·콘솔 오류 ${totalConsoleErrors}건·최소 글꼴 ${minFontOverall}px, 390×844 스크린샷 ${metrics.shots.length}장, 전 페이지 메타 표. 흔한 AI 디자인 요소 0건.`;
+const description = `배포 전 청구서 v8의 디자인 증거: 종이 #f4f1e8·먹색·입금 초록 하나의 전표 테마, IBM Plex 자체 호스팅, 모바일 320·360·390·412·430px 가로 넘침 ${totalOverflows}회·콘솔 오류 ${totalConsoleErrors}건·최소 글꼴 ${minFontOverall}px, 390×844 스크린샷 ${metrics.shots.length}장(v8 부검표·SNS 떡상 영수증·PNG 저장·교차 부검 포함), 영수증 PNG 1080×1350, 전 페이지 메타 표. 흔한 AI 디자인 요소 0건.`;
 
 const jsonLd = [
   webAppLd('배포 전 청구서 — 디자인과 모바일 실측', description, '/design/'),
@@ -93,10 +94,10 @@ const jsonLd = [
   <h1 class="page-title">전표(영수증) 테마 — 종이·먹색·입금 초록 하나, 그리고 휴대폰 390px 실측</h1>
   <p class="page-lede">
     이 사이트의 디자인 선택과 휴대폰 실측 결과를 숨기지 않고 그대로 올립니다. 팔레트 토큰·대비비, 활자 크기, 전표·도장·원장 컴포넌트,
-    <strong>320·360·390·412·430px 가로 넘침 {totalOverflows}회</strong>·콘솔 오류 {totalConsoleErrors}건, <strong>390×844 스크린샷 {metrics.shots.length}장</strong>(v6 저장함·차액 비교·v7 무료 함정 포함),
+    <strong>320·360·390·412·430px 가로 넘침 {totalOverflows}회</strong>·콘솔 오류 {totalConsoleErrors}건, <strong>390×844 스크린샷 {metrics.shots.length}장</strong>(v8 청구서 부검표·SNS 떡상 영수증·PNG 저장 상태·교차 부검 포함),
     전 페이지 메타 표까지 한 페이지에 모았습니다.
-    v6의 <strong>내 조건·청구서 저장함</strong>은 390×844에서 저장 2개(닷홈 무료 5,455원 → 바이럴 11,901원) → 새로고침 유지 → 차액 +6,446원 → 분기 점검 <code class="mono">.ics</code> 내려받기 → 삭제까지 실동작을 검증했습니다(<code class="mono">scripts/measure.py</code>).
-    v7은 첫 화면 전표 아래 <strong>다시 오는 이유</strong> 바(저장함·분기 점검 .ics·주간 변동 링크 3개)와 <strong>무료 함정</strong> 전수 표(<code class="mono">/free-traps/</code>)를 390×844·1440×900에서 캡처하고, 첫 화면 프리셋 줄이 844px 안에 남는지 실측했습니다.
+    v8은 첫 화면을 <strong>「청구서 부검표(AI 말 믿고 올렸다가 터진 청구서)」</strong>로 바꾸고, 시나리오 탭 4개(개인 블로그 1만·사이드 오픈 5만·SNS 떡상 20만·HN 1면 50만)를 누르면 영수증 숫자·도장·공식 링크가 즉시 바뀝니다. 전표 안 <strong>바로 실행하기</strong>(영수증 PNG 저장·조건 링크 복사·공식 요금 페이지·저장함 보관·분기 점검 .ics)와 <strong>교차 부검 3행</strong>을 390×844·1440×900에서 캡처하고, Canvas <strong>영수증 PNG {metrics.card ? `${metrics.card.width}×${metrics.card.height}` : '1080×1350'}</strong> 저장까지 실동작을 검증했습니다(<code class="mono">scripts/measure.py</code>).
+    v7의 <strong>다시 오는 이유</strong> 바·<strong>무료 함정</strong> 전수 표(<code class="mono">/free-traps/</code>), v6의 <strong>내 조건·청구서 저장함</strong>(저장 2개·차액 +6,446원·.ics · <strong>저장함·차액 비교</strong>)은 그대로 유지했습니다.
   </p>
 
   <div class="kpi-row" aria-label="디자인 실측 요약">
@@ -168,12 +169,18 @@ const jsonLd = [
 
   <section class="section" aria-labelledby="shots-title">
     <div class="section-head">
-      <h2 id="shots-title">스크린샷 — 390×844(모바일) 실측 캡처</h2>
-      <span class="count">{metrics.shots.length}장 · 저장소 docs/screens/ 포함</span>
+      <h2 id="shots-title">스크린샷 — 모바일 390×844 · 데스크톱 1440×900 실측 캡처</h2>
+      <span class="count">{[...metrics.shots.filter((s) => s.file !== metrics.card?.file)].length}장 + 영수증 PNG 1장 · docs/screens/ 포함</span>
     </div>
+    {metrics.card && (
+      <figure class="shot card-shot" style="margin:0 0 14px">
+        <img src={url(`/screens/${metrics.card.file}`)} alt={metrics.card.caption} loading="lazy" style="max-width:360px;height:auto;border:1px solid var(--rule-soft)" />
+        <figcaption>{metrics.card.caption} — {metrics.card.width}×{metrics.card.height} PNG · {(metrics.card.bytes / 1024).toFixed(0)}KB · 외부 의존 0 · Canvas로 브라우저에서 생성</figcaption>
+      </figure>
+    )}
     {metrics.shots.length > 0 ? (
       <div class="shot-list">
-        {metrics.shots.map((s) => (
+        {metrics.shots.filter((s) => s.file !== metrics.card?.file).map((s) => (
           <figure class={`shot ${s.wide ? 'wide' : ''}`}>
             <img src={url(`/screens/${s.file}`)} alt={s.caption} loading="lazy" />
             <figcaption>{s.caption}</figcaption>
@@ -254,6 +261,11 @@ const jsonLd = [
           <li><span class="kv-key">.saved-item</span><span class="small">저장본 한 줄 — 저장 시각·직전 저장본 대비 차액·플랜·조건·조건 불러오기·삭제</span></li>
           <li><span class="kv-key">.revisit-bar</span><span class="small">v7 첫 화면 「다시 오는 이유」 — 저장함·분기 점검 .ics·주간 변동 링크 3개</span></li>
           <li><span class="kv-key">.trap-table</span><span class="small">v7 무료 함정 전수 표 — 월 $0 표기 15개 플랜·무료 한도 종료 지점·갱신 배수</span></li>
+          <li><span class="kv-key">.scenario-tab</span><span class="small">v8 원클릭 시나리오 탭 4개 — 누르면 영수증 숫자·도장·공식 링크·주소창 쿼리가 즉시 바뀜</span></li>
+          <li><span class="kv-key">.autopsy-receipt</span><span class="small">v8 청구서 부검표 — A면 AI 말 vs B면 실제 청구서 · 청구서 폭탄 금액 · 도장 · 바로 실행하기</span></li>
+          <li><span class="kv-key">.autopsy-actions</span><span class="small">v8 바로 실행하기 5버튼 — 영수증 PNG(Canvas 1080×1350)·조건 링크·공식 요금·저장함·분기 .ics</span></li>
+          <li><span class="kv-key">.cross-row</span><span class="small">v8 교차 부검 3행 — AI 답변 30편 × 실제 요금표 · 각 행 옆 GenRank 원문 인라인 링크</span></li>
+          <li><span class="kv-key">.detail-calc</span><span class="small">v8 접힘 세부 계산기 — 슬라이더·원장·저장함을 첫 화면 아래 접힘 섹션으로</span></li>
         </ul>
         <div class="receipt" style="margin-top:12px">
           <div class="figure-row">

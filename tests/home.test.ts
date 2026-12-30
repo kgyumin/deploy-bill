@@ -86,14 +86,16 @@ test('첫 화면 index.astro에 실측 보드·링크가 모두 있다', () => {
   }
 });
 
-test('v5 첫 화면 순서 — 히어로 → 계산기 → 배포 전 발견 → 실측 보드', () => {
+test('v8 첫 화면 순서 — 부검표 히어로 → 교차 부검 → (접힘) 세부 계산기 → v7 무료 함정 → 실측 보드', () => {
   const src = fs.readFileSync(path.resolve(here, '../src/pages/index.astro'), 'utf8');
-  const heroAt = src.indexOf('<h1 class="page-title">');
+  const heroAt = src.search(/<h1 class="page-title[^"]*">/);
+  const autopsyAt = src.indexOf('<AutopsyHero');
   const calcAt = src.indexOf('<Calculator');
   const discoveryAt = src.indexOf('id="discovery-title"');
   const proofAt = src.indexOf('class="proof-board"');
-  assert.ok(heroAt > 0 && calcAt > heroAt, '히어로 다음에 계산기');
-  assert.ok(calcAt < discoveryAt && discoveryAt < proofAt, '계산기 → 배포 전 발견 → 실측 보드');
+  assert.ok(heroAt > 0 && autopsyAt > heroAt, '히어로 다음에 부검표');
+  assert.ok(autopsyAt < calcAt, '부검표 다음에 세부 계산기(접힘)');
+  assert.ok(calcAt < discoveryAt && discoveryAt < proofAt, '계산기 → 무료 함정 → 실측 보드');
   for (const needle of ['<nav class="discovery-links"', '/audit/', '/weekly/', '/reversal/', '/kit/']) {
     assert.ok(src.indexOf(needle, discoveryAt) > 0, needle);
   }

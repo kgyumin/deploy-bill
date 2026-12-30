@@ -1,0 +1,67 @@
+name: Weekly GenRank sync (v8)
+
+# 매주 월요일 07:00 KST — 일요일 22:00 UTC (cron 은 UTC 기준)
+# 1) GenRank API v2 스냅샷 갱신 → 2) 단위 테스트 · 정적 빌드 검증 → 3) main 커밋 → 4) gh-pages 배포
+on:
+  schedule:
+    - cron: '0 22 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: weekly-genrank-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      - name: Fetch GenRank API v2 snapshot
+        env:
+          GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
+        run: node scripts/fetch_genrank.mjs
+
+      - name: Guard — no API key in data or site files
+        run: |
+          if grep -rE "grk_[A-Za-z0-9]{6,}" src/data public 2>/dev/null; then
+            echo "API key pattern found in src/data or public" >&2
+            exit 1
+          fi
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Build static site (GitHub Pages base path)
+        run: npm run build
+        env:
+          SITE_URL: https://${{ github.repository_owner }}.github.io
+          BASE_PATH: /${{ github.event.repository.name }}
+
+      - name: Commit updated snapshot to main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data
+          if git diff --cached --quiet; then
+            echo "스냅샷 변경 없음"
+          else
+            git commit -m "chore(snapshot): weekly GenRank snapshot $(date -u +%F)"
+            git push
+          fi
+
+      - name: Deploy dist to gh-pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist
+          publish_branch: gh-pages
+          commit_message: "deploy: weekly GenRank snapshot build (${{ github.sha }})"

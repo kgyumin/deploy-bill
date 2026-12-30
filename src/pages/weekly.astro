@@ -104,7 +104,7 @@ const embed = {
     </div>
     <p style="margin:0 0 8px;font-size:18px;font-weight:700;letter-spacing:-0.02em">{headline}</p>
     <p class="small" style="margin:0">
-      다음 측정: <strong>2026-12-27(일) 00:00 KST</strong> 시작 → <strong>월요일 06:30 KST</strong> 스냅샷 갱신(<code class="mono">.github/workflows/weekly-snapshot.yml</code> 또는 수동 fetch).
+      다음 측정: <strong>2026-12-27(일) 00:00 KST</strong> 시작 → <strong>월요일 07:00 KST</strong> 스냅샷 갱신(<code class="mono">.github/workflows/weekly-genrank-sync.yml</code>, <code class="mono">cron: '0 22 * * 0'</code> · 또는 수동 <code class="mono">npm run snapshot</code>).
       새 주 스냅샷이 들어오면 이 보드의 전주→이번 주 표가 <strong>{moves.curWeek} → 다음 주</strong>로 자동으로 바뀝니다.
     </p>
   </div>

@@ -2472,3 +2472,664 @@ input[type='range'] {
     display: block;
   }
 }
+
+/* ---------------------------------------------------------------- */
+/* v8 청구서 부검표 (AI Answer vs Real Bill Autopsy) 첫 화면         */
+/* ---------------------------------------------------------------- */
+
+.hero-v8 {
+  margin-top: 2px;
+}
+
+.hero-grid {
+  display: grid;
+  gap: 18px;
+}
+
+@media (min-width: 960px) {
+  .hero-grid {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    align-items: start;
+    gap: 20px;
+  }
+}
+
+.hero-main {
+  min-width: 0;
+}
+
+.scenario-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+  margin-bottom: 8px;
+}
+
+.scenario-tab {
+  min-height: 48px;
+  padding: 5px 8px;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  cursor: pointer;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  line-height: 1.2;
+  gap: 1px;
+}
+
+.scenario-tab .scenario-tab-label {
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: -0.02em;
+}
+
+.scenario-tab .scenario-tab-visits {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink-2);
+  letter-spacing: 0.01em;
+}
+
+.scenario-tab:hover {
+  background: var(--paper-2);
+}
+
+.scenario-tab[aria-selected='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.scenario-tab[aria-selected='true'] .scenario-tab-visits {
+  color: var(--paper-2);
+}
+
+.autopsy-receipt {
+  padding: 16px 14px 14px;
+}
+
+.autopsy-receipt .receipt-head {
+  margin-bottom: 8px;
+  padding-bottom: 8px;
+}
+
+.autopsy-receipt .receipt-title {
+  color: var(--ink);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+}
+
+.autopsy-motto {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: var(--ink-2);
+  font-weight: 500;
+}
+
+.autopsy-receipt .receipt-no a {
+  color: var(--deposit);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.autopsy-receipt .receipt-no a:hover {
+  text-decoration: underline;
+}
+
+.autopsy-scenario {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 8px;
+  margin: 0 0 8px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+
+.autopsy-scenario .stamp {
+  transform: none;
+  font-size: 12px;
+  padding: 2px 8px;
+  border-width: 1px;
+  font-weight: 600;
+}
+
+.autopsy-duel {
+  display: grid;
+  border-top: 1px solid var(--rule-soft);
+}
+
+@media (min-width: 600px) {
+  .autopsy-duel {
+    grid-template-columns: 1fr 1fr;
+  }
+  .autopsy-side + .autopsy-side {
+    border-left: 1px solid var(--rule-soft);
+  }
+}
+
+.autopsy-side {
+  padding: 7px 0 8px;
+  border-bottom: 1px dashed var(--rule-soft);
+  min-width: 0;
+}
+
+@media (min-width: 600px) {
+  .autopsy-side {
+    padding: 8px 10px 8px 0;
+    border-bottom: 0;
+  }
+  .autopsy-side + .autopsy-side {
+    padding: 8px 0 8px 10px;
+  }
+}
+
+.autopsy-side .figure-label {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.03em;
+}
+
+.autopsy-side-main {
+  margin: 2px 0 0;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.autopsy-side-main .inline-src {
+  display: inline;
+  margin-left: 4px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--deposit);
+  white-space: nowrap;
+}
+
+.autopsy-side-note {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--ink-2);
+  line-height: 1.4;
+}
+
+.autopsy-side-note .deposit {
+  color: var(--deposit);
+  font-weight: 700;
+}
+
+.autopsy-figure-row {
+  margin-top: 10px;
+  align-items: center;
+}
+
+.autopsy-figure-row .figure {
+  font-size: clamp(40px, 11vw, 64px);
+  line-height: 1;
+}
+
+.figure.is-alert {
+  color: var(--stamp);
+}
+
+.autopsy-figure-row .figure-label {
+  font-size: 11px;
+  letter-spacing: 0.03em;
+}
+
+.autopsy-figure-row .figure-note {
+  margin-top: 4px;
+  font-size: 12.5px;
+}
+
+.autopsy-figure-row .stamp {
+  font-size: 13px;
+}
+
+.autopsy-lines {
+  margin: 10px 0 0;
+  border-top: 1px solid var(--ink);
+}
+
+.autopsy-lines > div {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  gap: 8px;
+  padding: 5px 0;
+  border-bottom: 1px dashed var(--rule-soft);
+}
+
+.autopsy-lines dt {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink-2);
+  letter-spacing: 0.01em;
+  padding-top: 1px;
+}
+
+.autopsy-lines dd {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  font-weight: 500;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.autopsy-actions {
+  margin-top: 10px;
+}
+
+.autopsy-action-label {
+  display: block;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--ink-2);
+  margin-bottom: 6px;
+}
+
+.autopsy-action-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.autopsy-action-grid .btn {
+  padding: 0 11px;
+  font-size: 12.5px;
+  flex: 1 1 auto;
+  white-space: nowrap;
+}
+
+.autopsy-actions .tiny {
+  margin: 6px 0 0;
+}
+
+.hero-cross {
+  border-top: 2px solid var(--ink);
+  padding-top: 8px;
+  min-width: 0;
+}
+
+.cross-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 10px;
+  align-items: flex-start;
+  margin-bottom: 4px;
+}
+
+.cross-kicker {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--deposit);
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.cross-head h2 {
+  font-size: clamp(17px, 2.4vw, 20px);
+  margin: 2px 0 0;
+}
+
+.cross-api {
+  margin: 4px 0 8px;
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.cross-api .tag {
+  margin-right: 4px;
+}
+
+.cross-api a {
+  color: var(--deposit);
+  font-weight: 600;
+}
+
+.cross-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--ink);
+}
+
+.cross-row {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr);
+  gap: 8px;
+  padding: 9px 0 10px;
+  border-bottom: 1px solid var(--rule-soft);
+}
+
+.cross-figure {
+  min-width: 0;
+}
+
+.cross-num {
+  display: block;
+  font-family: var(--mono);
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 1.05;
+  color: var(--ink);
+}
+
+.cross-free .cross-num,
+.cross-renewal .cross-num {
+  color: var(--stamp);
+}
+
+.cross-static .cross-num {
+  color: var(--deposit);
+}
+
+.cross-fig-label {
+  display: block;
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--ink-2);
+  margin-top: 2px;
+}
+
+.cross-body {
+  min-width: 0;
+}
+
+.cross-line {
+  margin: 0 0 4px;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.cross-tag {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  line-height: 1.35;
+  padding: 0 4px;
+  margin-right: 3px;
+  border: 1px solid var(--ink-2);
+  color: var(--ink-2);
+  vertical-align: 1px;
+}
+
+.cross-tag.real {
+  border-color: var(--deposit);
+  color: var(--deposit);
+}
+
+.cross-detail {
+  margin: 0 0 4px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.cross-quote {
+  margin: 4px 0 5px;
+  padding-left: 8px;
+  border-left: 2px solid var(--rule-soft);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.cross-qmeta {
+  display: block;
+  font-size: 11px;
+  color: var(--ink-3);
+  margin-top: 1px;
+}
+
+.cross-links {
+  display: block;
+  margin: 4px 0 0;
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.cross-links-label {
+  color: var(--ink-2);
+  font-weight: 600;
+}
+
+.cross-links a {
+  color: var(--deposit);
+  font-weight: 600;
+}
+
+.cross-sep {
+  color: var(--ink-3);
+}
+
+.cross-row .tiny {
+  margin: 3px 0 0;
+}
+
+.cross-foot {
+  margin: 8px 0 0;
+}
+
+/* 모바일 첫 화면에서 제목·타깃 한 줄이 부검표보다 앞에 오지 않게 여백을 줄임 */
+@media (max-width: 560px) {
+  .autopsy-title {
+    margin-bottom: 4px;
+  }
+  .home-v8-lede {
+    margin-bottom: 8px;
+  }
+  .home-v8-audience {
+    margin-bottom: 8px;
+  }
+}
+
+/* v8 세부 조건 접힘 — 첫 화면 다이어트: 슬라이더·원장·저장함은 전표 아래 접힘 섹션으로 */
+.detail-calc {
+  margin: 14px 0 0;
+  border-top: 1px solid var(--rule-soft);
+  border-bottom: 1px solid var(--rule-soft);
+  background: var(--paper);
+}
+
+.detail-calc > summary {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 2px;
+  cursor: pointer;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+  list-style: none;
+}
+
+.detail-calc > summary::-webkit-details-marker {
+  display: none;
+}
+
+.detail-calc > summary::before {
+  content: '+';
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--ink);
+  font-size: 14px;
+  line-height: 1;
+  flex: none;
+}
+
+.detail-calc[open] > summary::before {
+  content: '−';
+}
+
+.detail-calc[open] > summary {
+  border-bottom: 1px solid var(--rule-soft);
+  margin-bottom: 12px;
+}
+
+.detail-calc-body {
+  padding: 0 0 8px;
+}
+
+.detail-calc-body .section {
+  margin-top: 0;
+}
+
+/* v8 인라인 GenRank 원문 링크 — 자료 바로 옆에 부착 */
+.row-ext-line {
+  display: block;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  line-height: 1.5;
+  margin: -6px 0 8px;
+}
+
+.row-ext-line a {
+  color: var(--deposit);
+  font-weight: 600;
+}
+
+.trap-src {
+  display: block;
+  font-family: var(--mono);
+  font-size: 11px;
+  margin-top: 2px;
+}
+
+.trap-src a {
+  color: var(--deposit);
+  font-weight: 600;
+}
+
+.autopsy-audience {
+  margin: 8px 0 0;
+}
+
+/* v8 모바일 첫 화면 다이어트 — 머리말 출처 박스는 영수증 머리로 옮기고, 탭 4개를 한 줄로 */
+@media (max-width: 560px) {
+  .home-eyebrow {
+    display: none;
+  }
+  .autopsy-receipt .receipt-no {
+    display: block;
+    font-size: 11px;
+    line-height: 1.4;
+  }
+  .autopsy-receipt .receipt-no a {
+    font-size: 11px;
+  }
+  .scenario-tab {
+    padding: 5px 6px;
+  }
+  .scenario-tab .scenario-tab-label {
+    font-size: 12px;
+  }
+  .autopsy-receipt {
+    padding: 14px 12px 12px;
+  }
+  .autopsy-action-grid .btn {
+    padding: 0 9px;
+    font-size: 12px;
+  }
+}
+
+.autopsy-receipt .receipt-title {
+  white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+  .autopsy-receipt .receipt-title {
+    font-size: 11.5px;
+    letter-spacing: 0.03em;
+  }
+  .autopsy-receipt .receipt-no {
+    text-align: right;
+    white-space: nowrap;
+  }
+}
+
+.autopsy-receipt .receipt-head {
+  flex-wrap: wrap;
+}
+
+@media (max-width: 380px) {
+  .autopsy-receipt .receipt-title,
+  .autopsy-receipt .receipt-no {
+    white-space: normal;
+  }
+}
+
+/* v8 모바일 첫 화면 — 도장을 금액 옆에 두고 머리줄을 한 줄로 압축해 첫 버튼까지 844px 안에 */
+.autopsy-figure-row {
+  flex-wrap: nowrap;
+  align-items: flex-end;
+  gap: 8px 10px;
+}
+
+.autopsy-figure-row .stamp {
+  flex: none;
+  font-size: 12px;
+  padding: 3px 8px;
+}
+
+@media (max-width: 560px) {
+  .autopsy-receipt .receipt-title {
+    font-size: 11px;
+    letter-spacing: 0;
+  }
+  .autopsy-receipt .receipt-no {
+    font-size: 11px;
+    letter-spacing: 0;
+  }
+  .autopsy-figure-row .figure {
+    font-size: clamp(36px, 10.2vw, 56px);
+  }
+}
+
+/* v8 모바일 첫 화면 압축 — 중복 문구 제거·영문 머리줄 숨김·도장은 금액 옆에 겹쳐 배치 */
+.autopsy-figure-row .stamp {
+  align-self: flex-end;
+}
+
+@media (max-width: 560px) {
+  .autopsy-receipt .receipt-title .rt-en {
+    display: none;
+  }
+  .autopsy-motto {
+    display: none;
+  }
+  .autopsy-figure-row {
+    display: block;
+    position: relative;
+  }
+  .autopsy-figure-row .stamp {
+    position: absolute;
+    right: 0;
+    top: 26px;
+    bottom: auto;
+  }
+  .autopsy-figure-row .figure-note {
+    padding-right: 0;
+  }
+}
